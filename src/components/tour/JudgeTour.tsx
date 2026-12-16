@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Pause, Play, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import { TOUR, setTourStep, tourStep } from '../../data/tour';
-import { hush, speak } from '../../lib/voice';
+import { hush, preloadVoice } from '../../lib/voice';
 import { track } from '../../lib/track';
 import {
   bringIntoView,
@@ -11,8 +11,8 @@ import {
   findTarget,
   guideHome,
   guideState,
+  flyAndSay,
   guideTo,
-  reducedMotion,
   subscribeGuide,
 } from '../../lib/guide';
 
@@ -118,6 +118,18 @@ export function JudgeTour() {
     }
   }, [step, line]);
 
+  // like the Smart Plant Pot: when the tour starts, fetch every line's voice in the background (one at a time)
+  useEffect(() => {
+    if (step !== 0 || !voice) return;
+    let stop = false;
+    void (async () => {
+      for (const st of TOUR) for (const l of st.lines) if (!stop) await preloadVoice(loc(l), lang);
+    })();
+    return () => {
+      stop = true;
+    };
+  }, [step, voice, lang, loc]);
+
   // each line: find the part, bring it into view, fly there, then speak; move on when the line has been said
   useEffect(() => {
     window.clearTimeout(timer.current);
@@ -132,15 +144,12 @@ export function JudgeTour() {
       if (gone) return;
       if (el) await bringIntoView(el);
       if (gone) return;
-      guideTo(el, text);
-      await wait(reducedMotion() ? 0 : 1000); // land first...
-      if (gone || paused) return;
-      const next = () => {
-        if (!gone) timer.current = window.setTimeout(advance, 700);
-      };
-      if (voice)
-        void speak(text, lang, next); // ...then speak
-      else timer.current = window.setTimeout(advance, Math.max(4500, text.length * 65));
+      if (paused) {
+        guideTo(el, text);
+        return;
+      }
+      await flyAndSay(el, text, lang, voice, () => !gone);
+      if (!gone) timer.current = window.setTimeout(advance, 600);
     })();
     return () => {
       gone = true;

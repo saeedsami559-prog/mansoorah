@@ -15,7 +15,6 @@ import {
   MapPin,
   MessageCircle,
   MousePointerClick,
-  Play,
   Quote,
   ReceiptText,
   ShieldCheck,
@@ -75,7 +74,9 @@ function Hero() {
           <h1 id="hero-title" className="mt-5 text-[2.35rem] leading-[1.12] font-extrabold sm:text-[3rem] lg:text-[3.75rem]">
             {t('home.hero.titleA')} <span className="text-[#F2D493]">{t('home.hero.titleB')}</span> {t('home.hero.titleC')}
           </h1>
-          <p className="mt-5 max-w-xl text-lg text-white/85">{t('home.hero.sub')}</p>
+          <p className="mt-5 max-w-xl text-lg text-white/85" data-hero-sub>
+            {t('home.hero.sub')}
+          </p>
           <HeroSearch />
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink to="/services" variant="white" size="lg" onClick={() => track('cta_book', { from: 'hero' })}>
@@ -85,6 +86,18 @@ function Hero() {
             <ButtonLink to="/services" variant="outline-white" size="lg">
               {t('home.hero.cta2')}
             </ButtonLink>
+            {/* like the Smart Plant Pot: the judges' tour starts from the first screen a visitor sees */}
+            <button
+              type="button"
+              className="btn btn-lg cursor-pointer border-2 border-[#3ccf8a]/70 bg-white/10 text-white hover:bg-white/20"
+              data-tour-start
+              onClick={() => {
+                track('tour_start', { from: 'home' });
+                startTour();
+              }}
+            >
+              🎬 {t('tour.start')}
+            </button>
           </div>
           <ul className="mt-8 flex list-none flex-wrap gap-x-6 gap-y-3 p-0">
             {(['home.hero.tick1', 'home.hero.tick2', 'home.hero.tick3'] as const).map((k) => (
@@ -293,29 +306,6 @@ export default function Home() {
             <ServiceArt slug="package" className="w-full rounded-2xl" />
           </Link>
         </Reveal>
-        <div
-          className="mt-4 flex flex-wrap items-center gap-4 rounded-[22px] border border-dashed border-brand-500/40 bg-brand-100/40 p-4"
-          data-tour-start
-        >
-          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-100 text-2xl" aria-hidden="true">
-            🎬
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="font-bold">{t('tour.start')}</p>
-            <p className="text-sm text-muted">{t('tour.startSub')}</p>
-          </div>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              track('tour_start', { from: 'home' });
-              startTour();
-            }}
-          >
-            <Play className="size-4" aria-hidden="true" />
-            {t('tour.start')}
-          </button>
-        </div>
       </section>
 
       <section className="cv-auto section" aria-labelledby="how-title">

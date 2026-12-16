@@ -17,7 +17,7 @@ export interface TourStep {
 export const TOUR: TourStep[] = [
   {
     id: 'intro',
-    targets: ['#hero-title', '[data-tour-start]'],
+    targets: ['#hero-title', '[data-hero-sub]'],
     route: '/',
     title: { en: 'What is Mansoorah?', ar: 'ما هي منصورة؟' },
     lines: [

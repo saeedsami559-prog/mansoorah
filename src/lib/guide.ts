@@ -1,4 +1,4 @@
-import { hush, speak } from './voice';
+import { hush, preloadVoice, speak, upto } from './voice';
 
 /**
  * Mansoor as a guide (the idea of the Smart Plant Pot's Minty): there is ONE Mansoor, the round button at the corner.
@@ -75,6 +75,50 @@ export function guideTo(el: Element | null, text: string | null) {
 export function guideSay(text: string | null) {
   set({ text });
 }
+/** Resolves when Mansoor has landed after a flight (the launcher sends `mansoor-landed`), at the latest after `max` ms. */
+export function untilLanded(max = 1700): Promise<void> {
+  return new Promise((done) => {
+    const t = window.setTimeout(finish, max);
+    function finish() {
+      window.clearTimeout(t);
+      window.removeEventListener('mansoor-landed', finish);
+      done();
+    }
+    window.addEventListener('mansoor-landed', finish);
+  });
+}
+
+/**
+ * Fly to el, then say `text`: the bubble shows "…" during the flight and the words appear together with the voice
+ * (or are typed out when the voice is off). Resolves when the line has been said. `alive()` false stops it.
+ */
+export async function flyAndSay(
+  el: Element | null,
+  text: string,
+  lang: 'en' | 'ar',
+  voice: boolean,
+  alive: () => boolean,
+): Promise<void> {
+  const landed = untilLanded();
+  const ready = voice ? preloadVoice(text, lang) : Promise.resolve();
+  guideTo(el, '…');
+  await landed;
+  await Promise.race([ready, wait(6000)]);
+  if (!alive()) return;
+  if (voice) {
+    await new Promise<void>((done) => void speak(text, lang, done, (share) => alive() && guideSay(upto(text, share))));
+    if (alive()) guideSay(text);
+    return;
+  }
+  // no voice: type the line out, then leave time to read it
+  for (let i = 0; i < text.length && alive(); i += 3) {
+    guideSay(text.slice(0, i + 3));
+    await wait(28);
+  }
+  if (alive()) guideSay(text);
+  await wait(Math.max(2500, text.length * 45));
+}
+
 /** Back to the corner. */
 export function guideHome() {
   set({ active: false, target: null, text: null });
@@ -95,13 +139,7 @@ export async function presentOnce(sel: string, text: string, lang: 'en' | 'ar', 
   if (my !== run) return;
   if (el) await bringIntoView(el);
   if (my !== run) return;
-  guideTo(el, text);
-  await wait(reducedMotion() ? 0 : 900); // land first, then speak
-  if (my !== run) return;
-  await new Promise<void>((done) => {
-    if (voice) void speak(text, lang, done);
-    else window.setTimeout(done, Math.max(3000, text.length * 60));
-  });
+  await flyAndSay(el, text, lang, voice, () => my === run);
   if (my !== run) return;
   await wait(700);
   if (my === run) guideHome();

@@ -1014,7 +1014,28 @@
     "errConsent": "Please accept the Privacy Notice to create an account.",
     "liveNote": "Your account is stored securely. Passwords are encrypted by our authentication provider and are never visible to Mansoorah.",
     "welcomeBackName": "Welcome back, {name}!",
-    "signedUpLive": "Welcome to Mansoorah, {name}!"
+    "signedUpLive": "Welcome to Mansoorah, {name}!",
+    "extra": {
+      "eyebrow": "No account needed to look around",
+      "title": "See Mansoorah before you sign in",
+      "sub": "Everything below works without an account. Sign in only when you want to book and track a visit.",
+      "tourT": "Judges' tour",
+      "tourD": "About 3 minutes. Mansoor flies to each part of the site and explains it.",
+      "exploreT": "Smart Home Explorer",
+      "exploreD": "Plan your smart home on an Omani villa and see the fixed total.",
+      "askT": "Ask Mansoor",
+      "askD": "Prices, areas, warranty, or say: book me security cameras.",
+      "why": "Why sign in?",
+      "w1": "Book a verified technician in about two minutes",
+      "w2": "Follow each visit: requested, confirmed, on the way, done",
+      "w3": "Rate the technician and keep your booking history",
+      "w4": "Save your Explorer plan for next time",
+      "stats": "At a glance",
+      "s1": "fixed-price services",
+      "s2": "governorates covered",
+      "s3": "same price in every region",
+      "demo": "This is a student project demo: example technicians and shops are clearly marked as examples."
+    }
   },
   "legal": {
     "privacyTitle": "Privacy Notice",

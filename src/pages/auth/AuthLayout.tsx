@@ -4,6 +4,7 @@ import { useI18n } from '../../i18n';
 import { Logo } from '../../components/ui/Logo';
 import { Breadcrumbs } from '../../components/layout/Breadcrumbs';
 import { ArchesMotif, HouseLineArt } from '../../components/layout/OmaniMotif';
+import { AuthExtras } from './AuthExtras';
 
 const SLIDE_ICONS = [BadgeCheck, ReceiptText, Zap];
 
@@ -63,6 +64,7 @@ export function AuthLayout({
         </div>
         <div className="p-6 sm:p-10">{children}</div>
       </div>
+      <AuthExtras />
     </div>
   );
 }

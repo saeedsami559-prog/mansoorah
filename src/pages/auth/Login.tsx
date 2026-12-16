@@ -1,3 +1,4 @@
+import { startTour } from '../../data/tour';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -54,6 +55,18 @@ export default function Login() {
       <AuthLayout title={t('auth.welcomeBack')} text={t('auth.welcomeText')} crumb={t('auth.loginTitle')}>
         <h1 className="text-[1.75rem] font-extrabold">{t('auth.loginTitle')}</h1>
         <p className="mt-1 text-muted">{t('auth.welcomeText')}</p>
+        {/* judges and visitors can see the whole site without an account (like the Smart Plant Pot's landing) */}
+        <button
+          type="button"
+          className="btn btn-secondary mt-4 w-full cursor-pointer border-[#22b573]/60"
+          data-tour-start
+          onClick={() => {
+            track('tour_start', { from: 'login' });
+            startTour();
+          }}
+        >
+          🎬 {t('tour.start')}
+        </button>
         <div aria-live="assertive">
           {formError && (
             <p

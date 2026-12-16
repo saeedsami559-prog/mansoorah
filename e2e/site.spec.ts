@@ -274,7 +274,7 @@ test("judges' tour: one Mansoor flies, talks in a bubble, spotlights, and goes h
   await setLang(page, 'ar');
   await page.addInitScript(() => localStorage.setItem('mansoorah.v1.tourVoice', 'off'));
   await page.goto('./');
-  await page.locator('[data-tour-start] button').click();
+  await page.locator('[data-tour-start]').click();
   const mansoor = page.getByTestId('assistant-launcher');
   await expect(page.locator('[data-tour="intro"]')).toBeVisible();
   await expect(page.locator('[data-guide-spot]')).toBeVisible();

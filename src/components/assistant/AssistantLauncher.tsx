@@ -8,6 +8,7 @@ import { guideState, reducedMotion, subscribeGuide } from '../../lib/guide';
 const AssistantPanel = lazy(() => import('./AssistantPanel'));
 
 const SIZE = 56;
+const landed = () => window.dispatchEvent(new Event('mansoor-landed'));
 const GAP = 14;
 
 interface Spot {
@@ -51,6 +52,13 @@ export function AssistantLauncher() {
   const [flying, setFlying] = useState(false);
   const pos = useRef({ dx: 0, dy: 0 });
 
+  // other parts of the site can open the chat (the sign-in page's "Ask Mansoor")
+  useEffect(() => {
+    const on = () => setOpen(true);
+    window.addEventListener('mansoor-open-chat', on);
+    return () => window.removeEventListener('mansoor-open-chat', on);
+  }, []);
+
   // the chat closes when a guide starts
   useEffect(() => {
     if (guide.active) setOpen(false);
@@ -63,16 +71,17 @@ export function AssistantLauncher() {
       return;
     }
     let raf = 0;
-    const place = () => {
+    const place = (fresh = false) => {
       const b = btn.current;
       if (!b) return;
-      setSpot(spotFor(guide.target, { x: b.offsetLeft, y: b.offsetTop }));
+      const next = spotFor(guide.target, { x: b.offsetLeft, y: b.offsetTop });
+      setSpot((p) => (!fresh && p && Math.abs(p.x - next.x) < 1 && Math.abs(p.y - next.y) < 1 && p.dir === next.dir ? p : next));
     };
     const onMove = () => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(place);
+      raf = requestAnimationFrame(() => place());
     };
-    place();
+    place(true);
     window.addEventListener('scroll', onMove, { passive: true });
     window.addEventListener('resize', onMove);
     return () => {
@@ -94,16 +103,19 @@ export function AssistantLauncher() {
     const dist = Math.hypot(dx - from.dx, dy - from.dy);
     if (dist < 2) {
       b.style.transform = to;
+      landed();
       return;
     }
     if (reducedMotion()) {
       b.style.transform = to;
+      landed();
       return;
     }
     // while the page scrolls under him he simply follows, no new flight
     if (dist < 90 && spot && b.dataset.landed === '1') {
       b.style.transition = 'transform .25s ease-out';
       b.style.transform = to;
+      landed();
       return;
     }
     b.style.transition = '';
@@ -127,9 +139,14 @@ export function AssistantLauncher() {
     b.style.transform = to;
     anim.onfinish = () => {
       setFlying(false);
+      landed();
       if (spot) b.dataset.landed = '1';
     };
-    return () => anim.cancel();
+    return () => {
+      anim.onfinish = null;
+      anim.cancel();
+      setFlying(false);
+    };
   }, [spot]);
 
   const guiding = guide.active && spot != null;
@@ -173,7 +190,6 @@ export function AssistantLauncher() {
         )}
         {guiding && !flying && guide.text && (
           <span
-            key={guide.text}
             className={`mansoor-say ${bubbleLeft ? 'say-left' : 'say-right'} ${bubbleBelow ? 'say-below' : 'say-above'}`}
             role="status"
             aria-live="polite"
