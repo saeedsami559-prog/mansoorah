@@ -1,15 +1,70 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
 import { useI18n } from '../../i18n';
-import { MansoorFace } from '../assistant/AssistantLauncher';
 import { TOUR, setTourStep, tourStep } from '../../data/tour';
 import { hush, speak } from '../../lib/voice';
 import { track } from '../../lib/track';
+import {
+  bringIntoView,
+  cancelPresent,
+  findTarget,
+  guideHome,
+  guideState,
+  guideTo,
+  reducedMotion,
+  subscribeGuide,
+} from '../../lib/guide';
 
 const VOICE_KEY = 'mansoorah.v1.tourVoice';
+const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
 
-/** The judges' tour card: Mansoor opens each page and explains it, line by line, read aloud when the voice is on. */
+/** The green spotlight around what Mansoor is explaining; the rest of the page dims a little. */
+export function GuideSpot() {
+  const g = useSyncExternalStore(subscribeGuide, guideState, guideState);
+  const [box, setBox] = useState<{ l: number; t: number; w: number; h: number } | null>(null);
+  useEffect(() => {
+    const el = g.active ? g.target : null;
+    if (!el) {
+      setBox(null);
+      return;
+    }
+    let raf = 0;
+    const place = () => {
+      if (!el.isConnected) return setBox(null);
+      const r = el.getBoundingClientRect();
+      const pad = 10;
+      setBox({ l: r.left - pad, t: r.top - pad, w: r.width + pad * 2, h: r.height + pad * 2 });
+    };
+    const on = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(place);
+    };
+    place();
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', on);
+      window.removeEventListener('resize', on);
+    };
+  }, [g.active, g.target]);
+  if (!box) return null;
+  return (
+    <div
+      className="guide-spot"
+      style={{ left: box.l, top: box.t, width: box.w, height: box.h }}
+      aria-hidden="true"
+      data-guide-spot
+    />
+  );
+}
+
+/**
+ * The judges' tour (like the Smart Plant Pot's): a small bar at the top (title, n/N, progress, back, pause, next,
+ * voice, stop). Mansoor himself (the chat button) flies to each part, points, and says the line; at the end he
+ * says goodbye and flies home. The step survives a reload; Escape stops it.
+ */
 export function JudgeTour() {
   const { t, loc, lang } = useI18n();
   const navigate = useNavigate();
@@ -28,15 +83,24 @@ export function JudgeTour() {
 
   useEffect(() => {
     const on = () => {
-      setStep(tourStep());
+      const s = tourStep();
+      setStep(s);
       setLine(0);
       setPaused(false);
+      if (s == null) {
+        hush();
+        guideHome(); // fly home
+      }
     };
     window.addEventListener('mansoorah-tour', on);
     return () => window.removeEventListener('mansoorah-tour', on);
   }, []);
 
   const cur = step == null ? null : TOUR[step];
+
+  useEffect(() => {
+    document.body.classList.toggle('touring', cur != null);
+  }, [cur]);
 
   // open the step's page
   useEffect(() => {
@@ -54,30 +118,52 @@ export function JudgeTour() {
     }
   }, [step, line]);
 
-  // say the current line, then move on
+  // each line: find the part, bring it into view, fly there, then speak; move on when the line has been said
   useEffect(() => {
     window.clearTimeout(timer.current);
-    if (!cur || paused || pathname !== cur.route) return;
+    if (!cur || pathname !== cur.route) return;
     const text = loc(cur.lines[line]);
+    const sel = cur.targets[Math.min(line, cur.targets.length - 1)];
     let gone = false;
-    const next = () => {
-      if (!gone) timer.current = window.setTimeout(advance, 900);
-    };
-    const start = window.setTimeout(() => {
-      if (voice) void speak(text, lang, next);
+    void (async () => {
+      cancelPresent(); // a chat presentation never overlaps the tour
+      await wait(line === 0 ? 450 : 150);
+      const el = await findTarget(sel);
+      if (gone) return;
+      if (el) await bringIntoView(el);
+      if (gone) return;
+      guideTo(el, text);
+      await wait(reducedMotion() ? 0 : 1000); // land first...
+      if (gone || paused) return;
+      const next = () => {
+        if (!gone) timer.current = window.setTimeout(advance, 700);
+      };
+      if (voice)
+        void speak(text, lang, next); // ...then speak
       else timer.current = window.setTimeout(advance, Math.max(4500, text.length * 65));
-    }, 600);
+    })();
     return () => {
       gone = true;
-      window.clearTimeout(start);
       window.clearTimeout(timer.current);
       hush();
     };
   }, [cur, line, paused, voice, lang, loc, pathname, advance]);
 
-  if (!cur || step == null) return null;
+  // Escape stops the tour
+  useEffect(() => {
+    if (!cur) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        track('tour_stop', { step: cur.id, by: 'escape' });
+        setTourStep(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [cur]);
+
+  if (!cur || step == null) return <GuideSpot />;
   const stop = () => {
-    hush();
     track('tour_stop', { step: cur.id });
     setTourStep(null);
   };
@@ -92,38 +178,22 @@ export function JudgeTour() {
     }
   };
   const btn =
-    'grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg border border-line hover:bg-surface-2 disabled:opacity-40';
+    'grid size-8 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-surface-2 disabled:cursor-default disabled:opacity-35';
+  const pct = ((step + (line + 1) / cur.lines.length) / TOUR.length) * 100;
 
   return (
-    <section
-      role="region"
-      aria-label={t('tour.label')}
-      className="pop-in fixed start-3 bottom-[8.75rem] z-[58] w-[min(calc(100vw-1.5rem),520px)] rounded-[22px] border border-line bg-surface p-4 shadow-[var(--shadow-lg)] lg:start-6 lg:bottom-6"
-      data-tour={cur.id}
-    >
-      <div className="flex items-start gap-3">
-        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#1C5AA6] to-[#0B2C6E]">
-          <MansoorFace className="size-8" />
+    <>
+      <GuideSpot />
+      <section role="region" aria-label={t('tour.label')} className="judge-bar" data-tour={cur.id}>
+        <span className="jt-title">🎬 {loc(cur.title)}</span>
+        <span className="jt-n">
+          {step + 1}/{TOUR.length}
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-semibold text-muted">
-            {t('tour.step', { n: step + 1, total: TOUR.length })} · {t('tour.label')}
-          </p>
-          <h2 className="text-base font-bold">{loc(cur.title)}</h2>
-          <p className="mt-1 text-sm" aria-live="polite" data-tour-line>
-            {loc(cur.lines[line])}
-          </p>
-        </div>
-        <button type="button" className={btn} onClick={stop} aria-label={t('tour.stop')} title={t('tour.stop')}>
-          <X className="size-4" aria-hidden="true" />
-        </button>
-      </div>
-      <div className="mt-3 flex items-center gap-2">
-        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2" role="presentation">
-          <span
-            className="block h-full rounded-full bg-brand-500 transition-all"
-            style={{ width: `${((step + (line + 1) / cur.lines.length) / TOUR.length) * 100}%` }}
-          />
+        <span className="jt-bar" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+          <i style={{ width: `${pct}%` }} />
+        </span>
+        <span className="sr-only" data-tour-line>
+          {loc(cur.lines[line])}
         </span>
         <button
           type="button"
@@ -146,7 +216,11 @@ export function JudgeTour() {
           {paused ? <Play className="size-4" aria-hidden="true" /> : <Pause className="size-4" aria-hidden="true" />}
         </button>
         <button type="button" className={btn} onClick={advance} aria-label={t('tour.next')} title={t('tour.next')} data-tour-next>
-          <ChevronRight className="flip-rtl size-4" aria-hidden="true" />
+          {line + 1 < cur.lines.length ? (
+            <ChevronRight className="flip-rtl size-4" aria-hidden="true" />
+          ) : (
+            <SkipForward className="flip-rtl size-4" aria-hidden="true" />
+          )}
         </button>
         <button
           type="button"
@@ -158,7 +232,10 @@ export function JudgeTour() {
         >
           {voice ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
         </button>
-      </div>
-    </section>
+        <button type="button" className={btn} onClick={stop} aria-label={t('tour.stop')} title={t('tour.stop')}>
+          <X className="size-4" aria-hidden="true" />
+        </button>
+      </section>
+    </>
   );
 }

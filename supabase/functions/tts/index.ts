@@ -3,12 +3,12 @@
 // tried in turn (each has its own free quota), PCM wrapped as WAV, long cache per sentence.
 // GET /functions/v1/tts?lang=ar&text=...  ->  audio/wav   (503 "off" when no key: the site then uses the browser voice)
 // Deploy: supabase functions deploy tts --no-verify-jwt      Secret: supabase secrets set GEMINI_API_KEY=...
-// Optional: TTS_VOICE (default "Kore", a warm, clear adult voice), TTS_MODEL (force one model).
+// Optional: TTS_VOICE (default "Leda", a young, light voice, the same as VEX), TTS_MODEL (force one model).
 
-const VOICE = Deno.env.get('TTS_VOICE') || 'Kore';
+const VOICE = Deno.env.get('TTS_VOICE') || 'Leda'; // a youthful prebuilt voice (VEX and the Smart Plant Pot)
 const STYLE = {
-  ar: 'Read this Arabic text aloud in a warm, friendly, professional customer-service voice. Clear Modern Standard Arabic with a light Gulf warmth, natural pace. Say only the text:',
-  en: 'Read this text aloud in a warm, friendly, professional customer-service voice. Clear English, natural pace. Say only the text:',
+  ar: 'Read the following Arabic text aloud as a cheerful, curious 11-year-old child: a young, light, high voice, smiling and playful, never like an adult. Clear, correct Modern Standard Arabic pronunciation with full vowels, smooth and natural pace. Say only the text:',
+  en: 'Read the following text aloud as a cheerful, curious 11-year-old child: a young, light, high voice, smiling and playful, never like an adult. Clear, correct English pronunciation, smooth and natural pace. Say only the text:',
 };
 
 const fail = (status: number, error: string) =>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CalendarPlus, Mic, MessageCircle, RotateCcw, Send, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { useI18n } from '../../i18n';
-import { Mark } from '../ui/Logo';
+import { Mansoor, useMansoorMood } from './Mansoor';
 import { answer, parseCommand, type Action, type Command, type Strings } from '../../lib/assistant';
 import { askOnline, onlineAvailable, type ChatTurn } from '../../lib/assistantApi';
 import { getBookable, getService } from '../../data/services';
@@ -10,6 +10,7 @@ import { whatsappLink } from '../../lib/whatsapp';
 import { track } from '../../lib/track';
 import { canSpeak, hush, speak } from '../../lib/voice';
 import { startTour } from '../../data/tour';
+import { presentOnce } from '../../lib/guide';
 
 interface Msg extends ChatTurn {
   id: number;
@@ -89,6 +90,8 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const recRef = useRef<SpeechRec | null>(null);
   const online = onlineAvailable();
+  const [baseMood] = useMansoorMood(busy ? 'think' : listening ? 'listen' : 'idle');
+  const panelMood = baseMood;
   const [voiceOut, setVoiceOut] = useState(() => {
     try {
       return localStorage.getItem(VOICE_KEY) === 'on';
@@ -144,9 +147,18 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
     if (cmd) {
       const say = commandText(cmd);
       setMsgs((m) => [...m, { id: Date.now() + 1, role: 'assistant', text: say }]);
-      if (voiceOut) void speak(say, lang);
       track('assistant_command', { kind: cmd.kind });
-      window.setTimeout(() => go(commandTarget(cmd)), 700);
+      // like the tour: the chat closes, the page opens, and Mansoor himself flies to it and says what he did
+      window.setTimeout(() => {
+        go(commandTarget(cmd));
+        void presentOnce(
+          commandFocus(cmd),
+          cmd.kind === 'go' ? t('assistant.here', { page: t(PAGE_LABEL[cmd.page]) }) : say,
+          lang,
+          voiceOut,
+          commandTarget(cmd).split('?')[0],
+        );
+      }, 500);
       return;
     }
     setBusy(true);
@@ -194,6 +206,8 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
 
   const commandTarget = (c: Command) =>
     c.kind === 'go' ? c.to : c.kind === 'book' ? `/book/${c.slug}` : c.kind === 'plan' ? `/explore?add=${c.slug}` : '/';
+  const commandFocus = (c: Command) =>
+    c.kind === 'book' ? '[data-tech-option], main h1' : c.kind === 'plan' ? '[data-score-card], [data-villa]' : 'main h1';
   function commandText(c: Command) {
     if (c.kind === 'tour') return t('tour.start');
     if (c.kind === 'go') return t('assistant.doing', { page: t(PAGE_LABEL[c.page]) });
@@ -258,7 +272,9 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
       data-assistant
     >
       <header className="flex items-center gap-3 bg-gradient-to-br from-[#0B2C6E] to-[#1C5AA6] px-4 py-3 text-white">
-        <Mark size={36} />
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white/10">
+          <Mansoor mood={panelMood} className="size-9" />
+        </span>
         <div className="min-w-0 flex-1">
           <h2 id="assistant-title" className="text-base font-bold text-white">
             {t('assistant.title')}

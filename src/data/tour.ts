@@ -10,11 +10,14 @@ export interface TourStep {
   route: string;
   title: L10n;
   lines: L10n[];
+  /** CSS selector Mansoor flies to for each line (first visible match; '' = he speaks from his corner). */
+  targets: string[];
 }
 
 export const TOUR: TourStep[] = [
   {
     id: 'intro',
+    targets: ['#hero-title', '[data-tour-start]'],
     route: '/',
     title: { en: 'What is Mansoorah?', ar: 'ما هي منصورة؟' },
     lines: [
@@ -30,6 +33,7 @@ export const TOUR: TourStep[] = [
   },
   {
     id: 'services',
+    targets: ['[data-service]'],
     route: '/services',
     title: { en: 'Fixed-price services', ar: 'خدمات بأسعار ثابتة' },
     lines: [
@@ -41,6 +45,7 @@ export const TOUR: TourStep[] = [
   },
   {
     id: 'explore',
+    targets: ['[data-villa]', '[data-scenarios]'],
     route: '/explore',
     title: { en: 'Smart Home Explorer', ar: 'مستكشف المنزل الذكي' },
     lines: [
@@ -56,6 +61,7 @@ export const TOUR: TourStep[] = [
   },
   {
     id: 'technicians',
+    targets: ['[data-tech]', '[data-shop]'],
     route: '/technicians',
     title: { en: 'Verified technicians', ar: 'فنيون موثَّقون' },
     lines: [
@@ -71,6 +77,7 @@ export const TOUR: TourStep[] = [
   },
   {
     id: 'profile',
+    targets: ['[data-cv]'],
     route: '/technicians/maryam-alkindi',
     title: { en: 'A technician profile', ar: 'ملف الفني' },
     lines: [
@@ -82,6 +89,7 @@ export const TOUR: TourStep[] = [
   },
   {
     id: 'book',
+    targets: ['[data-tech-option]'],
     route: '/book/smart-door-lock',
     title: { en: 'Booking in about two minutes', ar: 'الحجز في دقيقتين تقريبًا' },
     lines: [
@@ -93,6 +101,7 @@ export const TOUR: TourStep[] = [
   },
   {
     id: 'bookings',
+    targets: ['main h1'],
     route: '/bookings',
     title: { en: 'Track every visit', ar: 'متابعة كل زيارة' },
     lines: [
@@ -104,6 +113,7 @@ export const TOUR: TourStep[] = [
   },
   {
     id: 'canvas',
+    targets: ['[data-canvas-box]', 'main h1'],
     route: '/canvas',
     title: { en: 'Business model', ar: 'نموذج العمل' },
     lines: [
@@ -119,6 +129,7 @@ export const TOUR: TourStep[] = [
   },
   {
     id: 'end',
+    targets: ['', ''], // at his own corner: "I am Mansoor", then goodbye and home
     route: '/',
     title: { en: 'Ask Mansoor', ar: 'اسأل منصور' },
     lines: [

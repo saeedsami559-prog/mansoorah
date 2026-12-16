@@ -269,3 +269,23 @@ test('home search suggests services in both languages', async ({ page }) => {
   await box.press('Enter');
   await expect(page).toHaveURL(/\/services\/smart-ac-controller\/?$/);
 });
+
+test("judges' tour: one Mansoor flies, talks in a bubble, spotlights, and goes home", async ({ page }) => {
+  await setLang(page, 'ar');
+  await page.addInitScript(() => localStorage.setItem('mansoorah.v1.tourVoice', 'off'));
+  await page.goto('./');
+  await page.locator('[data-tour-start] button').click();
+  const mansoor = page.getByTestId('assistant-launcher');
+  await expect(page.locator('[data-tour="intro"]')).toBeVisible();
+  await expect(page.locator('[data-guide-spot]')).toBeVisible();
+  await expect(page.locator('[data-guide-say]')).toContainText('منصورة', { timeout: 8000 });
+  await expect(mansoor).toHaveCount(1);
+  await expect(mansoor).toHaveAttribute('data-guiding', 'true');
+  await page.locator('[data-tour-next]').click();
+  await page.locator('[data-tour-next]').click();
+  await expect(page).toHaveURL(/\/services\/?$/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-tour]')).toHaveCount(0);
+  await expect(page.locator('[data-guide-spot]')).toHaveCount(0);
+  await expect(mansoor).not.toHaveAttribute('data-guiding', 'true');
+});

@@ -571,3 +571,336 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 900px;
 }
+
+/* Mansoor comes alive (VEX-style): bob, talk, think, hop, sleep. */
+@layer components {
+  .mansoor-body {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: mansoor-bob 3.2s ease-in-out infinite;
+  }
+  .mansoor-talk .mansoor-body {
+    animation: mansoor-bob 1.2s ease-in-out infinite;
+  }
+  .mansoor-happy .mansoor-body {
+    animation: mansoor-hop 0.6s ease-out;
+  }
+  .mansoor-sleep .mansoor-body {
+    animation: mansoor-bob 6s ease-in-out infinite;
+  }
+  .mansoor-mouth-talk {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mansoor-talk 0.28s ease-in-out infinite alternate;
+  }
+  .mansoor-dot {
+    animation: mansoor-dot 0.9s ease-in-out infinite;
+  }
+  .mansoor-zzz {
+    animation: mansoor-zzz 2.4s ease-in-out infinite;
+  }
+  .mansoor-eyes {
+    transition: transform 0.15s ease-out;
+  }
+}
+@keyframes mansoor-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.6px);
+  }
+}
+@keyframes mansoor-hop {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  30% {
+    transform: translateY(-6px) scale(0.95, 1.06);
+  }
+  60% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+@keyframes mansoor-talk {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1.15);
+  }
+}
+@keyframes mansoor-dot {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes mansoor-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(4px, -6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mansoor-body,
+  .mansoor-mouth-talk,
+  .mansoor-dot,
+  .mansoor-zzz {
+    animation: none !important;
+  }
+}
+
+/* Mansoor as a guide (judges' tour and chat): one Mansoor flies, points and talks; a green spotlight frames the part
+   he explains and the rest of the page dims a little. */
+@layer components {
+  .mansoor-arm {
+    transform-box: view-box;
+  }
+  .mansoor-arm-l {
+    transform-origin: 12px 30px;
+  }
+  .mansoor-arm-r {
+    transform-origin: 36px 30px;
+  }
+  .mansoor-launcher.is-guiding {
+    box-shadow:
+      0 0 0 4px rgb(255 255 255 / 0.85),
+      0 12px 30px rgb(6 24 60 / 0.45);
+  }
+  .mansoor-say {
+    position: absolute;
+    width: max-content;
+    max-width: min(300px, calc(100vw - 32px));
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: var(--color-surface, #fff);
+    color: var(--color-ink, #0e1a33);
+    border: 2px solid #1f9d61;
+    box-shadow: 0 10px 28px rgb(6 24 60 / 0.25);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    font-weight: 600;
+    text-align: start;
+    white-space: normal;
+    pointer-events: none;
+    animation: mansoor-say-in 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  }
+  .mansoor-say.say-above {
+    bottom: calc(100% + 12px);
+  }
+  .mansoor-say.say-below {
+    top: calc(100% + 12px);
+  }
+  .mansoor-say.say-left {
+    right: 6px;
+  }
+  .mansoor-say.say-right {
+    left: 6px;
+  }
+  .mansoor-say::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: inherit;
+    border: inherit;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .mansoor-say.say-above::after {
+    bottom: -7px;
+  }
+  .mansoor-say.say-below::after {
+    top: -7px;
+    transform: rotate(225deg);
+  }
+  .mansoor-say.say-left::after {
+    right: 20px;
+  }
+  .mansoor-say.say-right::after {
+    left: 20px;
+  }
+  .guide-spot {
+    position: fixed;
+    z-index: 45;
+    border-radius: 18px;
+    pointer-events: none;
+    border: 3px solid #22b573;
+    box-shadow:
+      0 0 0 200vmax rgb(8 16 34 / 0.38),
+      0 0 22px 4px rgb(34 181 115 / 0.45);
+    transition:
+      left 0.5s cubic-bezier(0.45, 0, 0.2, 1),
+      top 0.5s cubic-bezier(0.45, 0, 0.2, 1),
+      width 0.5s cubic-bezier(0.45, 0, 0.2, 1),
+      height 0.5s cubic-bezier(0.45, 0, 0.2, 1);
+    animation: guide-spot-in 0.35s ease both;
+  }
+  :root[data-theme='dark'] .guide-spot {
+    box-shadow:
+      0 0 0 200vmax rgb(0 0 0 / 0.45),
+      0 0 22px 4px rgb(34 181 115 / 0.5);
+  }
+  .judge-bar {
+    position: fixed;
+    top: 82px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 63;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--color-line, #dbe3ef);
+    background: var(--color-surface, #fff);
+    box-shadow: 0 10px 30px rgb(6 24 60 / 0.22);
+    max-width: calc(100vw - 16px);
+    animation: guide-spot-in 0.35s ease both;
+  }
+  .judge-bar .jt-title {
+    font-size: 0.875rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 34vw;
+  }
+  .judge-bar .jt-n {
+    font-size: 0.75rem;
+    color: var(--color-muted, #5b6b82);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .judge-bar .jt-bar {
+    width: 90px;
+    height: 5px;
+    border-radius: 99px;
+    background: var(--color-surface-2, #eef3f9);
+    overflow: hidden;
+    flex: none;
+  }
+  .judge-bar .jt-bar i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #22b573, #1c5aa6);
+    transition: width 0.5s ease;
+  }
+  @media (max-width: 640px) {
+    .judge-bar {
+      top: 78px;
+      gap: 4px;
+    }
+    .judge-bar .jt-bar {
+      width: 44px;
+    }
+    .judge-bar .jt-title {
+      max-width: 30vw;
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mansoor-arm {
+    transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+  .mansoor-talk .mansoor-arm-l:not(.is-point) path {
+    animation: mansoor-wave-l 1.4s ease-in-out infinite;
+  }
+  .mansoor-talk .mansoor-arm-r:not(.is-point) path {
+    animation: mansoor-wave-r 1.4s ease-in-out infinite;
+  }
+  .mansoor-arm.is-point path {
+    animation: mansoor-jab 1.1s ease-in-out infinite;
+  }
+  .mansoor-talk .mansoor-led {
+    animation: mansoor-led 0.6s ease-in-out infinite alternate;
+  }
+  .mansoor-launcher.is-flying .mansoor-arm-l path {
+    animation: mansoor-wave-l 0.35s ease-in-out infinite;
+  }
+  .mansoor-launcher.is-flying .mansoor-arm-r path {
+    animation: mansoor-wave-r 0.35s ease-in-out infinite;
+  }
+  .mansoor-launcher.is-guiding:not(.is-flying) {
+    animation: mansoor-hover 2.4s ease-in-out infinite;
+  }
+}
+@keyframes mansoor-wave-l {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(28deg);
+  }
+}
+@keyframes mansoor-wave-r {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-28deg);
+  }
+}
+@keyframes mansoor-jab {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(0, 1.5px);
+  }
+}
+@keyframes mansoor-led {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mansoor-hover {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
+}
+@keyframes mansoor-say-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes guide-spot-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

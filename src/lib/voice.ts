@@ -21,8 +21,11 @@ const clean = (t: string) =>
     .trim()
     .slice(0, 400);
 
+const talking = (on: boolean) => window.dispatchEvent(new CustomEvent('mansoor-talk', { detail: on }));
+
 export function hush() {
   token++;
+  if (typeof window !== 'undefined') talking(false);
   audio?.pause();
   audio = null;
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -32,10 +35,22 @@ function browserVoice(text: string, lang: Lang, done?: () => void) {
   if (!('speechSynthesis' in window)) return done?.();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang === 'ar' ? 'ar-SA' : 'en-GB';
-  const v = window.speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith(lang));
+  const all = window.speechSynthesis.getVoices().filter((x) => x.lang.toLowerCase().startsWith(lang));
+  // prefer a light/female voice (it sounds closer to a child when raised)
+  const v = all.find((x) => /female|child|kid|zira|samantha|hoda|laila|salma|google/i.test(x.name)) ?? all[0];
   if (v) u.voice = v;
-  u.onend = () => done?.();
-  u.onerror = () => done?.();
+  // a child's voice, like VEX and the Smart Plant Pot: higher and a little quicker
+  u.pitch = 1.6;
+  u.rate = lang === 'ar' ? 1 : 1.05;
+  u.onstart = () => talking(true);
+  u.onend = () => {
+    talking(false);
+    done?.();
+  };
+  u.onerror = () => {
+    talking(false);
+    done?.();
+  };
   window.speechSynthesis.speak(u);
 }
 
@@ -70,7 +85,11 @@ export async function speak(text: string, lang: Lang, done?: () => void) {
   if (my !== token) return; // stopped or replaced meanwhile
   if (url) {
     audio = new Audio(url);
-    audio.onended = () => my === token && done?.();
+    audio.onplay = () => talking(true);
+    audio.onended = () => {
+      talking(false);
+      if (my === token) done?.();
+    };
     audio.onerror = () => my === token && browserVoice(t, lang, done);
     audio.play().catch(() => my === token && browserVoice(t, lang, done));
     return;

@@ -27,7 +27,6 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useI18n } from '../i18n';
-import { MansoorFace } from '../components/assistant/AssistantLauncher';
 import { startTour } from '../data/tour';
 import { Seo } from '../components/layout/Seo';
 import { ArchesMotif, HouseLineArt } from '../components/layout/OmaniMotif';
@@ -298,8 +297,8 @@ export default function Home() {
           className="mt-4 flex flex-wrap items-center gap-4 rounded-[22px] border border-dashed border-brand-500/40 bg-brand-100/40 p-4"
           data-tour-start
         >
-          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#1C5AA6] to-[#0B2C6E]">
-            <MansoorFace className="size-8" />
+          <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-100 text-2xl" aria-hidden="true">
+            🎬
           </span>
           <div className="min-w-0 flex-1">
             <p className="font-bold">{t('tour.start')}</p>

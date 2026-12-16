@@ -1172,7 +1172,8 @@
     "doingBook": "Opening the booking for {name}…",
     "doingPlan": "Adding {name} to your plan in the Smart Home Explorer…",
     "speakOn": "Read answers aloud",
-    "speakOff": "Stop reading answers aloud"
+    "speakOff": "Stop reading answers aloud",
+    "here": "Here it is: {page}. Ask me anything about it."
   },
   "explore": {
     "title": "Smart Home Explorer",
