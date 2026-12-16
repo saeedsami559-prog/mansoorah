@@ -1,5 +1,6 @@
 import {
   BadgeCheck,
+  Box,
   Building2,
   CalendarCheck,
   CircleHelp,
@@ -41,6 +42,7 @@ export const SITE_PAGES: { group: 'book' | 'mine' | 'learn' | 'company'; pages: 
       { id: 'services', to: '/services', label: 'nav.services', icon: LayoutGrid },
       { id: 'technicians', to: '/technicians', label: 'nav.technicians', icon: UsersRound },
       { id: 'quiz', to: '/quiz', label: 'quiz.nav', icon: Sparkles },
+      { id: 'designer', to: '/designer', label: 'designer.nav', icon: Box },
       { id: 'explore', to: '/explore', label: 'nav.explore', icon: Compass },
       { id: 'canvas', to: '/canvas', label: 'nav.canvas', icon: Table2 },
     ],

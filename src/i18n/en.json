@@ -145,6 +145,10 @@
     "more": {
       "title": "All pages – Mansoorah",
       "description": "Every page on Mansoorah in one place: services, technicians, bookings, policies and more."
+    },
+    "designer": {
+      "title": "Design your smart home in 3D · Mansoorah",
+      "description": "Turn a 3D villa, add smart devices room by room and see your plan at Mansoorah's fixed prices."
     }
   },
   "nav": {
@@ -1744,7 +1748,8 @@
       "contact": "WhatsApp, phone and e-mail.",
       "app": "Install Mansoorah on your phone.",
       "share": "The site link and a QR code to share.",
-      "credits": "Images, fonts and licences we use."
+      "credits": "Images, fonts and licences we use.",
+      "designer": "Turn a 3D villa and build a fixed-price plan room by room."
     }
   },
   "files": {
@@ -1764,5 +1769,32 @@
     "tooBig": "The file is larger than 50 MB.",
     "confirmDelete": "Delete {name}?",
     "privacy": "Links to these files expire after 10 minutes and are never public. The deck is not part of the public site files."
+  },
+  "designer": {
+    "title": "Design your smart home",
+    "nav": "3D designer",
+    "sub": "Turn the 3D villa, tap a room and add the devices you want. Mansoorah shows the plan at fixed prices.",
+    "hint": "Drag to turn · arrow keys work too · tap a room",
+    "rotate": "3D villa. Drag or use the arrow keys to turn it.",
+    "roomsLabel": "Rooms",
+    "roomHint": "Tap to add or remove. Each service is one visit at one fixed price, however many rooms use it.",
+    "planTitle": "Your plan",
+    "empty": "Pick a room and add a device to start your plan.",
+    "reset": "Clear",
+    "total": "Plan total",
+    "packageNote": "Your plan covers the {name}. Booked as the package it saves {save}.",
+    "bookPackage": "Book the package",
+    "book": "Book this service",
+    "whatsapp": "Send plan on WhatsApp",
+    "note": "Fixed service prices. Devices are not included and are bought by you.",
+    "waMessage": "Hello Mansoorah, here is my smart-home plan:\n{list}\nTotal: {total}",
+    "rooms": {
+      "majlis": "Majlis",
+      "kitchen": "Kitchen",
+      "office": "Office",
+      "entrance": "Entrance",
+      "bedroom": "Bedroom",
+      "garden": "Garden"
+    }
   }
 }
