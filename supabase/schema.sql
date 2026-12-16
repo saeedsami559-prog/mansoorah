@@ -6,6 +6,12 @@
 create or replace function public.admin_email() returns text
 language sql immutable as $$ select 'saeedsami559@gmail.com'::text $$;
 
+-- Every admin e-mail (the team's working admin account plus the contact address).
+create or replace function public.is_admin_email(e text) returns boolean
+language sql immutable as $$
+  select lower(coalesce(e, '')) in ('saeedsami559@gmail.com', 'saeedsami466@gmail.com')
+$$;
+
 -- ---------- Profiles (one per account) ----------
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
@@ -28,7 +34,7 @@ begin
     coalesce(new.raw_user_meta_data ->> 'full_name', ''),
     coalesce(new.raw_user_meta_data ->> 'phone', ''),
     case
-      when lower(new.email) = lower(public.admin_email()) then 'admin'
+      when public.is_admin_email(new.email) then 'admin'
       when requested = 'technician' then 'technician'
       else 'customer'
     end
@@ -139,7 +145,7 @@ create policy "requests: admin updates" on public.requests
 
 -- If the admin account already existed before this script ran, promote it now.
 insert into public.profiles (id, email, role)
-select id, email, 'admin' from auth.users where lower(email) = lower(public.admin_email())
+select id, email, 'admin' from auth.users where public.is_admin_email(email)
 on conflict (id) do update set role = 'admin';
 
 -- =====================================================================

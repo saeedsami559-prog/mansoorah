@@ -13,7 +13,7 @@ Everything here is on Supabase's **free plan** — no card needed.
 
 This creates `profiles`, `bookings`, `requests`, `catalog` (prices) and `site_content` (admin edits) with row-level security:
 customers only see their own bookings; only the admin sees everything.
-**`saeedsami559@gmail.com` automatically becomes the admin** when it signs up on the site.
+**`saeedsami466@gmail.com` and `saeedsami559@gmail.com` automatically become admin** when it signs up on the site.
 
 ## 3. Auth settings (≈ 1 min)
 **Authentication → URL Configuration**
