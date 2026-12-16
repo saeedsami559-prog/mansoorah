@@ -9,6 +9,7 @@ import { buildIcs } from './ics';
 import { SERVICES, STARTER_PACKAGE, getService } from '../data/services';
 import { TECHNICIANS, isPartner, ratingBreakdown } from '../data/technicians';
 import { toISODate } from './dates';
+import { detectIntent } from './assistant';
 
 describe('price formatting', () => {
   it('uses Western digits and the right currency label', () => {
@@ -239,5 +240,19 @@ describe('judges tour', () => {
     expect(TOUR.length).toBeGreaterThanOrEqual(6);
     for (const st of TOUR) for (const l of st.lines) expect(l.en.trim() && l.ar.trim()).toBeTruthy();
     expect(TOUR.map((s) => s.route)).toContain('/explore');
+  });
+});
+
+describe('assistant small talk', () => {
+  it('understands greetings, how are you, who are you, abilities and goodbye in both languages', () => {
+    expect(detectIntent('اعلان المنصوره كيف الحال')).toBe('howAreYou');
+    expect(detectIntent('اهلا منصور كيفك')).toBe('howAreYou');
+    expect(detectIntent('how are you?')).toBe('howAreYou');
+    expect(detectIntent('من انت؟')).toBe('who');
+    expect(detectIntent('what can you do')).toBe('abilities');
+    expect(detectIntent('مع السلامة')).toBe('bye');
+    expect(detectIntent('رائع')).toBe('praise');
+    expect(detectIntent('السلام عليكم')).toBe('greeting');
+    expect(detectIntent('كم سعر القفل الذكي')).toBe('service');
   });
 });

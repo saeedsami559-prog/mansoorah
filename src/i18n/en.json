@@ -1123,7 +1123,7 @@
     "you": "You",
     "intro": "Hi! I'm the Mansoorah Assistant. Ask me about our services, prices, areas or how booking works.",
     "disclaimer": "Answers come from Mansoorah's published prices and policies. For anything else, our team replies on WhatsApp.",
-    "greeting": "Hello and welcome! How can I help with your smart home today?",
+    "greeting": "Hello and welcome! I'm Mansoor, the Mansoorah assistant. How can I help with your smart home today?",
     "thanks": "You're welcome! Anything else I can help with?",
     "serviceLine": "{service}: {price} fixed price, about {duration}, warranty {warranty}.",
     "serviceMore": "The price is the same whichever technician you choose, and there are no hidden fees.",
@@ -1173,7 +1173,13 @@
     "doingPlan": "Adding {name} to your plan in the Smart Home Explorer…",
     "speakOn": "Read answers aloud",
     "speakOff": "Stop reading answers aloud",
-    "here": "Here it is: {page}. Ask me anything about it."
+    "here": "Here it is: {page}. Ask me anything about it.",
+    "greetingSalam": "Wa alaikum assalam, welcome! I'm Mansoor. How can I help with your smart home today?",
+    "howAreYou": "I'm great, thank you for asking! 😊 And you? Tell me what you need: a smart lock, cameras, Wi-Fi, or a repair, and I'll give you the fixed price and book it for you.",
+    "who": "I'm Mansoor, the Mansoorah assistant. I answer from the site's own prices and policies, I can open any page for you, book a service (say: book me security cameras), add devices to your plan in the Explorer, or start the judges' tour.",
+    "abilities": "I can: tell you any service's fixed price and duration, book a service for you, show the technicians in your area, explain payment, cancellation and warranty, open any page (say: open the Explorer), or run the judges' tour. What would you like?",
+    "bye": "Goodbye, and thank you for visiting Mansoorah! If you need anything, I'm right here, or message our team on WhatsApp.",
+    "praise": "Thank you, that makes me happy! 😊 Is there anything else I can help you with?"
   },
   "explore": {
     "title": "Smart Home Explorer",

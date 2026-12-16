@@ -28,6 +28,11 @@ export type Intent =
   | 'partner'
   | 'contact'
   | 'hours'
+  | 'howAreYou'
+  | 'who'
+  | 'abilities'
+  | 'bye'
+  | 'praise'
   | 'unknown';
 
 export type Action =
@@ -240,6 +245,41 @@ const INTENT_WORDS: [Intent, string[]][] = [
   ],
   ['book', ['book', 'booking', 'appointment', 'schedule', 'reserve', 'احجز', 'حجز', 'موعد', 'اطلب']],
   ['prices', ['price', 'prices', 'cost', 'how much', 'fee', 'cheap', 'سعر', 'اسعار', 'كم', 'بكم', 'تكلفه', 'رسوم', 'قيمه']],
+  [
+    'howAreYou',
+    [
+      'how are you',
+      'how r u',
+      'how is it going',
+      'كيف الحال',
+      'كيف حالك',
+      'كيفك',
+      'شلونك',
+      'شخبارك',
+      'علومك',
+      'اخبارك',
+      'عساك بخير',
+    ],
+  ],
+  ['who', ['who are you', 'your name', 'are you a bot', 'are you human', 'من انت', 'منو انت', 'مين انت', 'اسمك', 'انت روبوت']],
+  [
+    'abilities',
+    [
+      'what can you do',
+      'help me',
+      'what do you do',
+      'ماذا تستطيع',
+      'ماذا تفعل',
+      'وش تقدر',
+      'شو تقدر',
+      'ايش تسوي',
+      'وش تسوي',
+      'ساعدني',
+      'كيف تساعدني',
+    ],
+  ],
+  ['bye', ['bye', 'goodbye', 'see you', 'مع السلامه', 'باي', 'الى اللقاء', 'في امان الله', 'اشوفك']],
+  ['praise', ['nice', 'great', 'awesome', 'cool', 'good job', 'رائع', 'ممتاز', 'حلو', 'جميل', 'كفو', 'احسنت', 'شي حلو']],
   ['thanks', ['thanks', 'thank you', 'thx', 'شكرا', 'مشكور', 'يعطيك العافيه', 'تسلم']],
   ['greeting', ['hi', 'hello', 'hey', 'salam', 'السلام عليكم', 'السلام', 'مرحبا', 'هلا', 'اهلا', 'صباح الخير', 'مساء الخير']],
 ];
@@ -304,6 +344,12 @@ export type Strings = Record<
   | 'partner'
   | 'contact'
   | 'hours'
+  | 'greetingSalam'
+  | 'howAreYou'
+  | 'who'
+  | 'abilities'
+  | 'bye'
+  | 'praise'
   | 'unknown',
   string
 > & { suggestions: string[] };
@@ -320,7 +366,21 @@ export function answer(question: string, lang: Lang, s: Strings): Reply {
 
   switch (intent) {
     case 'greeting':
-      return { ...base, text: s.greeting, suggestions: s.suggestions };
+      return {
+        ...base,
+        text: /سلام|salam/.test(normalize(question)) ? s.greetingSalam : s.greeting,
+        suggestions: s.suggestions,
+      };
+    case 'howAreYou':
+      return { ...base, text: s.howAreYou, suggestions: s.suggestions };
+    case 'who':
+      return { ...base, text: s.who, suggestions: s.suggestions };
+    case 'abilities':
+      return { ...base, text: s.abilities, suggestions: s.suggestions };
+    case 'bye':
+      return { ...base, text: s.bye, actions: [{ kind: 'whatsapp' }] };
+    case 'praise':
+      return { ...base, text: s.praise };
     case 'thanks':
       return { ...base, text: s.thanks };
     case 'service': {

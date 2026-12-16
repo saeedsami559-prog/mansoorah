@@ -13,6 +13,19 @@ let disabled = !BACKEND_ENABLED;
 /** True while the online AI may be used (backend connected and it has not reported "not configured"). */
 export const onlineAvailable = () => !disabled;
 
+let probed: Promise<boolean> | null = null;
+/** Checks once whether the `ask` function is deployed (a 404 means it is not), so the chat shows the right status. */
+export function probeOnline(): Promise<boolean> {
+  if (disabled) return Promise.resolve(false);
+  probed ??= fetch(`${SUPABASE_URL}/functions/v1/ask`, { method: 'OPTIONS', signal: AbortSignal.timeout(6000) })
+    .then((r) => {
+      if (r.status === 404) disabled = true;
+      return !disabled;
+    })
+    .catch(() => !disabled);
+  return probed;
+}
+
 const PAGES = new Set([
   '/services',
   '/technicians',

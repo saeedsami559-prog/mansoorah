@@ -40,8 +40,9 @@ function browserVoice(text: string, lang: Lang, done?: () => void) {
   const v = all.find((x) => /female|child|kid|zira|samantha|hoda|laila|salma|google/i.test(x.name)) ?? all[0];
   if (v) u.voice = v;
   // a child's voice, like VEX and the Smart Plant Pot: higher and a little quicker
-  u.pitch = 1.6;
-  u.rate = lang === 'ar' ? 1 : 1.05;
+  // (not too high: a very high pitch sounds robotic on most Arabic system voices)
+  u.pitch = lang === 'ar' ? 1.3 : 1.45;
+  u.rate = 1;
   u.onstart = () => talking(true);
   u.onend = () => {
     talking(false);

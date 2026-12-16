@@ -4,7 +4,7 @@ import { ArrowRight, CalendarPlus, Mic, MessageCircle, RotateCcw, Send, Sparkles
 import { useI18n } from '../../i18n';
 import { Mansoor, useMansoorMood } from './Mansoor';
 import { answer, parseCommand, type Action, type Command, type Strings } from '../../lib/assistant';
-import { askOnline, onlineAvailable, type ChatTurn } from '../../lib/assistantApi';
+import { askOnline, onlineAvailable, probeOnline, type ChatTurn } from '../../lib/assistantApi';
 import { getBookable, getService } from '../../data/services';
 import { whatsappLink } from '../../lib/whatsapp';
 import { track } from '../../lib/track';
@@ -39,6 +39,12 @@ const STRING_KEYS = [
   'partner',
   'contact',
   'hours',
+  'greetingSalam',
+  'howAreYou',
+  'who',
+  'abilities',
+  'bye',
+  'praise',
   'unknown',
 ] as const;
 
@@ -89,7 +95,10 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const recRef = useRef<SpeechRec | null>(null);
-  const online = onlineAvailable();
+  const [online, setOnline] = useState(onlineAvailable);
+  useEffect(() => {
+    void probeOnline().then(setOnline);
+  }, []);
   const [baseMood] = useMansoorMood(busy ? 'think' : listening ? 'listen' : 'idle');
   const panelMood = baseMood;
   const [voiceOut, setVoiceOut] = useState(() => {
@@ -172,10 +181,11 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
         role: 'assistant',
         text: reply.text,
         actions: reply.actions,
-        note: online && !ai ? t('assistant.aiError') : undefined,
+        note: online && !ai && onlineAvailable() ? t('assistant.aiError') : undefined,
       },
     ]);
     if (voiceOut) void speak(reply.text, lang);
+    setOnline(onlineAvailable());
     setBusy(false);
   };
 
