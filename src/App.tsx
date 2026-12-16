@@ -29,6 +29,10 @@ const Legal = lazy(() => import('./pages/Legal'));
 const Share = lazy(() => import('./pages/Share'));
 const GetApp = lazy(() => import('./pages/GetApp'));
 const Credits = lazy(() => import('./pages/Credits'));
+const Track = lazy(() => import('./pages/Track'));
+const Invoice = lazy(() => import('./pages/Invoice'));
+const Quiz = lazy(() => import('./pages/Quiz'));
+const TechDashboard = lazy(() => import('./pages/TechDashboard'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
@@ -64,6 +68,10 @@ export default function App() {
         <Route path="app" element={<GetApp />} />
         <Route path="share" element={<Share />} />
         <Route path="credits" element={<Credits />} />
+        <Route path="track/:id" element={<Track />} />
+        <Route path="invoice/:id" element={<Invoice />} />
+        <Route path="quiz" element={<Quiz />} />
+        <Route path="tech" element={<TechDashboard />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

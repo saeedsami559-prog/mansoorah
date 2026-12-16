@@ -12,6 +12,7 @@ import { getTechnician, ratingBreakdown } from '../data/technicians';
 import { getRegion } from '../data/regions';
 import { getService } from '../data/services';
 import { reviewsFor } from '../data/reviews';
+import { LiveReviews } from '../components/technician/LiveReviews';
 import NotFound from './NotFound';
 
 export default function TechnicianProfile() {
@@ -200,6 +201,8 @@ export default function TechnicianProfile() {
               <RatingBars values={ratingBreakdown(tech)} />
             </div>
           </section>
+
+          <LiveReviews techId={tech.id} />
 
           <section aria-labelledby="rv-h" data-tour-reviews>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">

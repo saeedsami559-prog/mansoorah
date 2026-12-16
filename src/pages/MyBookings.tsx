@@ -1,5 +1,18 @@
 import { useState } from 'react';
-import { RotateCcw, CalendarClock, CalendarX2, CheckCircle2, ClipboardList, MessageCircle, Star, XCircle } from 'lucide-react';
+import {
+  RotateCcw,
+  Bell,
+  BellRing,
+  CalendarClock,
+  CalendarX2,
+  CheckCircle2,
+  ClipboardList,
+  FileText,
+  MessageCircle,
+  Navigation,
+  Star,
+  XCircle,
+} from 'lucide-react';
 import { useI18n } from '../i18n';
 import { Seo } from '../components/layout/Seo';
 import { PageHero } from '../components/layout/PageHero';
@@ -21,6 +34,53 @@ import { whatsappLink } from '../lib/whatsapp';
 import { toISODate } from '../lib/dates';
 import { RULES } from '../config/site';
 import { track } from '../lib/track';
+import { CalendarButtons } from '../components/booking/CalendarButtons';
+import { enableNotify, notify, useNotifyState } from '../lib/notify';
+
+/** Turn booking alerts on for this device. */
+function AlertsCard() {
+  const { t } = useI18n();
+  const state = useNotifyState();
+  return (
+    <div className="card mb-6 flex flex-wrap items-center gap-4 p-4" data-alerts={state}>
+      <span className="grid size-10 place-items-center rounded-xl bg-brand-100 text-brand-700">
+        {state === 'on' ? <BellRing className="size-5" aria-hidden="true" /> : <Bell className="size-5" aria-hidden="true" />}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-bold">{t('notify.title')}</p>
+        <p className="text-sm text-muted">
+          {state === 'unsupported'
+            ? t('notify.unsupported')
+            : state === 'denied'
+              ? t('notify.denied')
+              : state === 'on'
+                ? t('notify.note')
+                : t('notify.sub')}
+        </p>
+      </div>
+      {state === 'off' && (
+        <Button
+          size="sm"
+          onClick={() =>
+            void enableNotify().then((s) => {
+              if (s === 'on') void notify('Mansoorah', t('notify.testBody'));
+            })
+          }
+          data-alerts-on
+        >
+          <Bell className="size-4" aria-hidden="true" />
+          {t('notify.on')}
+        </Button>
+      )}
+      {state === 'on' && (
+        <Button variant="secondary" size="sm" onClick={() => void notify('Mansoorah', t('notify.testBody'))}>
+          <BellRing className="size-4" aria-hidden="true" />
+          {t('notify.test')}
+        </Button>
+      )}
+    </div>
+  );
+}
 
 const STATUS_TONE = { upcoming: 'brand', completed: 'success', cancelled: 'danger' } as const;
 const STATUS_ICON = { upcoming: CalendarClock, completed: CheckCircle2, cancelled: XCircle } as const;
@@ -80,6 +140,10 @@ function BookingCard({
         <div className="mt-4 flex flex-wrap gap-2">
           {b.status === 'upcoming' && (
             <>
+              <ButtonLink to={`/track/${b.id}`} size="sm" data-track-link>
+                <Navigation className="size-4" aria-hidden="true" />
+                {t('track.button')}
+              </ButtonLink>
               <ButtonLink to={`/book/${b.slug}?reschedule=${b.id}`} variant="secondary" size="sm">
                 <CalendarClock className="size-4" aria-hidden="true" />
                 {t('bookings.reschedule')}
@@ -108,6 +172,12 @@ function BookingCard({
               {t('bookings.rate')}
             </ButtonLink>
           )}
+          {b.status !== 'cancelled' && (
+            <ButtonLink to={`/invoice/${b.id}`} variant="secondary" size="sm" data-invoice-link>
+              <FileText className="size-4" aria-hidden="true" />
+              {t('invoice.button')}
+            </ButtonLink>
+          )}
           <ExternalButton
             href={whatsappLink(t('bookings.waMessage', { id: b.id, service: loc(item.title) }))}
             variant="secondary"
@@ -117,6 +187,11 @@ function BookingCard({
             {t('bookings.support')}
           </ExternalButton>
         </div>
+        {b.status === 'upcoming' && (
+          <div className="mt-2">
+            <CalendarButtons booking={b} />
+          </div>
+        )}
       </div>
     </article>
   );
@@ -148,6 +223,7 @@ export default function MyBookings() {
         compact
       />
       <section className="container-x py-10">
+        <AlertsCard />
         <Tabs tabs={tabs} value={tab} onChange={setTab} label={t('bookings.title')} idBase="bk" />
         <div id="bk-panel" role="tabpanel" aria-labelledby={`bk-tab-${tab}`} className="mt-6">
           {live && !loading && !user ? (

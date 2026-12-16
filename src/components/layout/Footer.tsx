@@ -18,6 +18,7 @@ const COLS: { title: TKey; links: { to: string; key: TKey }[] }[] = [
       { to: '/bookings', key: 'nav.bookings' },
       { to: '/app', key: 'install.button' },
       { to: '/share', key: 'share.title' },
+      { to: '/quiz', key: 'quiz.nav' },
     ],
   },
   {
@@ -26,6 +27,7 @@ const COLS: { title: TKey; links: { to: string; key: TKey }[] }[] = [
       { to: '/about', key: 'about.title' },
       { to: '/canvas', key: 'nav.canvas' },
       { to: '/join', key: 'home.callouts.techCta' },
+      { to: '/tech', key: 'techDash.nav' },
       { to: '/partners', key: 'home.callouts.partnerCta' },
       { to: '/contact', key: 'contact.title' },
     ],

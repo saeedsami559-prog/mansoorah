@@ -64,6 +64,11 @@ export const TOUR: TourStep[] = [
       'And the starter package: a smart lock, a hub and smart bulbs in one visit for 55 rials instead of 65.',
       'وباقة التأسيس: قفل ذكي ووحدة تحكم ولمبات ذكية في زيارة واحدة بـ 55 ريالًا بدلًا من 65.',
     ],
+    [
+      '[data-quiz-banner]',
+      'Not sure what you need? A one-minute quiz of five questions suggests the right services for your home.',
+      'ولمن لا يعرف ماذا يحتاج، اختبار من خمسة أسئلة في دقيقة يقترح الخدمات المناسبة لبيته.',
+    ],
   ]),
   step('explore', '/explore', { en: 'Smart Home Explorer', ar: 'مستكشف المنزل الذكي' }, [
     [
@@ -121,9 +126,9 @@ export const TOUR: TourStep[] = [
       'وسيرة مختصرة بالخبرة والشهادات، فيعرف العميل من سيأتي إلى بيته.',
     ],
     [
-      '[data-tour-reviews]',
-      'And the reviews from completed visits. On this prototype they are marked as samples.',
-      'وتقييمات الزيارات المكتملة، وهي في هذا النموذج معلَّمة أنها أمثلة.',
+      '[data-live-reviews]',
+      'Reviews come from real completed bookings only: after the visit, the customer rates the technician and it appears here as a verified booking. Sample reviews below are clearly marked.',
+      'والتقييمات تأتي من حجوزات مكتملة فعلًا: بعد الزيارة يقيّم العميل الفني فيظهر تقييمه هنا كحجز موثَّق، والتقييمات التجريبية تحتها معلَّمة بوضوح.',
     ],
   ]),
   step('book', '/book/smart-door-lock', { en: 'Booking in about two minutes', ar: 'الحجز في دقيقتين تقريبًا' }, [
@@ -154,6 +159,40 @@ export const TOUR: TourStep[] = [
       '[data-booking]',
       'From here the customer reschedules or cancels free up to 3 hours before, and rates the technician afterwards.',
       'ومن هنا يغيّر العميل الموعد أو يلغي مجانًا حتى 3 ساعات قبل الزيارة، ثم يقيّم الفني بعدها.',
+    ],
+    [
+      '[data-invoice-link]',
+      'Each booking also has a PDF invoice and an add-to-calendar button with a reminder the day before.',
+      'ولكل حجز فاتورة PDF، وزر يضيف الموعد للتقويم مع تذكير قبلها بيوم.',
+    ],
+    [
+      '[data-alerts]',
+      'And the customer can turn on alerts, so the phone tells them when the technician confirms, sets off and finishes.',
+      'ويستطيع العميل تفعيل التنبيهات، فيخبره هاتفه عندما يؤكد الفني ويتحرك وينهي العمل.',
+    ],
+  ]),
+  step('track', '/track/sample', { en: 'Live tracking', ar: 'التتبّع المباشر' }, [
+    [
+      '[data-track-map]',
+      'When the technician sets off, the customer follows them on the map, just like a delivery app. On the prototype the route is simulated.',
+      'عندما ينطلق الفني، يتابعه العميل على الخريطة مثل تطبيقات التوصيل تمامًا. وفي النموذج الأولي المسار محاكى.',
+    ],
+    [
+      '[data-track-panel]',
+      'The arrival time counts down, and the customer can message support at any moment.',
+      'ووقت الوصول يتناقص أمامه، ويستطيع مراسلة الدعم في أي لحظة.',
+    ],
+  ]),
+  step('tech', '/tech', { en: 'The technician side', ar: 'جهة الفني' }, [
+    [
+      '[data-tech-stats]',
+      'This is the technician dashboard: today’s jobs, open jobs, earnings and rating. The jobs here are samples.',
+      'وهذه لوحة الفني: طلبات اليوم والطلبات المفتوحة والأرباح والتقييم. والطلبات هنا تجريبية.',
+    ],
+    [
+      '[data-tech-job]',
+      'The technician accepts a job, starts the trip and marks it completed, and the customer sees every step at once.',
+      'الفني يقبل الطلب ويبدأ الرحلة ثم يعلن الإنجاز، والعميل يرى كل خطوة فورًا.',
     ],
   ]),
   step('canvas', '/canvas', { en: 'Business model', ar: 'نموذج العمل' }, [

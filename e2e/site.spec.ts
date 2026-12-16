@@ -316,3 +316,41 @@ test('share page: the link and a QR code for this address', async ({ page }) => 
   await expect(page.locator('#share-url')).toHaveValue(/\/mansoorah\/$/);
   await expect(page.locator('[data-share-card] [data-qr]')).toHaveAttribute('data-qr', /\/mansoorah\/$/);
 });
+
+test('live tracking: the sample trip moves and counts down', async ({ page }) => {
+  await setLang(page, 'en');
+  await page.goto('./track/sample');
+  await expect(page.locator('[data-track-map]')).toBeVisible();
+  const dot = page.locator('[data-track-dot]');
+  const before = await dot.getAttribute('transform');
+  await page.waitForTimeout(1500);
+  expect(await dot.getAttribute('transform')).not.toBe(before);
+  await expect(page.locator('[data-track-status]')).toContainText(/min away/);
+});
+
+test('invoice, calendar and quiz', async ({ page }) => {
+  await setLang(page, 'ar');
+  await page.goto('./bookings');
+  await expect(page.locator('[data-calendar]').first()).toBeVisible();
+  await page.locator('[data-invoice-link]').first().click();
+  await expect(page.locator('[data-invoice]')).toBeVisible();
+  await expect(page.locator('[data-invoice-total]')).toContainText(/\d/);
+  await page.goto('./quiz');
+  for (const i of [1, 2, 0, 0, 1]) await page.locator(`[data-quiz-opt="${i}"]`).click();
+  await expect(page.locator('[data-quiz-pick]').first()).toBeVisible();
+  await expect(page.locator('[data-quiz-pick="wifi-network"]')).toHaveCount(1);
+});
+
+test('technician dashboard preview: accept, start the trip, complete', async ({ page }) => {
+  await setLang(page, 'en');
+  await page.goto('./tech');
+  const job = page.locator('[data-tech-job][data-job-stage="requested"]').first();
+  const id = await job.getAttribute('data-tech-job');
+  const card = page.locator(`[data-tech-job="${id}"]`);
+  await card.locator('[data-job-advance]').click();
+  await expect(card).toHaveAttribute('data-job-stage', 'confirmed');
+  await card.locator('[data-job-advance]').click();
+  await expect(card).toHaveAttribute('data-job-stage', 'on_the_way');
+  await card.locator('[data-job-advance]').click();
+  await expect(card).toHaveAttribute('data-job-stage', 'done');
+});

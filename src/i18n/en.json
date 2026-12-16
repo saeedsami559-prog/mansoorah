@@ -125,6 +125,22 @@
     "share": {
       "title": "Share Mansoorah | Link and QR code",
       "description": "The Mansoorah link and QR code to share: open the site, create an account and book."
+    },
+    "track": {
+      "title": "Track your technician · Mansoorah",
+      "description": "Follow your Mansoorah technician on the way to your home."
+    },
+    "invoice": {
+      "title": "Invoice · Mansoorah",
+      "description": "Your Mansoorah booking invoice."
+    },
+    "quiz": {
+      "title": "Smart-home quiz · Mansoorah",
+      "description": "Answer five quick questions and get the smart-home services that fit your home in Oman."
+    },
+    "tech": {
+      "title": "Technician dashboard · Mansoorah",
+      "description": "The technician's side of Mansoorah: jobs, trips and earnings."
     }
   },
   "nav": {
@@ -1360,5 +1376,182 @@
     "waText": "Mansoorah: book verified Omani technicians for smart-home installation at fixed prices. {url}",
     "accounts": "Each person signs up with their own email and sees only their own bookings.",
     "app": "From the same link it installs as an app on phones, iPads and computers."
+  },
+  "track": {
+    "title": "Live tracking",
+    "sub": "Follow your technician on the way to your home, like a delivery app.",
+    "button": "Track",
+    "back": "My bookings",
+    "notFound": "We couldn't find this booking.",
+    "simNote": "Simulated route for the prototype – a launch version would use the technician's phone location.",
+    "waiting": "Your technician starts the trip once the visit is confirmed. You'll see them move here.",
+    "onWay": "On the way",
+    "arrived": "Your technician has arrived",
+    "done": "This visit is completed.",
+    "cancelled": "This booking was cancelled.",
+    "eta": "About {n} min away",
+    "distance": "{km} km left",
+    "start": "Simulate the trip",
+    "replay": "Replay the trip",
+    "tech": "Technician",
+    "home": "Your home",
+    "support": "Message support",
+    "map": "Map of the technician's route to your home"
+  },
+  "invoice": {
+    "title": "Invoice",
+    "button": "Invoice",
+    "no": "Invoice no.",
+    "issued": "Issued",
+    "billedTo": "Billed to",
+    "item": "Service",
+    "technician": "Technician",
+    "visit": "Visit",
+    "payment": "Payment",
+    "qty": "Qty",
+    "price": "Price",
+    "total": "Total",
+    "paid": "Paid online",
+    "due": "Pay on the visit",
+    "note": "Fixed price – includes the visit, labour and setup. Prototype invoice for demonstration, not a tax invoice.",
+    "print": "Print / save as PDF",
+    "back": "My bookings",
+    "sample": "Sample booking",
+    "from": "Mansoorah · Smart-home services in Oman",
+    "notFound": "We couldn't find this booking."
+  },
+  "cal": {
+    "add": "Add to calendar",
+    "ics": "Apple / Outlook",
+    "google": "Google Calendar"
+  },
+  "quiz": {
+    "title": "What does your home need?",
+    "sub": "Five quick questions, then we suggest the services that fit your home. About one minute.",
+    "nav": "Smart-home quiz",
+    "progress": "Question {n} of {total}",
+    "next": "Next",
+    "back": "Back",
+    "seeResult": "See my plan",
+    "resultTitle": "Your smart-home plan",
+    "resultSub": "Based on your answers, start with these. Same fixed price whichever technician you choose.",
+    "why": "Why",
+    "book": "Book",
+    "details": "Details",
+    "again": "Start again",
+    "packageTitle": "Moving into a new home? The starter package covers the essentials in one visit.",
+    "banner": "Not sure what you need?",
+    "bannerCta": "Take the 1-minute quiz",
+    "home": {
+      "q": "What kind of home is it?",
+      "a": [
+        "Apartment",
+        "Villa",
+        "New home, moving in soon"
+      ]
+    },
+    "goal": {
+      "q": "What matters most to you?",
+      "a": [
+        "Security and peace of mind",
+        "Comfort and saving electricity",
+        "Fast Wi-Fi everywhere",
+        "Fixing a device that broke"
+      ]
+    },
+    "devices": {
+      "q": "Do you already have smart devices?",
+      "a": [
+        "None yet",
+        "A few",
+        "Many, from different brands"
+      ]
+    },
+    "wifi": {
+      "q": "How is your Wi-Fi?",
+      "a": [
+        "Weak in some rooms",
+        "Fine everywhere",
+        "I don't really know"
+      ]
+    },
+    "people": {
+      "q": "Who is at home during the day?",
+      "a": [
+        "Children or elderly parents",
+        "Nobody, we work all day",
+        "Someone is usually home"
+      ]
+    },
+    "reasons": {
+      "smart-door-lock": "No more lost keys – each person gets a code or fingerprint.",
+      "security-cameras": "See your home from your phone while you're away.",
+      "video-doorbell": "Answer the door from anywhere.",
+      "smart-lighting": "Lights that switch on at Maghrib and save electricity.",
+      "iot-hub": "One app for all your devices, whatever the brand.",
+      "wifi-network": "Strong Wi-Fi in every room, set up properly.",
+      "smart-ac-controller": "Control the AC from your phone and cut the bill.",
+      "tech-repair": "A technician checks and fixes the device at home."
+    }
+  },
+  "techDash": {
+    "title": "Technician dashboard",
+    "sub": "Jobs, trips and earnings in one place – the technician's side of Mansoorah.",
+    "nav": "Technician dashboard",
+    "preview": "Preview with sample jobs. Technicians linked by the admin see their real jobs here.",
+    "pick": "Show the dashboard of",
+    "notLinked": "Your account isn't linked to a technician profile yet. Ask the admin to link it.",
+    "today": "Today",
+    "upcoming": "Open jobs",
+    "earnings": "This week (sample)",
+    "earningsLive": "Completed this week",
+    "rating": "Rating",
+    "accept": "Accept job",
+    "start": "Start trip",
+    "complete": "Mark completed",
+    "jobs": "Jobs",
+    "empty": "No jobs yet.",
+    "customer": "Customer",
+    "address": "Address",
+    "whatsapp": "WhatsApp customer",
+    "accepted": "Job accepted – the customer is notified.",
+    "started": "Trip started – the customer can follow you on the map.",
+    "completed": "Job completed – the customer can now rate it.",
+    "map": "Route",
+    "loginHint": "Technician? Sign in to see your real jobs."
+  },
+  "reviewsLive": {
+    "title": "From Mansoorah bookings",
+    "sub": "Ratings customers left after a completed visit.",
+    "empty": "No ratings from bookings yet. They appear here as soon as a customer rates a completed visit.",
+    "by": "{name} · verified booking"
+  },
+  "adminCharts": {
+    "tab": "Insights",
+    "byService": "Bookings by service",
+    "byRegion": "Bookings by governorate",
+    "days": "Bookings in the last 14 days",
+    "avgRating": "Average rating",
+    "completion": "Completion rate",
+    "rated": "Rated visits",
+    "empty": "Charts appear once there are bookings.",
+    "linkTech": "Technician profile",
+    "none": "Not linked",
+    "linked": "Profile linked"
+  },
+  "notify": {
+    "title": "Booking alerts",
+    "sub": "Get an alert on this device when your technician confirms, sets off or finishes.",
+    "on": "Turn on alerts",
+    "enabled": "Alerts are on",
+    "denied": "Alerts are blocked in this browser's settings.",
+    "unsupported": "This browser can't show alerts. On iPhone, install the app first, then turn them on.",
+    "test": "Send a test alert",
+    "testBody": "Alerts are working on this device.",
+    "confirmed": "{service}: your visit is confirmed.",
+    "on_the_way": "{service}: your technician is on the way.",
+    "done": "{service}: visit completed – rate your technician.",
+    "arrived": "Your technician has arrived.",
+    "note": "Alerts arrive while Mansoorah is open or in the background on this device."
   }
 }

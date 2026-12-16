@@ -5,7 +5,7 @@ import { bookingTotal, packageSaving } from './pricing';
 import { isValidOmaniMobile, normalizeOmaniMobile } from './phone';
 import { availableSlots, bookingDays, canCancelFree, isSlotBookable, slotState, SLOTS } from './slots';
 import { newBookingId, sampleBookings } from './bookings';
-import { buildIcs } from './ics';
+import { buildIcs, googleCalendarUrl } from './ics';
 import { SERVICES, STARTER_PACKAGE, getService } from '../data/services';
 import { TECHNICIANS, isPartner, ratingBreakdown } from '../data/technicians';
 import { toISODate } from './dates';
@@ -144,6 +144,23 @@ describe('calendar export', () => {
     expect(ics).toContain('DTSTART:20261202T050000Z');
     expect(ics).toContain('DTEND:20261202T063000Z');
     expect(ics.startsWith('BEGIN:VCALENDAR')).toBe(true);
+    expect(ics).toContain('TRIGGER:-P1D');
+  });
+
+  it('builds the same visit as a Google Calendar link', () => {
+    const url = new URL(
+      googleCalendarUrl({
+        uid: 'x',
+        title: 'Lock',
+        description: 'd',
+        location: 'Seeb',
+        date: '2026-12-02',
+        slot: '09:00',
+        durationMinutes: 90,
+      }),
+    );
+    expect(url.hostname).toBe('calendar.google.com');
+    expect(url.searchParams.get('dates')).toBe('20261202T050000Z/20261202T063000Z');
   });
 });
 

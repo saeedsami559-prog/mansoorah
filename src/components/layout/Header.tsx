@@ -119,6 +119,12 @@ export function Header() {
           </button>
           {user ? (
             <div className="hidden items-center gap-1 md:flex">
+              {user.role === 'technician' && (
+                <Link to="/tech" className="btn btn-secondary btn-sm">
+                  <LayoutDashboard className="size-4" aria-hidden="true" />
+                  {t('techDash.nav')}
+                </Link>
+              )}
               {user.role === 'admin' && (
                 <Link to="/admin" className="btn btn-secondary btn-sm" data-testid="admin-link">
                   <LayoutDashboard className="size-4" aria-hidden="true" />
@@ -190,6 +196,12 @@ export function Header() {
                 <Link to="/app" className="btn btn-secondary install-btn col-span-2">
                   <Download className="size-4" aria-hidden="true" />
                   {t('install.button')}
+                </Link>
+              )}
+              {user?.role === 'technician' && (
+                <Link to="/tech" className="btn btn-secondary col-span-2">
+                  <LayoutDashboard className="size-4" aria-hidden="true" />
+                  {t('techDash.nav')}
                 </Link>
               )}
               {user?.role === 'admin' && (

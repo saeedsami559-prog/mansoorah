@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { MessageCircle, Search, SearchX, X } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { MessageCircle, Search, SearchX, Sparkles, X } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { Seo } from '../components/layout/Seo';
 import { PageHero } from '../components/layout/PageHero';
@@ -108,6 +108,13 @@ export default function Services() {
         <h2 id="svc-list-title" className="sr-only">
           {t('services.title')}
         </h2>
+        <Link to="/quiz" className="quiz-banner mb-6" data-quiz-banner>
+          <Sparkles className="size-5 shrink-0 text-gold" aria-hidden="true" />
+          <span className="font-semibold">{t('quiz.banner')}</span>
+          <span className="ms-auto font-bold text-brand-700">
+            {t('quiz.bannerCta')} <span className="rtl:rotate-180 inline-block">→</span>
+          </span>
+        </Link>
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4" data-tour-cats>
           <Tabs
             tabs={tabs}

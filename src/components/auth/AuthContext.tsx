@@ -12,6 +12,8 @@ export interface Account {
   name: string;
   phone: string;
   role: Role;
+  /** Technician profile this account is linked to by the admin (technicians only). */
+  techId?: string;
 }
 
 /** Error codes mapped to translated messages in the UI. */
@@ -54,13 +56,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadProfile = useCallback(async (id: string, email: string, meta: Record<string, unknown>) => {
     const sb = await getSupabase();
     if (!sb) return;
-    const { data } = await sb.from('profiles').select('full_name, phone, role').eq('id', id).maybeSingle();
+    const { data } = await sb.from('profiles').select('*').eq('id', id).maybeSingle();
     setUser({
       id,
       email,
       name: (data?.full_name as string) || (meta.full_name as string) || email.split('@')[0],
       phone: (data?.phone as string) || (meta.phone as string) || '',
       role: ((data?.role as Role) ?? 'customer') as Role,
+      techId: (data?.tech_id as string | null) ?? undefined,
     });
   }, []);
 

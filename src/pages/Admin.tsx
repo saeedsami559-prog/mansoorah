@@ -26,12 +26,13 @@ import { useAuth, type Role } from '../components/auth/AuthContext';
 import { fromRow } from '../components/booking/BookingContext';
 import { getSupabase } from '../lib/supabase';
 import { getBookable } from '../data/services';
-import { getTechnician } from '../data/technicians';
+import { getTechnician, TECHNICIANS } from '../data/technicians';
 import { getRegion, getWilayat } from '../data/regions';
 import { formatDate, formatOmaniPhone, formatSlot } from '../lib/format';
 import { whatsappLink } from '../lib/whatsapp';
 import { STAGES, stageOf, type Booking, type BookingStage, type BookingStatus } from '../lib/bookings';
 import AdminEditor from './AdminEditor';
+import AdminInsights from './AdminInsights';
 
 interface Profile {
   id: string;
@@ -39,6 +40,7 @@ interface Profile {
   full_name: string;
   phone: string;
   role: Role;
+  tech_id?: string | null;
   created_at: string;
 }
 interface Req {
@@ -48,7 +50,7 @@ interface Req {
   status: 'new' | 'done';
   created_at: string;
 }
-type Tab = 'bookings' | 'accounts' | 'requests' | 'editor';
+type Tab = 'bookings' | 'insights' | 'accounts' | 'requests' | 'editor';
 
 const KIND_KEY: Record<Req['kind'], TKey> = {
   technician: 'admin.kindTechnician',
@@ -124,6 +126,18 @@ export default function Admin() {
     toast(t('admin.updated'));
   };
 
+  const linkTech = async (id: string, techId: string) => {
+    const sb = await getSupabase();
+    if (!sb) return;
+    const { error } = await sb
+      .from('profiles')
+      .update({ tech_id: techId || null })
+      .eq('id', id);
+    if (error) return toast(t('bookings.updateError'), 'info');
+    setProfiles((l) => l.map((p) => (p.id === id ? { ...p, tech_id: techId || null } : p)));
+    toast(t('adminCharts.linked'));
+  };
+
   const markDone = async (id: number) => {
     const sb = await getSupabase();
     if (!sb) return;
@@ -189,6 +203,7 @@ export default function Admin() {
   ];
   const tabs = [
     { id: 'bookings' as Tab, label: t('admin.tabBookings'), count: bookings.length },
+    { id: 'insights' as Tab, label: t('adminCharts.tab') },
     { id: 'accounts' as Tab, label: t('admin.tabAccounts'), count: profiles.length },
     { id: 'requests' as Tab, label: t('admin.tabRequests'), count: requests.length },
     { id: 'editor' as Tab, label: t('admin.tabEditor') },
@@ -401,6 +416,24 @@ export default function Admin() {
                         <Badge tone={p.role === 'admin' ? 'gold' : p.role === 'technician' ? 'success' : 'brand'}>
                           {t(ROLE_KEY[p.role])}
                         </Badge>
+                        {p.role === 'technician' && (
+                          <label className="mt-2 block text-xs">
+                            <span className="sr-only">{t('adminCharts.linkTech')}</span>
+                            <select
+                              className="input !min-h-9 !py-1 text-xs"
+                              value={p.tech_id ?? ''}
+                              onChange={(e) => void linkTech(p.id, e.target.value)}
+                              data-link-tech
+                            >
+                              <option value="">{t('adminCharts.none')}</option>
+                              {TECHNICIANS.map((x) => (
+                                <option key={x.id} value={x.id}>
+                                  {loc(x.name)}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
                       </td>
                       <td className={td}>{date(p.created_at)}</td>
                     </tr>
@@ -410,6 +443,8 @@ export default function Admin() {
             ))}
 
           {tab === 'editor' && <AdminEditor />}
+
+          {tab === 'insights' && <AdminInsights bookings={bookings} />}
 
           {tab === 'requests' &&
             (fr.length === 0 ? (

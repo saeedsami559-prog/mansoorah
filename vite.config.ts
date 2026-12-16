@@ -87,6 +87,7 @@ export default defineConfig({
         globIgnores: ['**/og-image.png', '**/*/index.html', '**/brand/screens/**'],
         navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
+        importScripts: ['notify-sw.js'],
       },
     }),
   ],

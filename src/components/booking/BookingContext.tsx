@@ -3,6 +3,9 @@ import { mergeBookings, type Booking, type BookingDraft } from '../../lib/bookin
 import { readJSON, writeJSON } from '../../lib/storage';
 import { getSupabase } from '../../lib/supabase';
 import { useAuth } from '../auth/AuthContext';
+import { useI18n } from '../../i18n';
+import { notify } from '../../lib/notify';
+import { getBookable } from '../../data/services';
 
 interface BookingState {
   draft: BookingDraft | null;
@@ -59,11 +62,26 @@ function toPatch(p: Partial<Booking>) {
   if (p.slot) out.slot = p.slot;
   if (p.rating) out.rating = p.rating;
   if (p.completedAt) out.completed_at = p.completedAt;
+  if (p.stage) out.stage = p.stage;
   return out;
 }
 
 export function BookingProvider({ children }: { children: ReactNode }) {
   const { live, user } = useAuth();
+  const { t, loc } = useI18n();
+
+  /** A system alert when a booking moves to a new stage (if the person turned alerts on). */
+  const alertChange = useCallback(
+    (before: Booking | undefined, after: Booking) => {
+      const stage = after.status === 'completed' ? 'done' : after.stage;
+      const was = before?.status === 'completed' ? 'done' : before?.stage;
+      if (!stage || stage === was || stage === 'requested') return;
+      const item = getBookable(after.slug);
+      const service = item ? loc(item.title) : after.id;
+      void notify('Mansoorah', t(`notify.${stage}`, { service }), stage === 'on_the_way' ? `track/${after.id}` : 'bookings');
+    },
+    [t, loc],
+  );
   const [draft, setDraftState] = useState<BookingDraft | null>(() => readJSON<BookingDraft | null>('draft', null));
   // Demo mode storage
   const [stored, setStored] = useState<Booking[]>(() => readJSON<Booking[]>('bookings', []));
@@ -102,6 +120,34 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     };
   }, [live, user]);
 
+  // Live updates: the admin or the technician moves a booking forward, the customer's list follows.
+  useEffect(() => {
+    if (!live || !user) return;
+    let off: (() => void) | undefined;
+    getSupabase().then((sb) => {
+      if (!sb) return;
+      const ch = sb
+        .channel(`bookings-${user.id}`)
+        .on(
+          'postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'bookings', filter: `user_id=eq.${user.id}` },
+          (msg) => {
+            const next = fromRow(msg.new as Row);
+            setRemote((list) => {
+              alertChange(
+                list.find((b) => b.id === next.id),
+                next,
+              );
+              return list.map((b) => (b.id === next.id ? next : b));
+            });
+          },
+        )
+        .subscribe();
+      off = () => void sb.removeChannel(ch);
+    });
+    return () => off?.();
+  }, [live, user, alertChange]);
+
   const bookings = useMemo(() => (live ? remote : mergeBookings(stored, patches)), [live, remote, stored, patches]);
 
   const setDraft = useCallback((d: BookingDraft | null) => setDraftState(d), []);
@@ -137,6 +183,8 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   const updateBooking = useCallback(
     async (id: string, patch: Partial<Booking>) => {
       if (!live) {
+        const before = mergeBookings(stored, patches).find((b) => b.id === id);
+        if (before) alertChange(before, { ...before, ...patch });
         if (stored.some((b) => b.id === id)) setStored((list) => list.map((b) => (b.id === id ? { ...b, ...patch } : b)));
         else setPatches((p) => ({ ...p, [id]: { ...(p[id] ?? {}), ...patch } }));
         return true;
@@ -148,7 +196,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
       setRemote((list) => list.map((b) => (b.id === id ? { ...b, ...patch } : b)));
       return true;
     },
-    [live, stored],
+    [live, stored, patches, alertChange],
   );
 
   const getBooking = useCallback((id: string | undefined) => bookings.find((b) => b.id === id), [bookings]);

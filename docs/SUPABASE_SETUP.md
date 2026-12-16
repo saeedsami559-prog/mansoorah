@@ -52,7 +52,12 @@ update public.profiles set role = 'admin' where email = 'someone@example.com';
 - **Accounts** and **Requests** (technician applications, partner requests, contact messages with their reference number).
 - **Site editor:** change a service's **price** (applied everywhere, and the database refuses any booking whose total doesn't match), its name and short description in English and Arabic, hide a service, pause a technician who is on leave, edit technician bios, and switch on an **announcement bar** (e.g. an offer).
 
-## 7. Optional: the online AI for the Mansoorah Assistant
+## 7. The online AI and voice for Mansoor (automatic deploy)
+1. Create a personal access token: supabase.com/dashboard/account/tokens → **Generate new token**.
+2. GitHub repo → **Settings → Secrets and variables → Actions → New repository secret**: name `SUPABASE_ACCESS_TOKEN`, value = the token.
+3. GitHub → **Actions → Supabase functions → Run workflow**. It copies the `GEMINI_API_KEY` secret into Supabase secrets and deploys `ask` and `tts`.
+
+## 7b. Manual alternative: the online AI for the Mansoorah Assistant
 The chat already answers from the site's own data with no setup. To let it answer free-form questions with AI:
 1. Get a free **Gemini API key** (Google AI Studio) – or an Anthropic API key if you prefer Claude.
 2. Install the Supabase CLI, then from the repo folder:

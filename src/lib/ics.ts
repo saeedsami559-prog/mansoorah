@@ -40,6 +40,11 @@ export function buildIcs(e: IcsEvent, now = new Date()): string {
     `DESCRIPTION:${escape(e.description)}`,
     `LOCATION:${escape(e.location)}`,
     'BEGIN:VALARM',
+    'TRIGGER:-P1D',
+    'ACTION:DISPLAY',
+    'DESCRIPTION:Mansoorah visit tomorrow',
+    'END:VALARM',
+    'BEGIN:VALARM',
     'TRIGGER:-PT1H',
     'ACTION:DISPLAY',
     'DESCRIPTION:Mansoorah visit reminder',
@@ -59,4 +64,20 @@ export function downloadFile(filename: string, content: string, type = 'text/cal
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Google Calendar "add event" link for the same visit (times in UTC). */
+export function googleCalendarUrl(e: IcsEvent): string {
+  const [y, m, d] = e.date.split('-').map(Number);
+  const [h, min] = e.slot.split(':').map(Number);
+  const start = new Date(Date.UTC(y, m - 1, d, h - 4, min));
+  const end = new Date(start.getTime() + e.durationMinutes * 60_000);
+  const q = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: e.title,
+    dates: `${stamp(start)}/${stamp(end)}`,
+    details: e.description,
+    location: e.location,
+  });
+  return `https://calendar.google.com/calendar/render?${q.toString()}`;
 }

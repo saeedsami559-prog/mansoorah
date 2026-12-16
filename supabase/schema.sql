@@ -238,3 +238,103 @@ grant execute on function public.is_admin() to anon, authenticated;
 
 -- Make the Data API see the new tables right away.
 notify pgrst, 'reload schema';
+
+-- =====================================================================
+-- v1.2 – Technician dashboard, verified reviews, live booking updates
+-- =====================================================================
+
+-- ---------- Link a technician account to a technician profile (set by the admin) ----------
+alter table public.profiles add column if not exists tech_id text;
+grant update (tech_id) on public.profiles to authenticated;
+
+drop policy if exists "profiles: admin updates" on public.profiles;
+create policy "profiles: admin updates" on public.profiles
+  for update using (public.is_admin()) with check (public.is_admin());
+
+create or replace function public.guard_profile_update() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.tech_id is distinct from old.tech_id and not public.is_admin() then
+    raise exception 'Only the admin can link a technician profile';
+  end if;
+  return new;
+end $$;
+drop trigger if exists profiles_guard on public.profiles;
+create trigger profiles_guard before update on public.profiles
+  for each row execute function public.guard_profile_update();
+
+create or replace function public.my_tech_id() returns text
+language sql stable security definer set search_path = public as $$
+  select tech_id from public.profiles where id = auth.uid() and role = 'technician'
+$$;
+grant execute on function public.my_tech_id() to authenticated;
+
+-- Technicians see and move forward the jobs assigned to their profile.
+drop policy if exists "bookings: technician reads own jobs" on public.bookings;
+create policy "bookings: technician reads own jobs" on public.bookings
+  for select using (tech_id = public.my_tech_id());
+drop policy if exists "bookings: technician updates own jobs" on public.bookings;
+create policy "bookings: technician updates own jobs" on public.bookings
+  for update using (tech_id = public.my_tech_id());
+
+create or replace function public.guard_booking_update() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.is_admin() then
+    if new.status = 'completed' then new.stage := 'done'; end if;
+    return new;
+  end if;
+  -- The assigned technician: only the stage (and completing the job).
+  if old.tech_id = public.my_tech_id() and old.user_id <> auth.uid() then
+    if new.date is distinct from old.date or new.slot is distinct from old.slot
+       or new.rating is distinct from old.rating or new.total is distinct from old.total
+       or new.customer is distinct from old.customer or new.status = 'cancelled' then
+      raise exception 'Technicians can only move a job through its stages';
+    end if;
+    if old.status <> 'upcoming' then raise exception 'This job is closed'; end if;
+    if new.stage = 'done' or new.status = 'completed' then
+      new.stage := 'done';
+      new.status := 'completed';
+      new.completed_at := coalesce(new.completed_at, current_date);
+    end if;
+    return new;
+  end if;
+  if new.stage is distinct from old.stage then
+    raise exception 'Only the admin can change the booking stage';
+  end if;
+  if new.status = 'completed' and old.status <> 'completed' then
+    raise exception 'Only the admin can mark a booking as completed';
+  end if;
+  if new.rating is distinct from old.rating and old.status <> 'completed' then
+    raise exception 'Only completed bookings can be rated';
+  end if;
+  if old.status = 'cancelled' then
+    raise exception 'Cancelled bookings cannot be changed';
+  end if;
+  return new;
+end $$;
+
+-- ---------- Verified reviews: ratings from completed bookings, first name only ----------
+create or replace function public.public_reviews(p_tech text)
+returns table (stars int, text text, at text, name text, slug text)
+language sql stable security definer set search_path = public as $$
+  select (rating ->> 'stars')::int,
+         coalesce(rating ->> 'text', ''),
+         coalesce(rating ->> 'at', completed_at::text, created_at::text),
+         split_part(coalesce(customer ->> 'name', ''), ' ', 1),
+         slug
+  from public.bookings
+  where tech_id = p_tech and rating is not null and status = 'completed'
+  order by coalesce(rating ->> 'at', created_at::text) desc
+  limit 20
+$$;
+grant execute on function public.public_reviews(text) to anon, authenticated;
+
+-- ---------- Live updates (the customer's bookings list follows stage changes) ----------
+do $$
+begin
+  alter publication supabase_realtime add table public.bookings;
+exception when others then null;
+end $$;
+
+notify pgrst, 'reload schema';

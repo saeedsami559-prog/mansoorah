@@ -1525,8 +1525,22 @@ body.tour-moving .mansoor-say {
     visibility: hidden;
   }
   .share-card,
-  .share-card * {
+  .share-card *,
+  .invoice,
+  .invoice * {
     visibility: visible;
+  }
+  .invoice {
+    position: absolute;
+    inset: 0 0 auto;
+    max-width: none;
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    background: #fff;
+    color: #111;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
   .share-card {
     position: fixed;
@@ -1537,5 +1551,130 @@ body.tour-moving .mansoor-say {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
     box-shadow: none;
+  }
+}
+
+/* ---------- Live tracking map ---------- */
+.track-map .tm-land {
+  fill: var(--color-surface-2);
+}
+.track-map .tm-sea {
+  fill: color-mix(in srgb, var(--brand-500) 18%, transparent);
+}
+.track-map .tm-street {
+  stroke: var(--color-line);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.track-map .tm-block {
+  fill: color-mix(in srgb, var(--color-line) 70%, transparent);
+}
+.track-map .tm-park {
+  fill: color-mix(in srgb, var(--color-success) 22%, transparent);
+}
+.track-map .tm-route {
+  fill: none;
+  stroke: color-mix(in srgb, var(--brand-500) 35%, transparent);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 2 9;
+}
+.track-map .tm-route-done {
+  fill: none;
+  stroke: var(--brand-500);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.track-map .tm-home {
+  fill: var(--color-gold);
+  stroke: var(--color-surface);
+  stroke-width: 3;
+}
+.track-map .tm-home-ring {
+  fill: color-mix(in srgb, var(--color-gold) 25%, transparent);
+}
+.track-map .tm-tech {
+  fill: var(--brand-500);
+  stroke: #fff;
+  stroke-width: 3;
+}
+.track-map .tm-pulse {
+  fill: color-mix(in srgb, var(--brand-500) 30%, transparent);
+  animation: tm-pulse 1.6s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes tm-pulse {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track-map .tm-pulse {
+    animation: none;
+  }
+}
+
+/* ---------- Smart-home quiz ---------- */
+.quiz-opt {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.95rem 1.1rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  text-align: start;
+  font-weight: 600;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.quiz-opt:hover {
+  border-color: var(--brand-500);
+}
+.quiz-opt.is-on {
+  border-color: var(--brand-500);
+  background: color-mix(in srgb, var(--brand-100) 55%, var(--color-surface));
+}
+.quiz-tick {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 2px solid var(--color-line);
+  color: #fff;
+}
+.quiz-opt.is-on .quiz-tick {
+  background: var(--brand-500);
+  border-color: var(--brand-500);
+}
+.quiz-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
+  background: color-mix(in srgb, var(--color-gold) 10%, var(--color-surface));
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.quiz-banner:hover {
+  border-color: var(--color-gold);
+}
+@media print {
+  .no-print {
+    display: none !important;
   }
 }
