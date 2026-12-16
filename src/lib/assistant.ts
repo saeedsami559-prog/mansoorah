@@ -444,3 +444,54 @@ export function siteFacts(lang: Lang): string {
     .join('\n\n')
     .replace(/[\u2066-\u2069]/g, ''); // drop the RTL isolates used for on-screen ranges
 }
+
+/**
+ * Things the assistant can DO on the site, like VEX does: open a page, start a booking, or add a device to the
+ * Smart Home Explorer plan. Plain commands in Arabic and English, understood without the AI. Only what the visitor
+ * could do with a click; nothing is sent anywhere.
+ */
+export type PageCmd = 'explore' | 'technicians' | 'services' | 'bookings' | 'canvas' | 'howItWorks' | 'faq' | 'contact';
+export type Command = { kind: 'go'; page: PageCmd; to: string } | { kind: 'book'; slug: string } | { kind: 'plan'; slug: string };
+
+const OPEN_WORDS = [
+  'open',
+  'go to',
+  'show me',
+  'take me',
+  'افتح',
+  'افتحي',
+  'اذهب',
+  'روح',
+  'وديني',
+  'ودني',
+  'خذني',
+  'اعرض',
+  'ورني',
+  'وريني',
+];
+const BOOK_WORDS = ['book', 'احجز', 'احجزلي', 'ابي احجز', 'ابغى احجز', 'اريد حجز', 'ابي حجز'];
+const PLAN_WORDS = ['add', 'my plan', 'اضف', 'ضيف', 'خطتي', 'للخطه', 'الخطه'];
+const PAGE_WORDS: [PageCmd, string, string[]][] = [
+  ['explore', '/explore', ['explorer', 'smart home explorer', 'المستكشف', 'مستكشف']],
+  ['canvas', '/canvas', ['canvas', 'business model', 'كانفا', 'نموذج العمل']],
+  ['bookings', '/bookings', ['my bookings', 'bookings', 'حجوزاتي']],
+  ['technicians', '/technicians', ['technicians', 'الفنيين', 'فنيين']],
+  ['howItWorks', '/how-it-works', ['how it works', 'كيف نعمل']],
+  ['faq', '/faq', ['faq', 'الاسئله الشائعه']],
+  ['contact', '/contact', ['contact page', 'صفحه التواصل', 'تواصل معنا']],
+  ['services', '/services', ['services', 'الخدمات']],
+];
+
+export function parseCommand(text: string): Command | null {
+  const t = normalize(text);
+  if (!t) return null;
+  const svc = matchServices(text);
+  const has = (ws: string[]) => ws.some((w) => hasWord(t, w));
+  if (svc.length === 1 && has(PLAN_WORDS) && !has(BOOK_WORDS)) return { kind: 'plan', slug: svc[0].slug };
+  if (svc.length === 1 && has(BOOK_WORDS)) return { kind: 'book', slug: svc[0].slug };
+  if (has(OPEN_WORDS)) {
+    const p = PAGE_WORDS.find(([, , ws]) => has(ws));
+    if (p) return { kind: 'go', page: p[0], to: p[1] };
+  }
+  return null;
+}

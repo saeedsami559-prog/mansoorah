@@ -1145,10 +1145,12 @@
     "unknown": "I'm not sure about that one. I can answer questions about services, prices, booking, areas and policies, or you can ask our team on WhatsApp.",
     "suggestions": [
       "How much is a smart lock installation?",
+      "Book security cameras",
       "My Wi-Fi is weak upstairs",
       "Which areas do you cover?",
       "Can I cancel my booking?",
-      "How do I pay?"
+      "How do I pay?",
+      "Open the Smart Home Explorer"
     ],
     "aNav": {
       "book": "Book now",
@@ -1164,7 +1166,12 @@
       "whatsapp": "Ask on WhatsApp"
     },
     "waMessage": "Hello Mansoorah, I have a question: {q}",
-    "aiError": "The AI is busy right now, so here is a quick answer instead."
+    "aiError": "The AI is busy right now, so here is a quick answer instead.",
+    "doing": "Opening {page}…",
+    "doingBook": "Opening the booking for {name}…",
+    "doingPlan": "Adding {name} to your plan in the Smart Home Explorer…",
+    "speakOn": "Read answers aloud",
+    "speakOff": "Stop reading answers aloud"
   },
   "explore": {
     "title": "Smart Home Explorer",

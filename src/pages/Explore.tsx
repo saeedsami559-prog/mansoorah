@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   CalendarPlus,
   Check,
@@ -222,7 +222,17 @@ export default function Explore() {
   const [now, setNow] = useState(() => omanHour());
   const [hour, setHour] = useState<number | null>(null);
   const [selected, setSelected] = useState('smart-door-lock');
+  const [params, setParams] = useSearchParams();
   const [basket, setBasket] = useState<Set<string>>(() => new Set());
+  // ?add=<service> (from the assistant): put that device in the plan and show it.
+  useEffect(() => {
+    const add = params.get('add');
+    if (!add || !getService(add) || !SPOTS[add]) return;
+    setBasket((b) => new Set(b).add(add));
+    setSelected(add);
+    params.delete('add');
+    setParams(params, { replace: true });
+  }, [params, setParams]);
   const [scenarioId, setScenarioId] = useState(SCENARIOS[0].id);
   useEffect(() => {
     const id = setInterval(() => setNow(omanHour()), 60_000);

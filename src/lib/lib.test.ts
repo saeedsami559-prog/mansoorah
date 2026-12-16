@@ -217,3 +217,16 @@ describe('smart home explorer', () => {
     expect(nextBest(new Set(all), all)).toBeNull();
   });
 });
+
+describe('assistant commands', () => {
+  it('opens pages, starts bookings and adds to the plan', async () => {
+    const { parseCommand } = await import('./assistant');
+    expect(parseCommand('افتح المستكشف')).toEqual({ kind: 'go', page: 'explore', to: '/explore' });
+    expect(parseCommand('open my bookings')).toMatchObject({ kind: 'go', page: 'bookings' });
+    expect(parseCommand('احجز لي كاميرات مراقبة')).toEqual({ kind: 'book', slug: 'security-cameras' });
+    expect(parseCommand('Book a smart lock')).toEqual({ kind: 'book', slug: 'smart-door-lock' });
+    expect(parseCommand('أضف القفل الذكي إلى خطتي')).toEqual({ kind: 'plan', slug: 'smart-door-lock' });
+    expect(parseCommand('كم سعر القفل الذكي؟')).toBeNull();
+    expect(parseCommand('how do I book?')).toBeNull();
+  });
+});

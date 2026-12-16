@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, CalendarPlus, Mic, MessageCircle, RotateCcw, Send, Sparkles, X } from 'lucide-react';
+import { ArrowRight, CalendarPlus, Mic, MessageCircle, RotateCcw, Send, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import { Mark } from '../ui/Logo';
-import { answer, type Action, type Strings } from '../../lib/assistant';
+import { answer, parseCommand, type Action, type Command, type Strings } from '../../lib/assistant';
 import { askOnline, onlineAvailable, type ChatTurn } from '../../lib/assistantApi';
-import { getBookable } from '../../data/services';
+import { getBookable, getService } from '../../data/services';
 import { whatsappLink } from '../../lib/whatsapp';
 import { track } from '../../lib/track';
 
@@ -63,6 +63,32 @@ const Speech: SpeechCtor | undefined =
       (window as unknown as { webkitSpeechRecognition?: SpeechCtor }).webkitSpeechRecognition)
     : undefined;
 
+const PAGE_LABEL = {
+  explore: 'nav.explore',
+  technicians: 'nav.technicians',
+  services: 'nav.services',
+  bookings: 'nav.bookings',
+  canvas: 'nav.canvas',
+  howItWorks: 'nav.howItWorks',
+  faq: 'assistant.aNav.faq',
+  contact: 'assistant.aNav.contact',
+} as const;
+
+const VOICE_KEY = 'mansoorah.v1.assistantVoice';
+const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
+
+/** Read a reply aloud with the browser's own voice (nothing is sent anywhere). */
+function speak(text: string, lang: 'en' | 'ar') {
+  if (!canSpeak()) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/[•*_#]/g, ' ').slice(0, 600));
+  u.lang = lang === 'ar' ? 'ar-SA' : 'en-GB';
+  const v = window.speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith(lang));
+  if (v) u.voice = v;
+  u.rate = 1;
+  window.speechSynthesis.speak(u);
+}
+
 export default function AssistantPanel({ onClose }: { onClose: () => void }) {
   const { t, tl, lang, loc } = useI18n();
   const navigate = useNavigate();
@@ -74,6 +100,24 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const recRef = useRef<SpeechRec | null>(null);
   const online = onlineAvailable();
+  const [voiceOut, setVoiceOut] = useState(() => {
+    try {
+      return localStorage.getItem(VOICE_KEY) === 'on';
+    } catch {
+      return false;
+    }
+  });
+  const toggleVoiceOut = () => {
+    const on = !voiceOut;
+    setVoiceOut(on);
+    if (!on && canSpeak()) window.speechSynthesis.cancel();
+    try {
+      localStorage.setItem(VOICE_KEY, on ? 'on' : 'off');
+    } catch {
+      /* ignore */
+    }
+  };
+  useEffect(() => () => (canSpeak() ? window.speechSynthesis.cancel() : undefined), []);
 
   useEffect(() => {
     try {
@@ -101,6 +145,15 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
     setText('');
     const history = msgs.map(({ role, text: tx }) => ({ role, text: tx }));
     setMsgs((m) => [...m, { id: Date.now(), role: 'user', text: question }]);
+    const cmd = parseCommand(question);
+    if (cmd) {
+      const say = commandText(cmd);
+      setMsgs((m) => [...m, { id: Date.now() + 1, role: 'assistant', text: say }]);
+      if (voiceOut) speak(say, lang);
+      track('assistant_command', { kind: cmd.kind });
+      window.setTimeout(() => go(commandTarget(cmd)), 700);
+      return;
+    }
     setBusy(true);
     track('assistant_question', { online });
     const ai = online ? await askOnline(question, lang, history) : null;
@@ -115,6 +168,7 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
         note: online && !ai ? t('assistant.aiError') : undefined,
       },
     ]);
+    if (voiceOut) speak(reply.text, lang);
     setBusy(false);
   };
 
@@ -142,6 +196,14 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
     setListening(true);
     rec.start();
   };
+
+  const commandTarget = (c: Command) =>
+    c.kind === 'go' ? c.to : c.kind === 'book' ? `/book/${c.slug}` : `/explore?add=${c.slug}`;
+  function commandText(c: Command) {
+    if (c.kind === 'go') return t('assistant.doing', { page: t(PAGE_LABEL[c.page]) });
+    const name = loc(getService(c.slug)!.title);
+    return c.kind === 'book' ? t('assistant.doingBook', { name }) : t('assistant.doingPlan', { name });
+  }
 
   const go = (to: string) => {
     onClose();
@@ -210,6 +272,19 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
             {online ? t('assistant.online') : t('assistant.offline')}
           </p>
         </div>
+        {canSpeak() && (
+          <button
+            type="button"
+            onClick={toggleVoiceOut}
+            className="grid size-9 cursor-pointer place-items-center rounded-lg hover:bg-white/10"
+            aria-label={voiceOut ? t('assistant.speakOff') : t('assistant.speakOn')}
+            title={voiceOut ? t('assistant.speakOff') : t('assistant.speakOn')}
+            aria-pressed={voiceOut}
+            data-voice-out
+          >
+            {voiceOut ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
+          </button>
+        )}
         {msgs.length > 0 && (
           <button
             type="button"
