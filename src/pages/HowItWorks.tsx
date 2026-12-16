@@ -16,8 +16,8 @@ import {
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { TopicTabs, useHashTab } from '../components/ui/TopicTabs';
 import { ChevronDown, CircleCheck } from 'lucide-react';
 import { useI18n, type TKey } from '../i18n';
 import { Seo } from '../components/layout/Seo';
@@ -63,7 +63,6 @@ const TABS: { id: TabId; title: TKey; icon: LucideIcon }[] = [
   { id: 'cancellation', title: 'how.cancelTitle', icon: RotateCcw },
   { id: 'payment', title: 'how.paymentTitle', icon: CreditCard },
 ];
-const isTab = (x: string): x is TabId => TABS.some((t) => t.id === x);
 
 function Verify() {
   const { ta } = useI18n();
@@ -90,48 +89,9 @@ function Verify() {
 
 export default function HowItWorks() {
   const { t, tl, ta } = useI18n();
-  const { hash } = useLocation();
-  const navigate = useNavigate();
-  const fromHash = hash.slice(1);
-  const [tab, setTab] = useState<TabId>(isTab(fromHash) ? fromHash : 'customers');
-  const panel = useRef<HTMLDivElement>(null);
-  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
-
-  useEffect(() => {
-    if (isTab(fromHash)) setTab(fromHash);
-  }, [fromHash]);
-  useEffect(() => {
-    const onHash = () => {
-      const h = window.location.hash.slice(1);
-      if (isTab(h)) setTab(h);
-    };
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
-  }, []);
-
-  const choose = (id: TabId, focus = false) => {
-    setTab(id);
-    navigate({ hash: id }, { replace: true });
-    if (focus) tabRefs.current[id]?.focus();
-    tabRefs.current[id]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    const top = panel.current?.getBoundingClientRect().top ?? 0;
-    if (top < 80) panel.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
-
-  const onKey = (e: KeyboardEvent) => {
-    const i = TABS.findIndex((x) => x.id === tab);
-    const rtl = document.documentElement.dir === 'rtl';
-    const fwd = ['ArrowDown', rtl ? 'ArrowLeft' : 'ArrowRight'];
-    const back = ['ArrowUp', rtl ? 'ArrowRight' : 'ArrowLeft'];
-    let n = -1;
-    if (fwd.includes(e.key)) n = (i + 1) % TABS.length;
-    else if (back.includes(e.key)) n = (i - 1 + TABS.length) % TABS.length;
-    else if (e.key === 'Home') n = 0;
-    else if (e.key === 'End') n = TABS.length - 1;
-    if (n < 0) return;
-    e.preventDefault();
-    choose(TABS[n].id, true);
-  };
+  const { tab: chosen, choose: pick, panel } = useHashTab(TABS.map((x) => x.id));
+  const tab = chosen as TabId;
+  const choose = (id: TabId) => pick(id);
 
   const customers = ta('how.customers');
   const links: Partial<Record<TabId, { to: string; label: string }>> = {
@@ -173,44 +133,13 @@ export default function HowItWorks() {
       <PageHero title={t('how.title')} sub={t('how.sub')} crumbs={[{ label: t('nav.howItWorks') }]} />
       <div className="container-x grid gap-8 py-10 lg:grid-cols-[260px_1fr] lg:gap-10 lg:py-12">
         <div className="min-w-0">
-          <nav className="card p-3 lg:sticky lg:top-28 lg:p-4" aria-label={t('how.tabsLabel')}>
-            <p className="mb-2 hidden px-2 text-sm font-bold tracking-wide text-muted uppercase lg:block">
-              {t('common.onThisPage')}
-            </p>
-            <div
-              role="tablist"
-              aria-orientation="vertical"
-              onKeyDown={onKey}
-              className="how-tabs -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:flex-col lg:overflow-visible lg:pb-0"
-              data-how-tabs
-            >
-              {TABS.map((x) => {
-                const on = x.id === tab;
-                return (
-                  <button
-                    key={x.id}
-                    ref={(el) => {
-                      tabRefs.current[x.id] = el;
-                    }}
-                    type="button"
-                    role="tab"
-                    id={`tab-${x.id}`}
-                    aria-selected={on}
-                    aria-controls="how-panel"
-                    tabIndex={on ? 0 : -1}
-                    onClick={() => choose(x.id)}
-                    data-how-tab={x.id}
-                    className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-start text-[0.95rem] font-semibold whitespace-nowrap transition-colors lg:whitespace-normal ${
-                      on ? 'bg-brand-700 text-white' : 'text-ink hover:bg-brand-100 hover:text-brand-700'
-                    }`}
-                  >
-                    <x.icon className="size-[18px] shrink-0" aria-hidden="true" />
-                    {t(x.title)}
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
+          <TopicTabs
+            items={TABS.map((x) => ({ id: x.id, label: t(x.title), icon: x.icon }))}
+            active={tab}
+            onChange={(id) => choose(id as TabId)}
+            label={t('how.tabsLabel')}
+            panelId="how-panel"
+          />
         </div>
         <div
           ref={panel}

@@ -230,7 +230,10 @@
     "nextFree": "Next free: {when}",
     "today": "Today",
     "tomorrow": "Tomorrow",
-    "noSlots": "Fully booked this fortnight"
+    "noSlots": "Fully booked this fortnight",
+    "nextTopic": "Next: {topic}",
+    "topics": "Topics",
+    "prevTopic": "Previous"
   },
   "categories": {
     "smart": "Smart Installations",
@@ -1076,7 +1079,9 @@
     "empty": "No questions match your search.",
     "still": "Still have questions?",
     "stillText": "Our team replies on WhatsApp Saturday to Thursday, 8:00–20:00.",
-    "waMessage": "Hello Mansoorah, I have a question:"
+    "waMessage": "Hello Mansoorah, I have a question:",
+    "results": "Search results ({n})",
+    "clear": "Clear search"
   },
   "contact": {
     "title": "Contact us",
@@ -1204,7 +1209,8 @@
     "cancellationTitle": "Cancellation & Refund Policy",
     "creditsTitle": "Credits & Licences",
     "intro": "This is a student prototype. The business is not yet registered and no real bookings or payments are processed.",
-    "updated": "{date}"
+    "updated": "{date}",
+    "all": "Full document"
   },
   "credits": {
     "sub": "Mansoorah is built with open-source software and original artwork.",
