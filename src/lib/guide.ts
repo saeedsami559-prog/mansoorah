@@ -1,4 +1,4 @@
-import { hush, preloadVoice, speak, upto } from './voice';
+import { hush, preloadVoice, speak } from './voice';
 
 /**
  * Mansoor as a guide (the idea of the Smart Plant Pot's Minty): there is ONE Mansoor, the round button at the corner.
@@ -105,18 +105,14 @@ export async function flyAndSay(
   await landed;
   await Promise.race([ready, wait(6000)]);
   if (!alive()) return;
+  // the whole sentence appears at once, the moment he starts speaking (like the Smart Plant Pot)
   if (voice) {
-    await new Promise<void>((done) => void speak(text, lang, done, (share) => alive() && guideSay(upto(text, share))));
+    await new Promise<void>((done) => void speak(text, lang, done, () => alive() && guideSay(text)));
     if (alive()) guideSay(text);
     return;
   }
-  // no voice: type the line out, then leave time to read it
-  for (let i = 0; i < text.length && alive(); i += 3) {
-    guideSay(text.slice(0, i + 3));
-    await wait(28);
-  }
-  if (alive()) guideSay(text);
-  await wait(Math.max(2500, text.length * 45));
+  guideSay(text);
+  await wait(Math.max(3500, text.length * 60));
 }
 
 /** Back to the corner. */
@@ -144,8 +140,10 @@ export async function presentOnce(sel: string, text: string, lang: 'en' | 'ar', 
   await wait(700);
   if (my === run) guideHome();
 }
-export function cancelPresent() {
+/** Stop a chat presentation. `home` false keeps Mansoor where he is (the tour takes over from there). */
+export function cancelPresent(home = true) {
   run++;
+  if (!home) return;
   hush();
   guideHome();
 }

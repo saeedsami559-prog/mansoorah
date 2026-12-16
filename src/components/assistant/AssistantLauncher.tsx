@@ -9,6 +9,23 @@ const AssistantPanel = lazy(() => import('./AssistantPanel'));
 
 const SIZE = 56;
 const landed = () => window.dispatchEvent(new Event('mansoor-landed'));
+
+/** A little burst of sparkles where Mansoor vanishes or appears. */
+function puff(x: number, y: number) {
+  const box = document.createElement('div');
+  box.className = 'mansoor-puff';
+  box.style.left = `${x}px`;
+  box.style.top = `${y}px`;
+  let html = '<i class="mist"></i>';
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * 6.283 + Math.random() * 0.5;
+    const d = 26 + Math.random() * 24;
+    html += `<b style="--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d * 0.8).toFixed(1)}px;--r:${Math.round(Math.random() * 360)}deg;--d:${Math.round(Math.random() * 90)}ms"></b>`;
+  }
+  box.innerHTML = html;
+  document.body.appendChild(box);
+  window.setTimeout(() => box.remove(), 900);
+}
 const GAP = 14;
 
 interface Spot {
@@ -74,6 +91,8 @@ export function AssistantLauncher() {
     const place = (fresh = false) => {
       const b = btn.current;
       if (!b) return;
+      // the old page's part is gone (a new page is opening): stay where he is until the next part is chosen
+      if (guide.target && !guide.target.isConnected) return;
       const next = spotFor(guide.target, { x: b.offsetLeft, y: b.offsetTop });
       setSpot((p) => (!fresh && p && Math.abs(p.x - next.x) < 1 && Math.abs(p.y - next.y) < 1 && p.dir === next.dir ? p : next));
     };
@@ -119,32 +138,70 @@ export function AssistantLauncher() {
       return;
     }
     b.style.transition = '';
-    const lean = Math.max(-14, Math.min(14, (dx - from.dx) / 25));
-    const lift = Math.min(110, 30 + dist * 0.18);
-    const mx = (from.dx + dx) / 2;
-    const my = (from.dy + dy) / 2 - lift;
-    const ms = Math.min(1300, 650 + dist * 0.6);
+    let cancelled = false;
+    let anim: Animation | null = null;
     setFlying(true);
     b.dataset.landed = '0';
-    const anim = b.animate(
-      [
-        { transform: `translate(${from.dx}px, ${from.dy}px) rotate(0deg) scale(1)` },
-        { transform: `translate(${from.dx}px, ${from.dy - 10}px) rotate(${-lean / 2}deg) scale(1.06)`, offset: 0.12 },
-        { transform: `translate(${mx}px, ${my}px) rotate(${lean}deg) scale(1.12)`, offset: 0.55 },
-        { transform: `translate(${dx}px, ${dy + 6}px) rotate(${-lean / 3}deg) scale(0.96, 1.04)`, offset: 0.88 },
-        { transform: `${to} rotate(0deg) scale(1)` },
-      ],
-      { duration: ms, easing: 'cubic-bezier(.45,.05,.3,1)' },
-    );
-    b.style.transform = to;
-    anim.onfinish = () => {
+    const run = (frames: Keyframe[], ms: number, easing: string) =>
+      new Promise<void>((done) => {
+        anim = b.animate(frames, { duration: ms, easing, fill: 'forwards' });
+        anim.onfinish = () => done();
+        anim.oncancel = () => done();
+      });
+    const at = (x: number, y: number) => `translate(${x}px, ${y}px)`;
+    void (async () => {
+      if (dist < 260 && b.dataset.was === '1') {
+        // close by: a short, smooth glide (with a little hop)
+        await run(
+          [
+            { transform: `${at(from.dx, from.dy)} scale(1)` },
+            { transform: `${at((from.dx + dx) / 2, (from.dy + dy) / 2 - 18)} scale(1.06)`, offset: 0.5 },
+            { transform: `${to} scale(1)` },
+          ],
+          560,
+          'cubic-bezier(.45,0,.2,1)',
+        );
+      } else {
+        // further: vanish in a puff of sparkles and appear beside the next part (like the Smart Plant Pot's Minty)
+        const r = b.getBoundingClientRect();
+        puff(r.left + r.width / 2, r.top + r.height / 2);
+        await run(
+          [
+            { transform: `${at(from.dx, from.dy)} scale(1) rotate(0deg)`, opacity: 1 },
+            { transform: `${at(from.dx, from.dy - 8)} scale(1.15) rotate(-8deg)`, opacity: 1, offset: 0.3 },
+            { transform: `${at(from.dx, from.dy)} scale(0.1) rotate(25deg)`, opacity: 0 },
+          ],
+          280,
+          'ease-in',
+        );
+        if (cancelled) return;
+        b.style.transform = to;
+        await new Promise((r2) => setTimeout(r2, 110));
+        if (cancelled) return;
+        puff(b.offsetLeft + dx + SIZE / 2, b.offsetTop + dy + SIZE / 2);
+        await run(
+          [
+            { transform: `${to} scale(0.1) rotate(-25deg)`, opacity: 0 },
+            { transform: `${to} scale(1.18) rotate(6deg)`, opacity: 1, offset: 0.6 },
+            { transform: `${to} scale(0.95) rotate(-2deg)`, opacity: 1, offset: 0.82 },
+            { transform: `${to} scale(1) rotate(0deg)`, opacity: 1 },
+          ],
+          420,
+          'cubic-bezier(.34,1.4,.64,1)',
+        );
+      }
+      if (cancelled) return;
+      b.style.transform = to;
+      (anim as Animation | null)?.cancel();
       setFlying(false);
+      b.dataset.landed = spot ? '1' : '0';
+      b.dataset.was = spot ? '1' : '0';
       landed();
-      if (spot) b.dataset.landed = '1';
-    };
+    })();
     return () => {
-      anim.onfinish = null;
-      anim.cancel();
+      cancelled = true;
+      (anim as Animation | null)?.cancel();
+      b.style.transform = to;
       setFlying(false);
     };
   }, [spot]);

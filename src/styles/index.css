@@ -904,3 +904,58 @@
     opacity: 1;
   }
 }
+
+/* the sparkle puff where Mansoor vanishes and reappears during a guide */
+.mansoor-puff {
+  position: fixed;
+  z-index: 64;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.mansoor-puff .mist {
+  position: absolute;
+  left: -46px;
+  top: -46px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(170 210 255 / 0.6), rgb(212 168 75 / 0.22) 55%, transparent 72%);
+  animation: mansoor-mist 0.7s ease-out forwards;
+}
+.mansoor-puff b {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #f2d493, #6fb3ff);
+  opacity: 0;
+  animation: mansoor-spark 0.75s ease-out var(--d) forwards;
+}
+@keyframes mansoor-mist {
+  0% {
+    transform: scale(0.3);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+@keyframes mansoor-spark {
+  0% {
+    opacity: 0.95;
+    transform: translate(0, 0) rotate(var(--r)) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) + 140deg)) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mansoor-puff {
+    display: none;
+  }
+}

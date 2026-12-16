@@ -138,7 +138,7 @@ export function JudgeTour() {
     const sel = cur.targets[Math.min(line, cur.targets.length - 1)];
     let gone = false;
     void (async () => {
-      cancelPresent(); // a chat presentation never overlaps the tour
+      cancelPresent(false); // a chat presentation never overlaps the tour (Mansoor stays out between lines)
       await wait(line === 0 ? 450 : 150);
       const el = await findTarget(sel);
       if (gone) return;

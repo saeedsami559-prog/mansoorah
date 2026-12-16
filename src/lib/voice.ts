@@ -1,9 +1,12 @@
 import { BACKEND_ENABLED, SUPABASE_URL } from '../config/site';
+import { speechText } from './voiceText';
 
 /**
- * The assistant's voice, like VEX: a natural Google Gemini voice through the Supabase Edge Function `tts`
- * when it is deployed with a key, otherwise the browser's own speech engine. Nothing is recorded.
- * Each sentence is cached in memory so the judges' tour does not ask twice.
+ * Mansoor's voice, like the Smart Plant Pot and VEX: a cheerful child's voice (Google Gemini, voice "Leda").
+ * 1. Recorded lines: the judges' tour and the chat's written answers are recorded once (public/voice, made by
+ *    scripts/make-voice.ts in GitHub Actions) and play at once, also offline.
+ * 2. Any other line: the Supabase Edge Function `tts`, when it is deployed with a key.
+ * 3. Otherwise the browser's own speech engine.
  */
 type Lang = 'en' | 'ar';
 let natural = BACKEND_ENABLED; // turned off after the function answers "off"/fails
@@ -13,13 +16,21 @@ let token = 0;
 
 export const canSpeak = () => typeof window !== 'undefined' && ('speechSynthesis' in window || typeof Audio !== 'undefined');
 
-const clean = (t: string) =>
-  t
-    .replace(/[⁦-⁩]/g, '')
-    .replace(/[•*_#]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 400);
+const clean = speechText;
+
+// ---- recorded lines (public/voice/index.json maps "lang|text" to a small MP3) ----
+let index: Promise<Record<string, string>> | null = null;
+const recordedIndex = () =>
+  (index ??= fetch(`${import.meta.env.BASE_URL}voice/index.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : ({} as Record<string, string>)))
+    .catch(() => {
+      index = null;
+      return {} as Record<string, string>;
+    }));
+async function recordedUrl(text: string, lang: Lang): Promise<string | null> {
+  const f = (await recordedIndex())[`${lang}|${text}`];
+  return f ? `${import.meta.env.BASE_URL}voice/${f}` : null;
+}
 
 const talking = (on: boolean) => window.dispatchEvent(new CustomEvent('mansoor-talk', { detail: on }));
 
@@ -106,9 +117,18 @@ async function naturalUrl(text: string, lang: Lang): Promise<string | null> {
 const pending = new Map<string, Promise<string | null>>();
 
 /** Fetch a sentence's natural voice ahead of time (the tour does this during the flight). */
-export function preloadVoice(text: string, lang: Lang): Promise<unknown> {
+export async function preloadVoice(text: string, lang: Lang): Promise<unknown> {
   const t = clean(text);
-  return natural && t ? naturalUrl(t, lang) : Promise.resolve();
+  if (!t) return;
+  const rec = await recordedUrl(t, lang);
+  if (rec) {
+    if (!cache.has(`rec|${rec}`)) {
+      cache.set(`rec|${rec}`, rec);
+      await fetch(rec).catch(() => undefined); // warm the browser cache
+    }
+    return;
+  }
+  return natural ? naturalUrl(t, lang) : undefined;
 }
 
 /**
@@ -121,10 +141,14 @@ export async function speak(text: string, lang: Lang, done?: () => void, progres
   const my = token;
   const t = clean(text);
   if (!t) return done?.();
-  const url = natural ? await naturalUrl(t, lang) : null;
+  const rec = await recordedUrl(t, lang);
+  const url = rec ?? (natural ? await naturalUrl(t, lang) : null);
   if (my !== token) return; // stopped or replaced meanwhile
   if (url) {
     const a = new Audio(url);
+    // a touch younger, like VEX and the Smart Plant Pot: 7 % faster with the pitch following
+    a.playbackRate = 1.07;
+    a.preservesPitch = false;
     audio = a;
     a.onplay = () => talking(true);
     a.ontimeupdate = () => a.duration && progress?.(a.currentTime / a.duration);

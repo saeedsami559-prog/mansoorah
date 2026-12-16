@@ -1,0 +1,54 @@
+name: Voice
+
+# Records Mansoor's fixed lines (judges' tour + the chat's written answers) in a child's voice, like the
+# Smart Plant Pot, then redeploys the site. Needs the repository secret GEMINI_API_KEY (a Google AI Studio key).
+# Each run records only new lines; when the free daily quota runs out, the next day's run carries on.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'src/data/tour.ts'
+      - 'src/i18n/**'
+      - 'src/lib/assistant.ts'
+      - 'scripts/voice-lines.ts'
+      - 'scripts/make-voice.ts'
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: voice
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: sudo apt-get install -y ffmpeg >/dev/null || true
+      - name: Record new lines
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: npx vite-node scripts/make-voice.ts
+      - name: Commit and redeploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add public/voice
+          if git diff --cached --quiet; then echo "No new recordings"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Voice: record Mansoor's lines"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main
