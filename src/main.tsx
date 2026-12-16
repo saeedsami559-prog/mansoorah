@@ -52,6 +52,22 @@ Promise.all([loadLang(initialLang), loadContent().catch(() => undefined)]).final
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    import('virtual:pwa-register').then(({ registerSW }) => registerSW({ immediate: true })).catch(() => {});
+    import('virtual:pwa-register')
+      .then(({ registerSW }) =>
+        registerSW({
+          immediate: true,
+          // Look for a new version whenever the tab comes back and every 30 minutes,
+          // so a fresh deploy reaches people without a hard refresh.
+          onRegisteredSW(_url, reg) {
+            if (!reg) return;
+            const check = () => void reg.update().catch(() => {});
+            setInterval(check, 30 * 60 * 1000);
+            document.addEventListener('visibilitychange', () => {
+              if (document.visibilityState === 'visible') check();
+            });
+          },
+        }),
+      )
+      .catch(() => {});
   });
 }
