@@ -45,6 +45,8 @@ export default function Designer() {
   const [room, setRoom] = useState<RoomId>('entrance');
   const [picked, setPicked] = useState<Set<string>>(() => new Set());
   const [scale, setScale] = useState(1);
+  const [view, setView] = useState<'3d' | 'plan'>('3d');
+  const flat = view === 'plan';
   const wrap = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; rot: number; tilt: number; moved: boolean } | null>(null);
 
@@ -114,8 +116,15 @@ export default function Designer() {
     setRoom(id);
   };
 
-  const billboard: CSSProperties = { transform: `rotateZ(${-rot}deg) rotateX(${-tilt}deg)` };
-  const label: CSSProperties = { transform: `translateZ(18px) rotateZ(${-rot}deg) rotateX(${-tilt}deg)` };
+  // Keep labels and pins readable when the scene is shrunk on phones.
+  const ui = Math.min(2.2, 1 / Math.max(scale, 0.3));
+  const billboard: CSSProperties = {
+    transform: flat ? `scale(${ui})` : `rotateZ(${-rot}deg) rotateX(${-tilt}deg) scale(${ui})`,
+  };
+  const label: CSSProperties = {
+    fontSize: 13 * ui,
+    transform: flat ? undefined : `translateZ(18px) rotateZ(${-rot}deg) rotateX(${-tilt}deg)`,
+  };
   const waText = t('designer.waMessage', {
     list: plan.items.map((s) => `• ${loc(s.title)} (${omr(s.price)})`).join('\n'),
     total: omr(plan.total),
@@ -126,10 +135,10 @@ export default function Designer() {
       <Seo title={t('meta.designer.title')} description={t('meta.designer.description')} />
       <PageHero title={t('designer.title')} sub={t('designer.sub')} crumbs={[{ label: t('designer.title') }]} compact />
       <section className="container-x grid gap-6 py-10 lg:grid-cols-[1.5fr_1fr]">
-        <div className="card min-w-0 overflow-hidden">
+        <div className="card min-w-0">
           <div
             ref={wrap}
-            className="designer-stage relative grid touch-none place-items-center overflow-hidden select-none"
+            className="designer-stage relative grid touch-none place-items-center select-none"
             style={{ height: 520 * scale + 40 }}
             onPointerDown={onDown}
             onPointerMove={onMove}
@@ -141,59 +150,80 @@ export default function Designer() {
             aria-label={t('designer.rotate')}
             data-designer-stage
           >
-            <div style={{ width: 840 * scale, height: 520 * scale }}>
-              <div style={{ width: 840, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-                <div className="designer-persp">
-                  <div
-                    className="designer-scene"
-                    style={{ width: SCENE_W, height: SCENE_H, transform: `rotateX(${tilt}deg) rotateZ(${rot}deg)` }}
-                  >
-                    <div className="designer-ground" />
-                    {ROOMS.map((r) => {
-                      const on = r.id === room;
-                      const devices = r.ideas.filter((s) => picked.has(key(r.id, s)));
-                      return (
-                        <div
-                          key={r.id}
-                          className={`designer-room ${on ? 'is-on' : ''} ${r.outdoor ? 'is-out' : ''}`}
-                          style={{ left: r.x, top: r.y, width: r.w, height: r.h }}
-                          onClick={() => choose(r.id)}
-                          data-room={r.id}
-                        >
-                          {!r.outdoor && (
-                            <>
-                              <div className="designer-wall" style={{ width: r.w, height: WALL, transform: `rotateX(90deg)` }} />
-                              <div
-                                className="designer-wall is-side"
-                                style={{ width: r.h, height: WALL, transform: `rotateZ(90deg) rotateX(90deg)` }}
-                              />
-                            </>
-                          )}
-                          <span className="designer-label" style={label}>
-                            {t(`designer.rooms.${r.id}` as TKey)}
+            {/* No 2D scale wrapper and no overflow clip around the 3D scene: iOS Safari drops such scenes.
+                The scene is scaled in 3D itself (scale3d + a scaled perspective gives the same picture). */}
+            <div className="designer-persp" style={{ width: 840 * scale, height: 520 * scale, perspective: 1500 * scale }}>
+              <div
+                className={`designer-scene ${flat ? 'is-flat' : ''}`}
+                style={{
+                  width: SCENE_W,
+                  height: SCENE_H,
+                  left: `calc(50% - ${SCENE_W / 2}px)`,
+                  top: `calc(50% - ${SCENE_H / 2}px)`,
+                  transform: flat
+                    ? `scale(${scale * 0.9})`
+                    : `scale3d(${scale}, ${scale}, ${scale}) rotateX(${tilt}deg) rotateZ(${rot}deg)`,
+                }}
+              >
+                <div className="designer-ground" />
+                {ROOMS.map((r) => {
+                  const on = r.id === room;
+                  const devices = r.ideas.filter((s) => picked.has(key(r.id, s)));
+                  return (
+                    <div
+                      key={r.id}
+                      className={`designer-room ${on ? 'is-on' : ''} ${r.outdoor ? 'is-out' : ''}`}
+                      style={{ left: r.x, top: r.y, width: r.w, height: r.h }}
+                      onClick={() => choose(r.id)}
+                      data-room={r.id}
+                    >
+                      {!r.outdoor && !flat && (
+                        <>
+                          <div className="designer-wall" style={{ width: r.w, height: WALL, transform: `rotateX(90deg)` }} />
+                          <div
+                            className="designer-wall is-side"
+                            style={{ width: r.h, height: WALL, transform: `rotateZ(90deg) rotateX(90deg)` }}
+                          />
+                        </>
+                      )}
+                      <span className="designer-label" style={label}>
+                        {t(`designer.rooms.${r.id}` as TKey)}
+                      </span>
+                      <div className="designer-devices">
+                        {devices.map((s, i) => (
+                          <span
+                            key={s}
+                            className="designer-pin"
+                            style={{
+                              left: 26 + ((i * 58) % Math.max(60, r.w - 52)),
+                              top: r.h - 44 - Math.floor((i * 58) / Math.max(60, r.w - 52)) * 48,
+                            }}
+                          >
+                            <span className="designer-pin-in" style={billboard}>
+                              <ServiceIcon slug={s} className="size-4" />
+                            </span>
                           </span>
-                          <div className="designer-devices">
-                            {devices.map((s, i) => (
-                              <span
-                                key={s}
-                                className="designer-pin"
-                                style={{
-                                  left: 26 + ((i * 58) % Math.max(60, r.w - 52)),
-                                  top: r.h - 44 - Math.floor((i * 58) / Math.max(60, r.w - 52)) * 48,
-                                }}
-                              >
-                                <span className="designer-pin-in" style={billboard}>
-                                  <ServiceIcon slug={s} className="size-4" />
-                                </span>
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
+            </div>
+            <div className="absolute end-3 top-3 flex gap-1 rounded-full border border-line bg-surface/90 p-1 shadow-sm">
+              {(['3d', 'plan'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={view === v}
+                  className={`rounded-full px-3 py-1 text-xs font-bold ${view === v ? 'bg-brand-700 text-white' : 'text-muted'}`}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => setView(v)}
+                  data-designer-view={v}
+                >
+                  {t(v === '3d' ? 'designer.view3d' : 'designer.viewPlan')}
+                </button>
+              ))}
             </div>
             <p className="pointer-events-none absolute inset-x-0 bottom-3 text-center text-xs text-muted">
               <Box className="me-1 inline size-3.5" aria-hidden="true" />

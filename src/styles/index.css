@@ -1813,17 +1813,27 @@ body.tour-moving .mansoor-say {
 .designer-stage:focus-visible {
   box-shadow: inset 0 0 0 3px var(--brand-500);
 }
+.designer-stage {
+  /* Clip with clip-path, not overflow: iOS Safari hides 3D layers under overflow + border-radius. */
+  clip-path: inset(0 round var(--radius) var(--radius) 0 0);
+}
 .designer-persp {
-  perspective: 1500px;
-  width: 840px;
-  height: 520px;
-  display: grid;
-  place-items: center;
+  position: relative;
 }
 .designer-scene {
-  position: relative;
+  position: absolute;
   transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  will-change: transform;
   transition: transform 0.08s linear;
+}
+.designer-scene.is-flat,
+.designer-scene.is-flat * {
+  transform-style: flat;
+}
+.designer-scene.is-flat .designer-room.is-on,
+.designer-scene.is-flat .designer-pin {
+  transform: none;
 }
 .designer-ground {
   position: absolute;

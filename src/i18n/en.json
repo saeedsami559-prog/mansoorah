@@ -1814,7 +1814,9 @@
       "entrance": "Entrance",
       "bedroom": "Bedroom",
       "garden": "Garden"
-    }
+    },
+    "view3d": "3D",
+    "viewPlan": "Floor plan"
   },
   "ar": {
     "title": "See it on your wall",
