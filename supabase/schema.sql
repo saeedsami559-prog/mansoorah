@@ -337,4 +337,22 @@ begin
 exception when others then null;
 end $$;
 
+-- ---------- Admin-only files (the pitch deck): private bucket, admin account only ----------
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('admin-files', 'admin-files', false, 52428800)
+on conflict (id) do update set public = false;
+
+drop policy if exists "admin files read" on storage.objects;
+create policy "admin files read" on storage.objects
+  for select to authenticated using (bucket_id = 'admin-files' and public.is_admin());
+drop policy if exists "admin files insert" on storage.objects;
+create policy "admin files insert" on storage.objects
+  for insert to authenticated with check (bucket_id = 'admin-files' and public.is_admin());
+drop policy if exists "admin files update" on storage.objects;
+create policy "admin files update" on storage.objects
+  for update to authenticated using (bucket_id = 'admin-files' and public.is_admin());
+drop policy if exists "admin files delete" on storage.objects;
+create policy "admin files delete" on storage.objects
+  for delete to authenticated using (bucket_id = 'admin-files' and public.is_admin());
+
 notify pgrst, 'reload schema';

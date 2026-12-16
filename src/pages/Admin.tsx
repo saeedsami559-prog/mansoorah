@@ -33,6 +33,7 @@ import { whatsappLink } from '../lib/whatsapp';
 import { STAGES, stageOf, type Booking, type BookingStage, type BookingStatus } from '../lib/bookings';
 import AdminEditor from './AdminEditor';
 import AdminInsights from './AdminInsights';
+import AdminFiles from './AdminFiles';
 
 interface Profile {
   id: string;
@@ -50,7 +51,7 @@ interface Req {
   status: 'new' | 'done';
   created_at: string;
 }
-type Tab = 'bookings' | 'insights' | 'accounts' | 'requests' | 'editor';
+type Tab = 'bookings' | 'insights' | 'accounts' | 'requests' | 'editor' | 'files';
 
 const KIND_KEY: Record<Req['kind'], TKey> = {
   technician: 'admin.kindTechnician',
@@ -207,6 +208,7 @@ export default function Admin() {
     { id: 'accounts' as Tab, label: t('admin.tabAccounts'), count: profiles.length },
     { id: 'requests' as Tab, label: t('admin.tabRequests'), count: requests.length },
     { id: 'editor' as Tab, label: t('admin.tabEditor') },
+    { id: 'files' as Tab, label: t('admin.tabFiles') },
   ];
   const th = 'px-3 py-3 text-start text-xs font-bold tracking-wide text-muted uppercase [:root[dir=rtl]_&]:tracking-normal';
   const td = 'px-3 py-3 align-top';
@@ -443,6 +445,8 @@ export default function Admin() {
             ))}
 
           {tab === 'editor' && <AdminEditor />}
+
+          {tab === 'files' && <AdminFiles />}
 
           {tab === 'insights' && <AdminInsights bookings={bookings} />}
 

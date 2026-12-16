@@ -1302,7 +1302,8 @@
     "editorTechsHint": "Pause a technician who is on leave: they disappear from booking and the directory until you switch them back on.",
     "editorTakingJobs": "Taking bookings",
     "editorSaveTechs": "Save technicians",
-    "editorBadPrice": "Enter a price between 0 and 1000 OMR."
+    "editorBadPrice": "Enter a price between 0 and 1000 OMR.",
+    "tabFiles": "Presentation"
   },
   "assistant": {
     "title": "Mansoorah Assistant",
@@ -1741,5 +1742,23 @@
       "share": "The site link and a QR code to share.",
       "credits": "Images, fonts and licences we use."
     }
+  },
+  "files": {
+    "title": "Pitch deck",
+    "intro": "Upload the presentation here. It is stored in a private bucket that only the admin account can open. Upload a PDF copy too so you can view it in the browser.",
+    "upload": "Upload file",
+    "view": "View",
+    "download": "Download",
+    "delete": "Delete",
+    "close": "Close",
+    "empty": "No files yet. Upload the PPTX and a PDF copy.",
+    "offline": "File storage needs the live database. It is off in demo mode.",
+    "loadError": "Could not load the files. Make sure you are signed in as admin and the latest schema.sql was run.",
+    "uploadError": "Upload failed: {reason}",
+    "uploaded": "File uploaded.",
+    "badType": "Only PDF or PowerPoint files.",
+    "tooBig": "The file is larger than 50 MB.",
+    "confirmDelete": "Delete {name}?",
+    "privacy": "Links to these files expire after 10 minutes and are never public. The deck is not part of the public site files."
   }
 }
