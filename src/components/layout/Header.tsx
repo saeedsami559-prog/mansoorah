@@ -86,7 +86,7 @@ export function Header() {
           {!installed && (
             <button
               type="button"
-              className="btn btn-sm install-btn !px-2.5"
+              className="btn btn-sm install-btn !size-9 shrink-0 !rounded-full !p-0"
               data-install
               onClick={() => {
                 track('pwa_install', { from: 'header' });
@@ -95,8 +95,7 @@ export function Header() {
               aria-label={t('install.button')}
               title={t('install.button')}
             >
-              <Download className="size-4" aria-hidden="true" />
-              <span className="hidden 2xl:inline">{t('install.button')}</span>
+              <Download className="size-[18px]" aria-hidden="true" />
             </button>
           )}
           <button
