@@ -15,6 +15,8 @@ const db = {
   profiles: [] as Row[],
   bookings: [] as Row[],
   requests: [] as Row[],
+  catalog: [] as Row[],
+  site_content: [] as Row[],
 };
 const ADMIN = 'saeedsami559@gmail.com';
 
@@ -84,11 +86,17 @@ async function fakeSupabase(page: Page) {
     if (url.pathname === '/auth/v1/user') return me ? json(200, session(me).user) : json(401, { msg: 'no user' });
     if (url.pathname === '/auth/v1/logout') return route.fulfill({ status: 204 });
 
-    const table = url.pathname.replace('/rest/v1/', '') as 'profiles' | 'bookings' | 'requests';
+    const table = url.pathname.replace('/rest/v1/', '') as 'profiles' | 'bookings' | 'requests' | 'catalog' | 'site_content';
+    const PUBLIC = table === 'catalog' || table === 'site_content';
+    const PK = table === 'catalog' ? 'slug' : 'key';
     const rows = db[table];
     const eq = [...url.searchParams.entries()].filter(([, v]) => v.startsWith('eq.')).map(([k, v]) => [k, v.slice(3)]);
     const visible = (r: Row) =>
-      table === 'requests' ? isAdmin(me?.id) : isAdmin(me?.id) || (table === 'profiles' ? r.id === me?.id : r.user_id === me?.id);
+      PUBLIC
+        ? true
+        : table === 'requests'
+          ? isAdmin(me?.id)
+          : isAdmin(me?.id) || (table === 'profiles' ? r.id === me?.id : r.user_id === me?.id);
     const match = (r: Row) => eq.every(([k, v]) => String(r[k]) === v) && visible(r);
 
     if (req.method() === 'GET') {
@@ -100,14 +108,26 @@ async function fakeSupabase(page: Page) {
     if (req.method() === 'POST') {
       const items = Array.isArray(body) ? body : [body];
       for (const it of items) {
+        if (PUBLIC) {
+          if (!isAdmin(me?.id)) return json(403, { message: 'rls' });
+          const i = rows.findIndex((x) => x[PK] === it[PK]);
+          if (i >= 0) rows[i] = { ...rows[i], ...it };
+          else rows.push(it);
+          continue;
+        }
         if (table === 'bookings' && it.user_id !== me?.id) return json(403, { message: 'rls' });
+        // Same check as the database trigger: the total must equal the catalogue price.
+        const cat = db.catalog.find((c) => c.slug === it.slug);
+        const DEFAULT: Record<string, number> = { 'wifi-network': 15, 'smart-door-lock': 25 };
+        if (table === 'bookings' && Number(it.total) !== Number(cat?.price ?? DEFAULT[it.slug as string]))
+          return json(400, { message: 'Price mismatch' });
         rows.push({ ...it, id: it.id ?? rows.length + 1, status: it.status ?? 'new', created_at: new Date().toISOString() });
       }
       return route.fulfill({ status: 201 });
     }
     if (req.method() === 'PATCH') {
       const target = rows.filter(match);
-      if (table === 'bookings' && body.status === 'completed' && !isAdmin(me?.id))
+      if (table === 'bookings' && (body.status === 'completed' || body.stage) && !isAdmin(me?.id))
         return json(400, { message: 'Only the admin can complete' });
       target.forEach((r) => Object.assign(r, body));
       return route.fulfill({ status: 204 });
@@ -204,8 +224,8 @@ test('customer account: book, log out, log back in and the booking is still ther
   const row = page.locator(`[data-admin-booking="${id}"]`);
   await expect(row).toContainText('Aisha Al-Harthy');
   await row.getByRole('button', { name: 'Mark completed' }).click();
-  await expect(row).toContainText('Completed');
-  expect(db.bookings.find((b) => b.id === id)?.status).toBe('completed');
+  await expect.poll(() => db.bookings.find((b) => b.id === id)?.status).toBe('completed');
+  await expect(row.getByRole('button', { name: 'Reopen' })).toBeVisible();
   await page.getByRole('tab', { name: /Accounts/ }).click();
   await expect(page.getByRole('tabpanel')).toContainText('aisha@example.com');
 
@@ -230,4 +250,50 @@ test('contact form is saved for the admin', async ({ page }) => {
   await page.getByRole('button', { name: 'Prepare message' }).click();
   await expect(page.getByText('Message ready')).toBeVisible();
   expect(db.requests.some((r) => r.kind === 'contact')).toBe(true);
+});
+
+test('admin edits a price and a stage; customers see the change and the database rejects a tampered total', async ({ page }) => {
+  await fakeSupabase(page);
+  // Admin already exists from the first test (same in-memory DB, serial mode).
+  await page.goto(`${LIVE}login?next=%2Fadmin`);
+  await page.locator('#l-email').fill(ADMIN);
+  await page.locator('#l-password').fill('a-strong-pass');
+  await page.getByRole('button', { name: 'Log in', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Admin dashboard' })).toBeVisible();
+
+  // Move the customer's booking forward: it is completed already, so reopen it and set "On the way".
+  const bookingId = db.bookings[0].id as string;
+  const row = page.locator(`[data-admin-booking="${bookingId}"]`);
+  await row.getByRole('button', { name: 'Reopen' }).click();
+  await row.locator('[data-stage-select]').selectOption('on_the_way');
+  await expect.poll(() => db.bookings[0].stage).toBe('on_the_way');
+
+  // Site editor: Wi-Fi from 15 to 17 OMR, and an announcement.
+  await page.getByRole('tab', { name: 'Site editor' }).click();
+  const wifi = page.locator('[data-editor-service="wifi-network"]');
+  await wifi.getByRole('spinbutton').fill('17');
+  await wifi.getByRole('button', { name: 'Save' }).click();
+  await expect.poll(() => db.catalog.find((c) => c.slug === 'wifi-network')?.price).toBe(17);
+  const ann = page.locator('[data-admin-editor] section').first();
+  await ann.getByRole('checkbox').check();
+  await ann.locator('input[dir="ltr"]').fill('Eid offer: free Wi-Fi check with every booking');
+  await ann.locator('input[dir="rtl"]').fill('عرض العيد: فحص واي فاي مجاني مع كل حجز');
+  await ann.getByRole('button', { name: 'Save' }).click();
+  await expect.poll(() => db.site_content.find((c) => c.key === 'announcement')).toBeTruthy();
+
+  // A fresh visitor sees the new price everywhere and the announcement.
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(`${LIVE}services/wifi-network`);
+  await expect(page.locator('[data-price-card] [data-price]')).toHaveAttribute('data-price', '17');
+  await expect(page.locator('[data-announcement]')).toContainText('Eid offer');
+
+  // The database check refuses a booking whose total doesn't match the catalogue.
+  const status = await page.evaluate(async () => {
+    const r = await fetch('https://fake.supabase.co/rest/v1/bookings', {
+      method: 'POST',
+      body: JSON.stringify({ id: 'X', slug: 'wifi-network', total: 1 }),
+    });
+    return r.status;
+  });
+  expect(status).toBeGreaterThanOrEqual(400);
 });

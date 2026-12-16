@@ -1,4 +1,5 @@
 import type { L10n } from '../i18n/types';
+import { inactiveServices } from './availability';
 
 export type ServiceCategory = 'smart' | 'maintenance';
 export type IncludedIcon =
@@ -596,6 +597,11 @@ export function getService(slug: string | undefined): Service | undefined {
   return SERVICES.find((s) => s.slug === slug);
 }
 
+/** Services currently offered (the admin can switch one off in /admin). */
+export function visibleServices(): Service[] {
+  return SERVICES.filter((s) => !inactiveServices.has(s.slug));
+}
+
 export function durationLabel(s: Service, lang: 'en' | 'ar'): string {
   const unit = lang === 'ar' ? 'دقيقة' : 'min';
   // LTR isolate keeps "60–90" in order inside Arabic text.
@@ -615,6 +621,7 @@ export interface Bookable {
 }
 
 export function getBookable(slug: string | undefined): Bookable | undefined {
+  if (slug && inactiveServices.has(slug)) return undefined;
   if (slug === STARTER_PACKAGE.slug) {
     return {
       slug,

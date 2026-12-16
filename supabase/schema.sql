@@ -141,3 +141,85 @@ create policy "requests: admin updates" on public.requests
 insert into public.profiles (id, email, role)
 select id, email, 'admin' from auth.users where lower(email) = lower(public.admin_email())
 on conflict (id) do update set role = 'admin';
+
+-- =====================================================================
+-- v1.1 – Admin site editor, trusted prices, booking stages
+-- =====================================================================
+
+-- ---------- Catalogue: the authoritative price (and optional text) per service ----------
+create table if not exists public.catalog (
+  slug text primary key,
+  price numeric(8, 3) not null check (price >= 0),
+  active boolean not null default true,
+  title jsonb,          -- optional { "en": "...", "ar": "..." } override
+  short jsonb,          -- optional { "en": "...", "ar": "..." } override
+  updated_at timestamptz not null default now()
+);
+insert into public.catalog (slug, price) values
+  ('smart-door-lock', 25), ('security-cameras', 30), ('video-doorbell', 18), ('smart-lighting', 20),
+  ('iot-hub', 20), ('wifi-network', 15), ('smart-ac-controller', 12), ('tech-repair', 10),
+  ('new-home-smart-starter', 55)
+on conflict (slug) do nothing;
+
+alter table public.catalog enable row level security;
+drop policy if exists "catalog: anyone reads" on public.catalog;
+create policy "catalog: anyone reads" on public.catalog for select using (true);
+drop policy if exists "catalog: admin writes" on public.catalog;
+create policy "catalog: admin writes" on public.catalog for all using (public.is_admin()) with check (public.is_admin());
+
+-- ---------- Site content edited from /admin (technician bios, availability, announcement) ----------
+create table if not exists public.site_content (
+  key text primary key check (key in ('technicians', 'announcement')),
+  value jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.site_content enable row level security;
+drop policy if exists "site_content: anyone reads" on public.site_content;
+create policy "site_content: anyone reads" on public.site_content for select using (true);
+drop policy if exists "site_content: admin writes" on public.site_content;
+create policy "site_content: admin writes" on public.site_content for all using (public.is_admin()) with check (public.is_admin());
+
+-- ---------- Booking stages (tracking timeline) ----------
+alter table public.bookings add column if not exists stage text not null default 'requested'
+  check (stage in ('requested', 'confirmed', 'on_the_way', 'done'));
+-- Customers keep the same column rights as before (stage is admin-only via the guard below).
+grant update (stage) on public.bookings to authenticated;
+
+-- A booking's total must equal the catalogue price of an active service (no client-side price tampering).
+create or replace function public.check_booking_price() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare
+  expected numeric;
+begin
+  select price into expected from public.catalog where slug = new.slug and active;
+  if expected is null then raise exception 'Unknown or inactive service %', new.slug; end if;
+  if new.total <> expected then raise exception 'Price mismatch for %: expected %', new.slug, expected; end if;
+  new.stage := 'requested';
+  return new;
+end $$;
+drop trigger if exists bookings_price_check on public.bookings;
+create trigger bookings_price_check before insert on public.bookings
+  for each row execute function public.check_booking_price();
+
+-- Only the admin moves a booking through its stages.
+create or replace function public.guard_booking_update() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.is_admin() then
+    if new.status = 'completed' then new.stage := 'done'; end if;
+    return new;
+  end if;
+  if new.stage is distinct from old.stage then
+    raise exception 'Only the admin can change the booking stage';
+  end if;
+  if new.status = 'completed' and old.status <> 'completed' then
+    raise exception 'Only the admin can mark a booking as completed';
+  end if;
+  if new.rating is distinct from old.rating and old.status <> 'completed' then
+    raise exception 'Only completed bookings can be rated';
+  end if;
+  if old.status = 'cancelled' then
+    raise exception 'Cancelled bookings cannot be changed';
+  end if;
+  return new;
+end $$;

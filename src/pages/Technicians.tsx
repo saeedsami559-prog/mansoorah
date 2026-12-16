@@ -1,14 +1,16 @@
 import { useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, UsersRound } from 'lucide-react';
+import { Heart, SlidersHorizontal, UsersRound } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { Seo } from '../components/layout/Seo';
 import { PageHero } from '../components/layout/PageHero';
 import { TechCard } from '../components/technician/TechCard';
 import { EmptyState } from '../components/ui/primitives';
-import { SERVICES } from '../data/services';
+import { visibleServices } from '../data/services';
 import { REGIONS } from '../data/regions';
-import { TECHNICIANS, availability, rankTechnicians } from '../data/technicians';
+import { activeTechnicians, availability, rankTechnicians } from '../data/technicians';
+import { useFavourites } from '../lib/favourites';
+import { nextFreeSlot } from '../lib/slots';
 
 export default function Technicians() {
   const { t, loc } = useI18n();
@@ -17,6 +19,9 @@ export default function Technicians() {
   const region = params.get('region') ?? 'all';
   const rating = params.get('rating') ?? '0';
   const today = params.get('today') === '1';
+  const sort = params.get('sort') ?? 'recommended';
+  const favOnly = params.get('fav') === '1';
+  const favs = useFavourites();
 
   const set = (key: string, value: string, def: string) => {
     const next = new URLSearchParams(params);
@@ -25,19 +30,25 @@ export default function Technicians() {
     setParams(next, { replace: true });
   };
 
-  const list = useMemo(
-    () =>
-      rankTechnicians(
-        TECHNICIANS.filter(
-          (x) =>
-            (service === 'all' || x.skills.includes(service)) &&
-            (region === 'all' || x.region === region) &&
-            x.rating >= Number(rating) &&
-            (!today || availability(x.id) === 'today'),
-        ),
+  const list = useMemo(() => {
+    const filtered = rankTechnicians(
+      activeTechnicians().filter(
+        (x) =>
+          (service === 'all' || x.skills.includes(service)) &&
+          (region === 'all' || x.region === region) &&
+          x.rating >= Number(rating) &&
+          (!today || availability(x.id) === 'today'),
       ),
-    [service, region, rating, today],
-  );
+    ).filter((x) => !favOnly || favs.includes(x.id));
+    const soon = (id: string) => {
+      const n = nextFreeSlot(id);
+      return n ? `${n.iso} ${n.slot}` : 'z';
+    };
+    if (sort === 'rating') return [...filtered].sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+    if (sort === 'experience') return [...filtered].sort((a, b) => b.years - a.years || b.jobs - a.jobs);
+    if (sort === 'soonest') return [...filtered].sort((a, b) => (soon(a.id) < soon(b.id) ? -1 : 1));
+    return filtered;
+  }, [service, region, rating, today, sort, favOnly, favs]);
 
   return (
     <>
@@ -53,7 +64,7 @@ export default function Technicians() {
             </label>
             <select id="tf-service" className="input" value={service} onChange={(e) => set('service', e.target.value, 'all')}>
               <option value="all">{t('common.serviceAll')}</option>
-              {SERVICES.map((s) => (
+              {visibleServices().map((s) => (
                 <option key={s.slug} value={s.slug}>
                   {loc(s.title)}
                 </option>
@@ -93,13 +104,41 @@ export default function Technicians() {
             {t('book.today')}
           </label>
         </fieldset>
-        <p className="mb-4 text-sm text-muted" aria-live="polite">
-          {t('techs.count', { n: list.length })} · {t('techs.fictional')}
-        </p>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted" aria-live="polite">
+            {t('techs.count', { n: list.length })} · {t('techs.fictional')}
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
+              <input
+                type="checkbox"
+                className="check"
+                checked={favOnly}
+                onChange={(e) => set('fav', e.target.checked ? '1' : '0', '0')}
+              />
+              <Heart className="size-4 text-danger" aria-hidden="true" />
+              {t('techs.favouritesOnly')}
+            </label>
+            <label className="flex items-center gap-2 text-sm font-semibold">
+              {t('techs.sort')}
+              <select
+                className="input !min-h-10 !w-auto !py-1.5 text-sm"
+                value={sort}
+                onChange={(e) => set('sort', e.target.value, 'recommended')}
+                data-tech-sort
+              >
+                <option value="recommended">{t('techs.sortRecommended')}</option>
+                <option value="rating">{t('techs.sortRating')}</option>
+                <option value="experience">{t('techs.sortExperience')}</option>
+                <option value="soonest">{t('techs.sortSoonest')}</option>
+              </select>
+            </label>
+          </div>
+        </div>
         {list.length === 0 ? (
           <EmptyState
             icon={<UsersRound className="size-7" />}
-            title={t('techs.empty')}
+            title={favOnly ? t('techs.favEmpty') : t('techs.empty')}
             action={
               <button type="button" className="btn btn-secondary" onClick={() => setParams({}, { replace: true })}>
                 {t('book.resetFilters')}

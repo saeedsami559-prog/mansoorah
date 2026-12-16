@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarClock, CalendarX2, CheckCircle2, ClipboardList, MessageCircle, Star, XCircle } from 'lucide-react';
+import { RotateCcw, CalendarClock, CalendarX2, CheckCircle2, ClipboardList, MessageCircle, Star, XCircle } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { Seo } from '../components/layout/Seo';
 import { PageHero } from '../components/layout/PageHero';
@@ -9,6 +9,7 @@ import { Badge, Button, ButtonLink, EmptyState, ExternalButton } from '../compon
 import { Avatar } from '../components/technician/Avatar';
 import { ServiceArt } from '../components/service/ServiceArt';
 import { useBooking } from '../components/booking/BookingContext';
+import { StageTracker } from '../components/booking/StageTracker';
 import { useAuth } from '../components/auth/AuthContext';
 import { useToast } from '../components/ui/Toast';
 import { byStatus, type Booking, type BookingStatus } from '../lib/bookings';
@@ -69,6 +70,7 @@ function BookingCard({
             {t('bookings.total')}: {omr(b.total)}
           </span>
         </div>
+        {b.status !== 'cancelled' && <StageTracker booking={b} />}
         {b.rating && (
           <p className="mt-2 flex items-center gap-1 text-sm font-semibold text-gold-ink">
             <Star className="size-4 text-gold" fill="currentColor" strokeWidth={0} aria-hidden="true" />
@@ -93,6 +95,12 @@ function BookingCard({
                 </Button>
               )}
             </>
+          )}
+          {b.status !== 'upcoming' && (
+            <ButtonLink to={`/book/${b.slug}?tech=${b.techId}`} variant="secondary" size="sm" data-book-again>
+              <RotateCcw className="size-4" aria-hidden="true" />
+              {t('bookings.bookAgain')}
+            </ButtonLink>
           )}
           {b.status === 'completed' && !b.rating && (
             <ButtonLink to={`/rate/${b.id}`} size="sm">

@@ -8,7 +8,7 @@ import { Tabs } from '../components/ui/Tabs';
 import { ServiceCard } from '../components/service/ServiceCard';
 import { PackageBanner } from '../components/service/PackageBanner';
 import { EmptyState, ExternalButton } from '../components/ui/primitives';
-import { SERVICES, type ServiceCategory } from '../data/services';
+import { visibleServices, type ServiceCategory } from '../data/services';
 import { whatsappLink } from '../lib/whatsapp';
 import { track } from '../lib/track';
 import { SITE_URL } from '../config/site';
@@ -41,7 +41,7 @@ export default function Services() {
 
   const list = useMemo(() => {
     const needle = normalize(q.trim());
-    const filtered = SERVICES.filter(
+    const filtered = visibleServices().filter(
       (s) =>
         (cat === 'all' || s.category === cat) &&
         (!needle ||
@@ -55,12 +55,12 @@ export default function Services() {
   }, [q, cat, sort]);
 
   const tabs = [
-    { id: 'all' as Cat, label: t('services.all'), count: SERVICES.length },
-    { id: 'smart' as Cat, label: t('categories.smart'), count: SERVICES.filter((s) => s.category === 'smart').length },
+    { id: 'all' as Cat, label: t('services.all'), count: visibleServices().length },
+    { id: 'smart' as Cat, label: t('categories.smart'), count: visibleServices().filter((s) => s.category === 'smart').length },
     {
       id: 'maintenance' as Cat,
       label: t('categories.maintenance'),
-      count: SERVICES.filter((s) => s.category === 'maintenance').length,
+      count: visibleServices().filter((s) => s.category === 'maintenance').length,
     },
   ];
 
@@ -72,7 +72,7 @@ export default function Services() {
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'ItemList',
-          itemListElement: SERVICES.map((s, i) => ({
+          itemListElement: visibleServices().map((s, i) => ({
             '@type': 'ListItem',
             position: i + 1,
             name: loc(s.title),

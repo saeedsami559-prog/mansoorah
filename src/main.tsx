@@ -12,6 +12,7 @@ import '@fontsource/ibm-plex-sans-arabic/arabic-700.css';
 import './styles/index.css';
 import App from './App';
 import { I18nProvider, detectLang, loadLang } from './i18n';
+import { loadContent } from './lib/content';
 import { ThemeProvider } from './components/layout/theme';
 import { ToastProvider } from './components/ui/Toast';
 import { BookingProvider } from './components/booking/BookingContext';
@@ -29,7 +30,7 @@ try {
 }
 
 const initialLang = detectLang();
-loadLang(initialLang).finally(() =>
+Promise.all([loadLang(initialLang), loadContent().catch(() => undefined)]).finally(() =>
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>

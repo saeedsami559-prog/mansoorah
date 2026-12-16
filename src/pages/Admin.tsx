@@ -30,7 +30,8 @@ import { getTechnician } from '../data/technicians';
 import { getRegion, getWilayat } from '../data/regions';
 import { formatDate, formatOmaniPhone, formatSlot } from '../lib/format';
 import { whatsappLink } from '../lib/whatsapp';
-import type { Booking, BookingStatus } from '../lib/bookings';
+import { STAGES, stageOf, type Booking, type BookingStage, type BookingStatus } from '../lib/bookings';
+import AdminEditor from './AdminEditor';
 
 interface Profile {
   id: string;
@@ -47,7 +48,7 @@ interface Req {
   status: 'new' | 'done';
   created_at: string;
 }
-type Tab = 'bookings' | 'accounts' | 'requests';
+type Tab = 'bookings' | 'accounts' | 'requests' | 'editor';
 
 const KIND_KEY: Record<Req['kind'], TKey> = {
   technician: 'admin.kindTechnician',
@@ -108,7 +109,18 @@ export default function Admin() {
     if (status === 'completed') patch.completed_at = new Date().toISOString().slice(0, 10);
     const { error } = await sb.from('bookings').update(patch).eq('id', id);
     if (error) return toast(t('bookings.updateError'), 'info');
-    setBookings((l) => l.map((b) => (b.id === id ? { ...b, status } : b)));
+    setBookings((l) => l.map((b) => (b.id === id ? { ...b, status, stage: status === 'completed' ? 'done' : b.stage } : b)));
+    toast(t('admin.updated'));
+  };
+
+  const setStage = async (id: string, stage: BookingStage) => {
+    const sb = await getSupabase();
+    if (!sb) return;
+    const patch: Record<string, unknown> =
+      stage === 'done' ? { stage, status: 'completed', completed_at: new Date().toISOString().slice(0, 10) } : { stage };
+    const { error } = await sb.from('bookings').update(patch).eq('id', id);
+    if (error) return toast(t('bookings.updateError'), 'info');
+    setBookings((l) => l.map((b) => (b.id === id ? { ...b, stage, status: stage === 'done' ? 'completed' : b.status } : b)));
     toast(t('admin.updated'));
   };
 
@@ -179,6 +191,7 @@ export default function Admin() {
     { id: 'bookings' as Tab, label: t('admin.tabBookings'), count: bookings.length },
     { id: 'accounts' as Tab, label: t('admin.tabAccounts'), count: profiles.length },
     { id: 'requests' as Tab, label: t('admin.tabRequests'), count: requests.length },
+    { id: 'editor' as Tab, label: t('admin.tabEditor') },
   ];
   const th = 'px-3 py-3 text-start text-xs font-bold tracking-wide text-muted uppercase [:root[dir=rtl]_&]:tracking-normal';
   const td = 'px-3 py-3 align-top';
@@ -295,6 +308,23 @@ export default function Admin() {
                         </td>
                         <td className={td}>
                           <Badge tone={STATUS_TONE[b.status]}>{t(`bookings.status.${b.status}`)}</Badge>
+                          {b.status !== 'cancelled' && (
+                            <label className="mt-2 block text-xs">
+                              <span className="sr-only">{t('admin.colStage')}</span>
+                              <select
+                                className="input !min-h-9 !py-1 text-xs"
+                                value={stageOf(b)}
+                                onChange={(e) => void setStage(b.id, e.target.value as BookingStage)}
+                                data-stage-select
+                              >
+                                {STAGES.map((st) => (
+                                  <option key={st} value={st}>
+                                    {t(`bookings.stages.${st}`)}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          )}
                           {b.rating && (
                             <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-gold-ink">
                               <Star className="size-3.5 text-gold" fill="currentColor" strokeWidth={0} aria-hidden="true" />
@@ -378,6 +408,8 @@ export default function Admin() {
                 </tbody>
               </table>
             ))}
+
+          {tab === 'editor' && <AdminEditor />}
 
           {tab === 'requests' &&
             (fr.length === 0 ? (

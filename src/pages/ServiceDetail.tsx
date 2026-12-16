@@ -9,7 +9,7 @@ import { ServiceCard } from '../components/service/ServiceCard';
 import { Accordion } from '../components/ui/Accordion';
 import { ButtonLink, ExternalButton, SectionHeading } from '../components/ui/primitives';
 import { TechCard } from '../components/technician/TechCard';
-import { SERVICES, durationLabel, getService } from '../data/services';
+import { durationLabel, getService, visibleServices } from '../data/services';
 import { rankTechnicians, techniciansFor } from '../data/technicians';
 import { whatsappLink } from '../lib/whatsapp';
 import { track } from '../lib/track';
@@ -22,7 +22,9 @@ export default function ServiceDetail() {
   const service = getService(slug);
   if (!service) return <NotFound />;
   const techs = rankTechnicians(techniciansFor(service.slug));
-  const related = SERVICES.filter((s) => s.slug !== service.slug && s.category === service.category).slice(0, 3);
+  const related = visibleServices()
+    .filter((s) => s.slug !== service.slug && s.category === service.category)
+    .slice(0, 3);
   const title = loc(service.title);
 
   const jsonLd = [

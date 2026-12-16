@@ -10,7 +10,7 @@ import { ServiceArt } from '../components/service/ServiceArt';
 import { useBooking } from '../components/booking/BookingContext';
 import { useToast } from '../components/ui/Toast';
 import { useAuth } from '../components/auth/AuthContext';
-import { getBookable, SERVICES } from '../data/services';
+import { getBookable, SERVICES, visibleServices } from '../data/services';
 import { getTechnician } from '../data/technicians';
 import { formatDate } from '../lib/format';
 import { toISODate } from '../lib/dates';
@@ -88,7 +88,8 @@ export default function RateService() {
   const labels = tl('rate.starLabels');
   const tagList = tl('rate.tags');
   const shown = hover || stars;
-  const suggestion = SERVICES.find((s) => s.slug !== booking.slug && tech.skills.includes(s.slug)) ?? SERVICES[0];
+  const suggestion =
+    visibleServices().find((s) => s.slug !== booking.slug && tech.skills.includes(s.slug)) ?? visibleServices()[0] ?? SERVICES[0];
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();

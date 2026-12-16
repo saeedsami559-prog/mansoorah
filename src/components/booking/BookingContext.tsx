@@ -25,6 +25,7 @@ interface Row {
   date: string;
   slot: string;
   status: Booking['status'];
+  stage?: Booking['stage'];
   total: number | string;
   payment: Booking['payment'];
   customer: Booking['customer'];
@@ -41,6 +42,7 @@ export function fromRow(r: Row): Booking {
     date: r.date,
     slot: r.slot,
     status: r.status,
+    stage: r.stage ?? undefined,
     total: Number(r.total),
     payment: r.payment,
     customer: r.customer,

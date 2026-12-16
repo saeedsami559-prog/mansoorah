@@ -2,6 +2,9 @@ import { relativeISO } from './dates';
 
 export type PaymentMethod = 'omannet' | 'card' | 'thawani' | 'cash';
 export type BookingStatus = 'upcoming' | 'completed' | 'cancelled';
+/** Tracking stage, moved forward by the admin (like a delivery app's order tracker). */
+export type BookingStage = 'requested' | 'confirmed' | 'on_the_way' | 'done';
+export const STAGES: BookingStage[] = ['requested', 'confirmed', 'on_the_way', 'done'];
 
 export interface Customer {
   name: string;
@@ -30,6 +33,7 @@ export interface Booking {
   date: string; // YYYY-MM-DD
   slot: string; // HH:MM
   status: BookingStatus;
+  stage?: BookingStage;
   total: number;
   payment: PaymentMethod;
   customer: Customer;
@@ -82,6 +86,7 @@ export function sampleBookings(now = new Date()): Booking[] {
       date: relativeISO(3, now),
       slot: '11:00',
       status: 'upcoming',
+      stage: 'confirmed',
       total: 15,
       payment: 'cash',
       customer: SAMPLE_CUSTOMER,
@@ -95,6 +100,7 @@ export function sampleBookings(now = new Date()): Booking[] {
       date: relativeISO(-4, now),
       slot: '16:00',
       status: 'completed',
+      stage: 'done',
       total: 25,
       payment: 'omannet',
       customer: SAMPLE_CUSTOMER,
@@ -115,4 +121,10 @@ export function mergeBookings(stored: Booking[], seedPatches: Record<string, Par
 export function byStatus(list: Booking[], status: BookingStatus): Booking[] {
   const filtered = list.filter((b) => b.status === status);
   return status === 'upcoming' ? filtered.reverse() : filtered;
+}
+
+/** The stage to show: completed bookings are always "done"; older bookings without a stage start at "requested". */
+export function stageOf(b: Pick<Booking, 'status' | 'stage'>): BookingStage {
+  if (b.status === 'completed') return 'done';
+  return b.stage ?? 'requested';
 }

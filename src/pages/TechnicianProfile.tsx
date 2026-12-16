@@ -5,7 +5,7 @@ import { useI18n } from '../i18n';
 import { Seo } from '../components/layout/Seo';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { Avatar } from '../components/technician/Avatar';
-import { AvailabilityLabel, RatingBars, SkillChips } from '../components/technician/TechCard';
+import { AvailabilityLabel, FavouriteButton, RatingBars, SkillChips } from '../components/technician/TechCard';
 import { VerifiedBadge } from '../components/technician/VerifiedBadge';
 import { Badge, RatingStars } from '../components/ui/primitives';
 import { getTechnician, ratingBreakdown } from '../data/technicians';
@@ -50,6 +50,9 @@ export default function TechnicianProfile() {
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-extrabold">{name}</h1>
                 {tech.pro && <Badge tone="gold">{t('common.pro')}</Badge>}
+                <span className="ms-auto">
+                  <FavouriteButton techId={tech.id} name={name} />
+                </span>
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-3">
                 <VerifiedBadge />

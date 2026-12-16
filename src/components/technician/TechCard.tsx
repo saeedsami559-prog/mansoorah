@@ -1,24 +1,65 @@
 import { Link } from 'react-router-dom';
-import { CalendarCheck, MapPin, Star } from 'lucide-react';
+import { CalendarCheck, Heart, MapPin, Star } from 'lucide-react';
 import type { Technician } from '../../data/technicians';
-import { availability } from '../../data/technicians';
 import { getRegion } from '../../data/regions';
 import { getService } from '../../data/services';
 import { useI18n } from '../../i18n';
+import { nextFreeSlot } from '../../lib/slots';
+import { formatDate, formatSlot } from '../../lib/format';
+import { toggleFavourite, useFavourites } from '../../lib/favourites';
 import { Avatar } from './Avatar';
 import { VerifiedBadge } from './VerifiedBadge';
 import { Badge } from '../ui/primitives';
 
 export function AvailabilityLabel({ techId }: { techId: string }) {
-  const { t } = useI18n();
-  const a = availability(techId);
-  const label =
-    a === 'today' ? t('common.availableToday') : a === 'tomorrow' ? t('common.availableTomorrow') : t('common.availableLater');
+  const { t, lang } = useI18n();
+  const next = nextFreeSlot(techId);
+  const day = !next
+    ? ''
+    : next.dayIndex === 0
+      ? t('common.today')
+      : next.dayIndex === 1
+        ? t('common.tomorrow')
+        : formatDate(next.iso, lang, { year: undefined, month: 'short' });
   return (
-    <span className={`inline-flex items-center gap-1 text-sm font-medium ${a === 'today' ? 'text-success-ink' : 'text-muted'}`}>
-      <CalendarCheck className="size-4" aria-hidden="true" />
-      {label}
+    <span
+      className={`inline-flex items-center gap-1 text-sm font-medium ${next?.dayIndex === 0 ? 'text-success-ink' : 'text-muted'}`}
+      data-next-free
+    >
+      <CalendarCheck className="size-4 shrink-0" aria-hidden="true" />
+      {next ? (
+        <span>
+          {t('common.nextFree', { when: day })} · <span dir="ltr">{formatSlot(next.slot, lang)}</span>
+        </span>
+      ) : (
+        t('common.noSlots')
+      )}
     </span>
+  );
+}
+
+export function FavouriteButton({ techId, name }: { techId: string; name: string }) {
+  const { t } = useI18n();
+  const favs = useFavourites();
+  const on = favs.includes(techId);
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleFavourite(techId);
+      }}
+      aria-pressed={on}
+      aria-label={on ? t('techs.removeFav', { name }) : t('techs.addFav', { name })}
+      title={on ? t('techs.removeFav', { name }) : t('techs.addFav', { name })}
+      className={`relative z-10 grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border transition-colors ${
+        on ? 'border-danger/30 bg-danger-bg text-danger' : 'border-line bg-surface text-muted hover:text-danger'
+      }`}
+      data-fav={techId}
+    >
+      <Heart className="size-4" fill={on ? 'currentColor' : 'none'} aria-hidden="true" />
+    </button>
   );
 }
 
@@ -55,7 +96,7 @@ export function TechCard({ tech }: { tech: Technician }) {
   const region = getRegion(tech.region);
   return (
     <article className="card card-hover relative flex h-full flex-col p-5" data-tech={tech.id}>
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-4 pe-10">
         <Avatar name={loc(tech.name)} tone={tech.tone} gender={tech.gender} size={64} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -74,6 +115,9 @@ export function TechCard({ tech }: { tech: Technician }) {
             <RatingInline rating={tech.rating} reviews={tech.reviews} />
           </div>
         </div>
+      </div>
+      <div className="absolute end-4 top-4">
+        <FavouriteButton techId={tech.id} name={loc(tech.name)} />
       </div>
       <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
         <MapPin className="size-4 shrink-0" aria-hidden="true" />

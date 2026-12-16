@@ -4,9 +4,9 @@
  * quote a wrong price. When the online AI is connected (supabase/functions/ask) this is the fallback.
  * Pure functions, tested in assistant.test.ts.
  */
-import { SERVICES, STARTER_PACKAGE, durationLabel, type Service } from '../data/services';
+import { SERVICES, STARTER_PACKAGE, durationLabel, visibleServices, type Service } from '../data/services';
 import { REGIONS, type Region } from '../data/regions';
-import { TECHNICIANS } from '../data/technicians';
+import { TECHNICIANS, activeTechnicians } from '../data/technicians';
 import { RULES, WORKING_HOURS } from '../config/site';
 import type { Lang } from '../i18n/types';
 import { formatOMR } from './format';
@@ -256,7 +256,8 @@ function hasWord(text: string, word: string): boolean {
 /** Services mentioned in the text, best match (most keyword hits) first. */
 export function matchServices(text: string): Service[] {
   const t = normalize(text);
-  return SERVICES.map((s) => ({ s, hits: (SERVICE_WORDS[s.slug] ?? []).filter((w) => hasWord(t, w)).length }))
+  return visibleServices()
+    .map((s) => ({ s, hits: (SERVICE_WORDS[s.slug] ?? []).filter((w) => hasWord(t, w)).length }))
     .filter((x) => x.hits > 0)
     .sort((a, b) => b.hits - a.hits)
     .map((x) => x.s);
@@ -353,7 +354,7 @@ export function answer(question: string, lang: Lang, s: Strings): Reply {
         actions: [{ kind: 'book', slug: STARTER_PACKAGE.slug }],
       };
     case 'prices': {
-      const cheapest = [...SERVICES].sort((a, b) => a.price - b.price);
+      const cheapest = [...visibleServices()].sort((a, b) => a.price - b.price);
       const lines = cheapest.map((svc) => `• ${svc.title[lang]}: ${omr(svc.price)}`).join('\n');
       return { ...base, text: `${s.prices}\n${lines}`, actions: [{ kind: 'page', to: '/services', label: 'services' }] };
     }
@@ -383,7 +384,9 @@ export function answer(question: string, lang: Lang, s: Strings): Reply {
     case 'regions': {
       const region = matchRegion(question);
       if (region) {
-        const techs = TECHNICIANS.filter((x) => x.region === region.id).map((x) => x.name[lang]);
+        const techs = activeTechnicians()
+          .filter((x) => x.region === region.id)
+          .map((x) => x.name[lang]);
         return {
           ...base,
           text: fill(s.regionTechs, { region: region.name[lang], count: techs.length, names: list(techs) }),

@@ -61,3 +61,13 @@ export function canCancelFree(iso: string, slot: string, hours: number, now = ne
   const start = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m);
   return start.getTime() - now.getTime() >= hours * 3600_000;
 }
+
+/** Earliest bookable slot for a technician in the booking window ("next free" on cards, like a delivery ETA). */
+export function nextFreeSlot(techId: string, now = new Date(), days = 14): { iso: string; slot: Slot; dayIndex: number } | null {
+  const list = bookingDays(now, days);
+  for (let i = 0; i < list.length; i++) {
+    const slot = SLOTS.find((s) => slotState(techId, list[i].iso, s, now) === 'available');
+    if (slot) return { iso: list[i].iso, slot, dayIndex: i };
+  }
+  return null;
+}

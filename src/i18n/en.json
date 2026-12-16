@@ -191,7 +191,11 @@
     "consentLive": "Your details are sent securely to Mansoorah and used only to handle your request. See our Privacy Notice.",
     "sendError": "We couldn't send this right now. Please try again, or use WhatsApp.",
     "refresh": "Refresh",
-    "offline": "You're offline. Pages you've opened still work; bookings will save once you're back online."
+    "offline": "You're offline. Pages you've opened still work; bookings will save once you're back online.",
+    "nextFree": "Next free: {when}",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "noSlots": "Fully booked this fortnight"
   },
   "categories": {
     "smart": "Smart Installations",
@@ -330,6 +334,13 @@
       "sub": "Pick a service, choose a verified technician and book a fixed-price visit in minutes.",
       "button": "Book a Service",
       "whatsapp": "Ask us on WhatsApp"
+    },
+    "search": {
+      "label": "What do you need help with?",
+      "placeholder": "Try \"smart lock\", \"Wi-Fi\", \"مكيف\"…",
+      "go": "Search",
+      "noMatch": "See all services for “{q}”",
+      "from": "from {price}"
     }
   },
   "services": {
@@ -530,7 +541,21 @@
     "subLive": "All bookings on your account, from any device.",
     "loginTitle": "Log in to see your bookings",
     "loginText": "Your bookings are saved to your account so you can access them from any device.",
-    "updateError": "We couldn't update this booking. Please try again."
+    "updateError": "We couldn't update this booking. Please try again.",
+    "track": "Booking progress",
+    "stages": {
+      "requested": "Requested",
+      "confirmed": "Confirmed",
+      "on_the_way": "On the way",
+      "done": "Completed"
+    },
+    "bookAgain": "Book again",
+    "stageHint": {
+      "requested": "We received your request – the team will confirm it shortly.",
+      "confirmed": "Confirmed – your technician will message you on WhatsApp the day before.",
+      "on_the_way": "Your technician is on the way.",
+      "done": "Job completed. Thank you!"
+    }
   },
   "rate": {
     "title": "Rate Your Service",
@@ -603,7 +628,16 @@
     "weeksAgo": "{n} weeks ago",
     "weekAgo": "1 week ago",
     "fictional": "Demo profile – Mansoorah team member",
-    "notFound": "We couldn’t find this technician."
+    "notFound": "We couldn’t find this technician.",
+    "sort": "Sort by",
+    "sortRecommended": "Recommended",
+    "sortRating": "Highest rated",
+    "sortExperience": "Most experienced",
+    "sortSoonest": "Available soonest",
+    "favouritesOnly": "My favourites only",
+    "addFav": "Save {name} to favourites",
+    "removeFav": "Remove {name} from favourites",
+    "favEmpty": "You have no favourite technicians yet – tap the heart on a profile to save one."
   },
   "join": {
     "title": "Join Mansoorah as a technician",
@@ -1032,7 +1066,25 @@
     "kindTechnician": "Technician application",
     "kindRetail": "Retail partner",
     "kindLandlord": "Property partner",
-    "kindContact": "Contact message"
+    "kindContact": "Contact message",
+    "tabEditor": "Site editor",
+    "colStage": "Stage",
+    "editorIntro": "Changes you save here go live for every visitor immediately: prices, service texts, which technicians take bookings, and the announcement bar.",
+    "editorAnnouncement": "Announcement bar",
+    "editorShow": "Show on the site",
+    "editorServices": "Services and prices",
+    "editorServicesHint": "One fixed price per service – it updates everywhere on the site, in the assistant and in the database check that validates every booking.",
+    "editorPrice": "Price",
+    "editorActive": "Offered",
+    "editorHidden": "Hidden",
+    "editorTexts": "Edit name and short description",
+    "editorTitle": "Name",
+    "editorShort": "Short description",
+    "editorTechs": "Technicians",
+    "editorTechsHint": "Pause a technician who is on leave: they disappear from booking and the directory until you switch them back on.",
+    "editorTakingJobs": "Taking bookings",
+    "editorSaveTechs": "Save technicians",
+    "editorBadPrice": "Enter a price between 0 and 1000 OMR."
   },
   "assistant": {
     "title": "Mansoorah Assistant",

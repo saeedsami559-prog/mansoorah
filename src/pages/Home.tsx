@@ -30,13 +30,14 @@ import { Seo } from '../components/layout/Seo';
 import { ArchesMotif, HouseLineArt } from '../components/layout/OmaniMotif';
 import { ButtonLink, ExternalButton, RatingStars, SectionHeading } from '../components/ui/primitives';
 import { Reveal } from '../components/ui/Reveal';
+import { HeroSearch } from '../components/home/HeroSearch';
 import { Accordion } from '../components/ui/Accordion';
 import { ServiceCard } from '../components/service/ServiceCard';
 import { PackageBanner } from '../components/service/PackageBanner';
 import { TechCard } from '../components/technician/TechCard';
 import { Avatar } from '../components/technician/Avatar';
-import { SERVICES, getService } from '../data/services';
-import { TECHNICIANS, rankTechnicians } from '../data/technicians';
+import { getService, visibleServices } from '../data/services';
+import { TECHNICIANS, activeTechnicians, rankTechnicians } from '../data/technicians';
 import { REGIONS } from '../data/regions';
 import { HOME_REVIEWS } from '../data/reviews';
 import { ALL_FAQS } from '../data/faqs';
@@ -72,6 +73,7 @@ function Hero() {
             {t('home.hero.titleA')} <span className="text-[#F2D493]">{t('home.hero.titleB')}</span> {t('home.hero.titleC')}
           </h1>
           <p className="mt-5 max-w-xl text-lg text-white/85">{t('home.hero.sub')}</p>
+          <HeroSearch />
           <div className="mt-8 flex flex-wrap gap-3">
             <ButtonLink to="/services" variant="white" size="lg" onClick={() => track('cta_book', { from: 'hero' })}>
               {t('home.hero.cta')}
@@ -156,7 +158,7 @@ function Hero() {
 function FeaturedTechs() {
   const { t } = useI18n();
   const ref = useRef<HTMLUListElement>(null);
-  const featured = rankTechnicians(TECHNICIANS)
+  const featured = rankTechnicians(activeTechnicians())
     .filter((x) => x.pro)
     .slice(0, 4);
   const scroll = (dir: 1 | -1) => {
@@ -250,7 +252,7 @@ export default function Home() {
             </ButtonLink>
           </div>
           <ul className="grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-4">
-            {SERVICES.map((s, i) => (
+            {visibleServices().map((s, i) => (
               <li key={s.slug}>
                 <Reveal delay={(i % 4) * 0.05} className="h-full">
                   <ServiceCard service={s} showImage={false} />
@@ -332,7 +334,7 @@ export default function Home() {
           />
           <ul className="grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-4">
             {REGIONS.map((r, i) => {
-              const count = TECHNICIANS.filter((x) => x.region === r.id).length;
+              const count = activeTechnicians().filter((x) => x.region === r.id).length;
               return (
                 <li key={r.id}>
                   <Reveal delay={i * 0.06} className="h-full">

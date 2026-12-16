@@ -8,6 +8,7 @@ import { track } from '../../lib/track';
 import { ErrorBoundary } from './ErrorBoundary';
 import { BottomTabs } from './BottomTabs';
 import { OfflineNotice } from './OfflineNotice';
+import { Announcement } from './Announcement';
 import { AssistantLauncher } from '../assistant/AssistantLauncher';
 import { Link } from 'react-router-dom';
 
@@ -41,6 +42,7 @@ export function Layout() {
         {t('common.skip')}
       </a>
       <OfflineNotice />
+      <Announcement />
       <Header />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <ErrorBoundary

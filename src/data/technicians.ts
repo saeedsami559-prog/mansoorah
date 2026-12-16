@@ -3,6 +3,7 @@ import type { RegionId } from './regions';
 import { availableSlots } from '../lib/slots';
 import { relativeISO } from '../lib/dates';
 import { canDo } from './services';
+import { pausedTechnicians } from './availability';
 
 /** Technician profile. Avatars are generated illustrations, never photos. */
 export interface Technician {
@@ -166,12 +167,17 @@ export const TECHNICIANS: Technician[] = [
   },
 ];
 
+/** Technicians taking bookings (the admin can pause one in /admin). */
+export function activeTechnicians(): Technician[] {
+  return TECHNICIANS.filter((t) => !pausedTechnicians.has(t.id));
+}
+
 export function getTechnician(id: string | undefined): Technician | undefined {
   return TECHNICIANS.find((t) => t.id === id);
 }
 
 export function techniciansFor(slug: string): Technician[] {
-  return TECHNICIANS.filter((t) => canDo(t.skills, slug));
+  return activeTechnicians().filter((t) => canDo(t.skills, slug));
 }
 
 export type Availability = 'today' | 'tomorrow' | 'later';
