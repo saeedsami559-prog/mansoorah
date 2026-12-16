@@ -135,6 +135,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  // Shared devices (a demo laptop, a judge's tablet): an admin who walks away is signed out after 20 idle minutes.
+  useEffect(() => {
+    if (user?.role !== 'admin') return;
+    const IDLE_MS = 20 * 60 * 1000;
+    let timer = window.setTimeout(() => void signOut(), IDLE_MS);
+    const reset = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void signOut(), IDLE_MS);
+    };
+    const events = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
+    events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((e) => window.removeEventListener(e, reset));
+    };
+  }, [user?.role, signOut]);
+
   const resetPassword = useCallback<AuthState['resetPassword']>(async (email) => {
     const sb = await getSupabase();
     if (!sb) return { ok: true };
