@@ -76,4 +76,4 @@
 
 ## رابط المشاركة ورمز QR
 - صفحة `/share` تعرض رابط النسخة المفتوحة ورمز QR بشعار منصورة، مع نسخ الرابط والإرسال عبر واتساب وتنزيل صورة QR للطباعة.
-- الرابط العام: **https://mansoorah.pages.dev** (Cloudflare Pages)، والرابط القديم على GitHub Pages ما زال يعمل. صورة QR الجاهزة للطباعة: `docs/mansoorah-qr.png`.
+- الرابط العام: **https://saeedsami559-prog.github.io/mansoorah/** (GitHub Pages). صورة QR الجاهزة للطباعة: `docs/mansoorah-qr.png`. الكود جاهز أيضًا لـ Cloudflare Pages إن احتجته لاحقًا.
