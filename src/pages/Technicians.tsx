@@ -106,7 +106,7 @@ export default function Technicians() {
         </fieldset>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted" aria-live="polite">
-            {t('techs.count', { n: list.length })} · {t('techs.fictional')}
+            {t('techs.count', { n: list.length })} · {t('techs.listNote')}
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold">

@@ -310,7 +310,7 @@
     "techs": {
       "eyebrow": "Featured technicians",
       "title": "Meet some of our specialists",
-      "sub": "Demo profiles of the Mansoorah team – illustrated avatars, sample ratings.",
+      "sub": "Demo profiles of the Mansoorah team and fictional example shops – illustrated avatars, sample ratings.",
       "prev": "Previous technicians",
       "next": "Next technicians"
     },
@@ -616,7 +616,7 @@
   },
   "techs": {
     "title": "Verified Omani Technicians",
-    "sub": "Every technician passes ID, background and skills checks. These demo profiles belong to the Mansoorah team; ratings are sample figures.",
+    "sub": "Every technician passes ID, background and skills checks. Demo profiles: the Mansoorah team plus fictional example partner shops; ratings and CVs are sample data.",
     "filterService": "Service",
     "filterRegion": "Region",
     "filterRating": "Minimum rating",
@@ -653,7 +653,12 @@
     "favouritesOnly": "My favourites only",
     "addFav": "Save {name} to favourites",
     "removeFav": "Remove {name} from favourites",
-    "favEmpty": "You have no favourite technicians yet – tap the heart on a profile to save one."
+    "favEmpty": "You have no favourite technicians yet – tap the heart on a profile to save one.",
+    "fictionalShop": "Example profile – fictional partner shop, not a real business",
+    "cv": "CV & experience",
+    "cvExample": "Example CV",
+    "certs": "Training & certificates",
+    "listNote": "Demo profiles: Mansoorah team members and fictional example shops"
   },
   "join": {
     "title": "Join Mansoorah as a technician",

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Award, Briefcase, CalendarPlus, CheckCircle2, Languages, MapPin } from 'lucide-react';
+import { Award, Briefcase, CalendarPlus, CheckCircle2, GraduationCap, Languages, MapPin, Store } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { Seo } from '../components/layout/Seo';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
@@ -62,7 +62,13 @@ export default function TechnicianProfile() {
                   <span className="text-muted">({t('common.reviewsCount', { n: tech.reviews })})</span>
                 </span>
               </div>
-              <p className="mt-2 text-xs font-medium text-muted">{t('techs.fictional')}</p>
+              {tech.shop && (
+                <p className="mt-2 flex items-center gap-1.5 font-semibold" data-shop>
+                  <Store className="size-4 shrink-0 text-brand-700" aria-hidden="true" />
+                  {loc(tech.shop)}
+                </p>
+              )}
+              <p className="mt-2 text-xs font-medium text-muted">{tech.shop ? t('techs.fictionalShop') : t('techs.fictional')}</p>
               <div className="mt-3">
                 <AvailabilityLabel techId={tech.id} />
               </div>
@@ -138,6 +144,48 @@ export default function TechnicianProfile() {
             <h3 className="mt-6 mb-3 font-bold">{t('techs.skills')}</h3>
             <SkillChips skills={tech.skills} max={10} />
           </section>
+
+          {Boolean(tech.cv?.length || tech.certs?.length) && (
+            <section className="card p-6" aria-labelledby="cv-h" data-cv>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 id="cv-h" className="text-lg font-bold">
+                  {t('techs.cv')}
+                </h2>
+                <span
+                  className="rounded-full border border-line bg-surface px-3 py-1 text-sm font-semibold text-muted"
+                  data-demo-label
+                >
+                  {t('techs.cvExample')}
+                </span>
+              </div>
+              {tech.cv && (
+                <ol className="m-0 mt-4 list-none space-y-3 border-s-2 border-line p-0 ps-4">
+                  {tech.cv.map((c) => (
+                    <li key={c.period} className="relative">
+                      <span className="absolute -start-[1.4rem] top-1.5 size-2.5 rounded-full bg-brand-600" aria-hidden="true" />
+                      <span className="block text-sm text-muted" dir="ltr" style={{ textAlign: 'start' }}>
+                        {c.period}
+                      </span>
+                      <span className="font-semibold">{loc(c.role)}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {tech.certs && (
+                <>
+                  <h3 className="mt-6 mb-3 font-bold">{t('techs.certs')}</h3>
+                  <ul className="m-0 list-none space-y-2 p-0">
+                    {tech.certs.map((c) => (
+                      <li key={c.en} className="flex items-center gap-2">
+                        <GraduationCap className="size-5 shrink-0 text-brand-700" aria-hidden="true" />
+                        {loc(c)}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </section>
+          )}
 
           <section className="card p-6" aria-labelledby="br-h">
             <h2 id="br-h" className="mb-4 text-lg font-bold">

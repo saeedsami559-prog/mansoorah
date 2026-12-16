@@ -7,7 +7,7 @@ import { availableSlots, bookingDays, canCancelFree, isSlotBookable, slotState, 
 import { newBookingId, sampleBookings } from './bookings';
 import { buildIcs } from './ics';
 import { SERVICES, STARTER_PACKAGE, getService } from '../data/services';
-import { TECHNICIANS, ratingBreakdown } from '../data/technicians';
+import { TECHNICIANS, isPartner, ratingBreakdown } from '../data/technicians';
 import { toISODate } from './dates';
 
 describe('price formatting', () => {
@@ -147,8 +147,15 @@ describe('calendar export', () => {
 });
 
 describe('technicians', () => {
-  it('has the 6 team members as technicians with valid skills', () => {
-    expect(TECHNICIANS).toHaveLength(6);
+  it('has the 6 team members plus 6 labelled example shops, all with valid skills', () => {
+    expect(TECHNICIANS).toHaveLength(12);
+    expect(TECHNICIANS.filter(isPartner)).toHaveLength(6);
+    for (const t of TECHNICIANS.filter(isPartner)) {
+      expect(t.shop!.en).toContain('example');
+      expect(t.shop!.ar).toContain('مثال');
+      expect(t.cv!.length).toBeGreaterThan(0);
+    }
+    expect(new Set(TECHNICIANS.map((t) => t.id)).size).toBe(12);
     const slugs = new Set(SERVICES.map((s) => s.slug));
     for (const t of TECHNICIANS) for (const s of t.skills) expect(slugs.has(s)).toBe(true);
   });

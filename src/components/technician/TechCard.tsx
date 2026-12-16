@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { CalendarCheck, Heart, MapPin, Star } from 'lucide-react';
+import { CalendarCheck, Heart, MapPin, Star, Store } from 'lucide-react';
 import type { Technician } from '../../data/technicians';
 import { getRegion } from '../../data/regions';
 import { getService } from '../../data/services';
@@ -119,7 +119,13 @@ export function TechCard({ tech }: { tech: Technician }) {
       <div className="absolute end-4 top-4">
         <FavouriteButton techId={tech.id} name={loc(tech.name)} />
       </div>
-      <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
+      {tech.shop && (
+        <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-ink" data-shop>
+          <Store className="size-4 shrink-0 text-brand-700" aria-hidden="true" />
+          {loc(tech.shop)}
+        </p>
+      )}
+      <p className={`${tech.shop ? 'mt-1' : 'mt-3'} flex items-center gap-1.5 text-sm text-muted`}>
         <MapPin className="size-4 shrink-0" aria-hidden="true" />
         {region && loc(region.name)} · {tech.wilayats.map((w) => loc(w)).join(lang === 'ar' ? '، ' : ', ')}
       </p>
