@@ -9,6 +9,11 @@
     <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="%BASE_URL%favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="%BASE_URL%brand/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Mansoorah" />
+    <meta name="application-name" content="Mansoorah" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Mansoorah" />
     <meta property="og:title" content="Mansoorah – Trusted Smart-Home Technicians in Oman" />
@@ -28,6 +33,10 @@
           var q = new URLSearchParams(location.search).get('lang');
           var l = q || localStorage.getItem('mansoorah.v1.lang') || ((navigator.language || '').toLowerCase().indexOf('ar') === 0 ? 'ar' : 'en');
           if (l === 'ar') { d.lang = 'ar'; d.dir = 'rtl'; }
+          // opened from the home screen: the app layout from the first paint
+          var app = new URLSearchParams(location.search).get('app') === '1' || sessionStorage.getItem('mansoorah.v1.appPreview') === '1' ||
+            matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+          if (app) d.classList.add('is-app');
         } catch (e) {}
       })();
     </script>

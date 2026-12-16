@@ -31,6 +31,7 @@ const routes = [
   { path: '/bookings', ...m.bookings, noindex: true },
   { path: '/explore', ...m.explore },
   { path: '/canvas', ...m.canvas },
+  { path: '/app', ...m.app },
   { path: '/join', ...m.join },
   { path: '/partners', ...m.partners },
   { path: '/how-it-works', ...m.howItWorks },

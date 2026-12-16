@@ -117,6 +117,10 @@
     "canvas": {
       "title": "Business Model Canvas | Mansoorah",
       "description": "Mansoorah’s Business Model Canvas: customers, value, channels, revenue and costs (hypothetical estimates)."
+    },
+    "app": {
+      "title": "Get the Mansoorah app | iPhone, iPad, Android, PC",
+      "description": "Install the Mansoorah app on iPhone, iPad, Android or your computer, straight from the website, with no app store."
     }
   },
   "nav": {
@@ -1253,5 +1257,86 @@
     "play": "Continue",
     "voiceOn": "Turn the voice on",
     "voiceOff": "Turn the voice off"
+  },
+  "install": {
+    "button": "Get the app",
+    "short": "Install",
+    "title": "Mansoorah on your phone",
+    "sub": "Install Mansoorah like an app: free, straight from this website, no app store.",
+    "why1": "Opens with one tap from your home screen, full screen",
+    "why2": "Book, track and rate your visits like a real app",
+    "why3": "Opens fast, even when the internet is slow",
+    "now": "Install now",
+    "ios1": "Tap the Share button {i} in Safari",
+    "ios2": "Scroll down and choose «Add to Home Screen» ➕",
+    "ios3": "Tap «Add»: Mansoorah appears on your home screen.",
+    "iosOther": "Tap the Share button {i} in the address bar, then «Add to Home Screen».",
+    "android": "Open the browser menu ⋮ and choose «Install app» or «Add to Home screen».",
+    "desktop": "Click the install icon ⊕ at the end of the address bar, or open the menu ⋮ and choose «Install Mansoorah».",
+    "firefox": "Firefox on computers cannot install web apps. Open this page in Chrome or Edge to install Mansoorah.",
+    "inApp": "You opened the link inside another app. Open it in Safari or Chrome first, then install.",
+    "copy": "Copy the link",
+    "copied": "Link copied",
+    "installed": "Mansoorah is installed on this device. Open it from your home screen.",
+    "note": "A demo prototype: no app store and no payment. The app updates itself.",
+    "nudge": "Add Mansoorah to your home screen",
+    "nudgeSub": "Faster booking, full screen, like an app",
+    "later": "Not now",
+    "done": "Installed! Mansoorah is on your home screen.",
+    "page": {
+      "kicker": "Mansoorah app",
+      "title": "One app for every device",
+      "sub": "iPhone, iPad, Android phones and tablets, Windows and Mac. It installs from this website in seconds, with no app store.",
+      "thisDevice": "This device",
+      "pick": "Choose your device",
+      "iphone": "iPhone",
+      "ipad": "iPad",
+      "android": "Android",
+      "desktop": "Computer",
+      "iphoneHow": [
+        "Open this page in Safari",
+        "Tap the Share button {i}",
+        "Choose «Add to Home Screen», then «Add»"
+      ],
+      "ipadHow": [
+        "Open this page in Safari on the iPad",
+        "Tap the Share button {i} at the top",
+        "Choose «Add to Home Screen», then «Add»"
+      ],
+      "androidHow": [
+        "Open this page in Chrome or Samsung Internet",
+        "Tap «Install» when it appears, or open the menu ⋮",
+        "Choose «Install app»: Mansoorah appears with your apps"
+      ],
+      "desktopHow": [
+        "Open this page in Chrome or Edge (Windows, Mac or ChromeOS)",
+        "Click the install icon ⊕ at the end of the address bar",
+        "Click «Install»: Mansoorah opens in its own window"
+      ],
+      "features": "What changes in the app",
+      "f1": "Bottom tab bar, like the apps you use every day",
+      "f2": "A home screen made for the app: quick services, your next visit, help",
+      "f3": "Full screen, no browser bars, works on notch and home-indicator screens",
+      "f4": "Arabic and English, light and dark, the same fixed prices",
+      "same": "Same account and bookings on the site and in the app.",
+      "open": "Open the app on this device"
+    },
+    "home": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "hello": "What do you need at home today?",
+      "quick": "Quick services",
+      "next": "Your next visit",
+      "noNext": "No visit booked yet",
+      "noNextSub": "Pick a service: one fixed price, verified Omani technicians.",
+      "tools": "Plan and explore",
+      "techs": "Top technicians",
+      "help": "Need help?",
+      "helpSub": "Ask Mansoor or message our team on WhatsApp.",
+      "ask": "Ask Mansoor",
+      "all": "All services"
+    },
+    "more": "More"
   }
 }

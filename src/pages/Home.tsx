@@ -6,6 +6,7 @@ import {
   Building2,
   CalendarClock,
   CheckCircle2,
+  Download,
   ChevronLeft,
   ChevronRight,
   Gauge,
@@ -47,6 +48,8 @@ import { whatsappLink } from '../lib/whatsapp';
 import { formatDate } from '../lib/format';
 import { relativeISO } from '../lib/dates';
 import { track } from '../lib/track';
+import { install, useInstall } from '../lib/install';
+import { AppHome } from '../components/home/AppHome';
 
 const STEP_ICONS: LucideIcon[] = [MousePointerClick, UserCheck, ReceiptText, CalendarClock];
 const PILLAR_ICONS: LucideIcon[] = [ShieldCheck, Star, ReceiptText, Zap];
@@ -237,6 +240,14 @@ export default function Home() {
   const faqs = ALL_FAQS.filter((_, i) => [0, 3, 6, 9].includes(i));
   const steps = ta('home.how.steps');
   const pillars = ta('home.pillars.items');
+  const { app } = useInstall();
+  if (app)
+    return (
+      <>
+        <Seo title={t('meta.home.title')} description={t('meta.home.description')} />
+        <AppHome />
+      </>
+    );
   return (
     <>
       <Seo
@@ -485,6 +496,35 @@ export default function Home() {
             </ButtonLink>
           </div>
           <Accordion items={faqs.map((f) => ({ q: loc(f.q), a: <p>{loc(f.a)}</p> }))} defaultOpen={0} />
+        </div>
+      </section>
+
+      <section className="container-x pb-16" aria-labelledby="getapp-title">
+        <div className="getapp-band">
+          <img src={`${import.meta.env.BASE_URL}brand/icon-192.png`} alt="" width={72} height={72} className="getapp-icon" />
+          <div className="min-w-0 flex-1">
+            <h2 id="getapp-title" className="text-xl font-extrabold">
+              {t('install.title')}
+            </h2>
+            <p className="mt-1 text-muted">{t('install.page.sub')}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn btn-primary"
+              data-install
+              onClick={() => {
+                track('pwa_install', { from: 'home' });
+                void install();
+              }}
+            >
+              <Download className="size-4" aria-hidden="true" />
+              {t('install.button')}
+            </button>
+            <Link to="/app" className="btn btn-secondary">
+              {t('install.page.pick')}
+            </Link>
+          </div>
         </div>
       </section>
 

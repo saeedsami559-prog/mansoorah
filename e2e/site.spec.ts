@@ -289,3 +289,22 @@ test("judges' tour: one Mansoor flies, talks in a bubble, spotlights, and goes h
   await expect(page.locator('[data-guide-spot]')).toHaveCount(0);
   await expect(mansoor).not.toHaveAttribute('data-guiding', 'true');
 });
+
+test('get the app: install sheet, device steps, and the app layout from the home screen', async ({ page }) => {
+  await setLang(page, 'en');
+  await page.goto('./app');
+  await expect(page.locator('[data-device]')).toHaveCount(4);
+  await page.locator('[data-device="ipad"]').click();
+  await expect(page.locator('[role=tabpanel] .install-steps li')).toHaveCount(3);
+  await page.locator('main [data-install]').first().click();
+  await expect(page.locator('[data-install-sheet]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-install-sheet]')).toBeHidden();
+  // opened as the installed app
+  await page.goto('./?app=1');
+  await expect(page.locator('html')).toHaveClass(/is-app/);
+  await expect(page.locator('[data-app-home]')).toBeVisible();
+  await expect(page.locator('footer')).toHaveCount(0);
+  await expect(page.locator('[data-install]:visible')).toHaveCount(0);
+  await expect(page.locator('[data-bottom-tabs] li')).toHaveCount(5);
+});

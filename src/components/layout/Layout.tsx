@@ -3,7 +3,8 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { Header } from './Header';
 import { Footer } from './Footer';
 import { useI18n } from '../../i18n';
-import { InstallPrompt } from './InstallPrompt';
+import { InstallNudge, InstallSheet } from './InstallSheet';
+import { useInstall } from '../../lib/install';
 import { track } from '../../lib/track';
 import { ErrorBoundary } from './ErrorBoundary';
 import { BottomTabs } from './BottomTabs';
@@ -25,13 +26,14 @@ function PageFallback() {
 export function Layout() {
   const { t } = useI18n();
   const { pathname, hash } = useLocation();
+  const { app } = useInstall();
   useEffect(() => {
     if (hash) return;
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     track('page_view', { path: pathname });
   }, [pathname, hash]);
   return (
-    <div className="flex min-h-dvh flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <div className="app-shell flex min-h-dvh flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       <a
         href="#main"
         className="skip-link"
@@ -43,9 +45,15 @@ export function Layout() {
         {t('common.skip')}
       </a>
       <OfflineNotice />
-      <Announcement />
+      {!app && <Announcement />}
       <Header />
-      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+      <main
+        id="main"
+        tabIndex={-1}
+        className="flex-1 outline-none"
+        key={app ? pathname : undefined}
+        data-app-page={app || undefined}
+      >
         <ErrorBoundary
           resetKey={pathname}
           fallback={
@@ -62,8 +70,9 @@ export function Layout() {
           </Suspense>
         </ErrorBoundary>
       </main>
-      <Footer />
-      <InstallPrompt />
+      {!app && <Footer />}
+      <InstallNudge />
+      <InstallSheet />
       <AssistantLauncher />
       <JudgeTour />
       <BottomTabs />

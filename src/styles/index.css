@@ -959,3 +959,495 @@
     display: none;
   }
 }
+
+/* ---------- install the app (as in the Smart Plant Pot) ---------- */
+@layer components {
+  .install-btn {
+    color: var(--brand-700);
+    border: 1px solid color-mix(in srgb, var(--brand-700) 35%, transparent);
+    background: color-mix(in srgb, var(--brand-100) 60%, transparent);
+  }
+  :root[data-theme='dark'] .install-btn {
+    color: var(--brand-900);
+  }
+  .install-sheet[open] {
+    animation: sheet-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  .install-why {
+    list-style: none;
+    margin: 0;
+    padding: 12px 14px;
+    display: grid;
+    gap: 10px;
+    border-radius: 16px;
+    background: var(--surface-2);
+    font-size: 0.9rem;
+  }
+  .install-why li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .install-why li > span {
+    width: 30px;
+    height: 30px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: #fff;
+    background: linear-gradient(135deg, #1c5aa6, #3a86d9);
+  }
+  .install-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .install-steps li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+  .install-steps li > b {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 0.8rem;
+    background: #1c5aa6;
+  }
+  .install-ic {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin: 0 3px;
+    vertical-align: middle;
+    border-radius: 7px;
+    color: #1c7cf0;
+    background: color-mix(in srgb, #1c7cf0 14%, transparent);
+  }
+  .install-warn {
+    margin: 0 0 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    background: color-mix(in srgb, #f0b429 16%, var(--surface-2));
+  }
+  .install-ok {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-weight: 650;
+    color: #157a4d;
+    background: color-mix(in srgb, #22b573 14%, transparent);
+  }
+  :root[data-theme='dark'] .install-ok {
+    color: #5fe0a4;
+  }
+  .install-nudge {
+    position: fixed;
+    z-index: 60;
+    inset-inline: 10px;
+    top: calc(80px + env(safe-area-inset-top));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+    animation: sheet-in 0.35s ease-out;
+    transition:
+      opacity 0.3s,
+      transform 0.3s;
+  }
+  .install-nudge.out {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  .install-nudge img {
+    border-radius: 12px;
+    flex: none;
+  }
+  .getapp-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    padding: 22px;
+    border-radius: 24px;
+    border: 1px solid var(--line);
+    background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, #3a86d9 18%, transparent), transparent 60%), var(--surface);
+  }
+  .getapp-icon {
+    border-radius: 20px;
+    box-shadow: 0 10px 26px rgb(28 90 166 / 0.35);
+  }
+  .device-tab {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 12px 4px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    font-size: 0.82rem;
+    font-weight: 650;
+    color: var(--muted);
+    background: var(--surface);
+    transition:
+      border-color 0.2s,
+      color 0.2s,
+      transform 0.15s;
+  }
+  .device-tab:active {
+    transform: scale(0.96);
+  }
+  .device-tab.on {
+    color: var(--brand-700);
+    border-color: var(--brand-700);
+    background: color-mix(in srgb, var(--brand-100) 70%, transparent);
+  }
+  :root[data-theme='dark'] .device-tab.on {
+    color: var(--brand-900);
+    border-color: var(--brand-900);
+  }
+  .device-dot {
+    position: absolute;
+    top: 7px;
+    inset-inline-end: 7px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22b573;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #22b573 25%, transparent);
+  }
+  /* device mockups on /app: a tablet with a phone in front */
+  .app-mockups {
+    position: relative;
+    min-height: 420px;
+  }
+  .mock-tablet {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 30px;
+    width: min(88%, 520px);
+    aspect-ratio: 1180 / 820;
+    padding: 12px;
+    border-radius: 26px;
+    background: #10161f;
+    box-shadow: 0 30px 60px rgb(11 44 110 / 0.28);
+  }
+  .mock-phone {
+    position: absolute;
+    inset-inline-end: 2%;
+    bottom: -10px;
+    width: min(42%, 220px);
+    aspect-ratio: 390 / 844;
+    padding: 8px;
+    border-radius: 34px;
+    background: #10161f;
+    box-shadow: 0 30px 60px rgb(11 44 110 / 0.35);
+    animation: mock-float 6s ease-in-out infinite;
+  }
+  .mock-tablet img,
+  .mock-phone img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    border-radius: 16px;
+    background: var(--surface-2);
+  }
+  .mock-phone img {
+    border-radius: 27px;
+  }
+  .mock-notch {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    z-index: 1;
+    width: 32%;
+    height: 16px;
+    border-radius: 10px;
+    background: #10161f;
+    transform: translateX(-50%);
+  }
+  @media (max-width: 640px) {
+    .app-mockups {
+      min-height: 340px;
+    }
+    .mock-phone {
+      width: 44%;
+    }
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+@keyframes mock-float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+/* ---------- the installed app: the whole site turns into an app ---------- */
+.is-app {
+  -webkit-tap-highlight-color: transparent;
+}
+.is-app body {
+  overscroll-behavior-y: none;
+}
+.is-app header,
+.is-app [data-bottom-tabs],
+.is-app .btn {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.is-app header.sticky {
+  padding-top: env(safe-area-inset-top);
+}
+.is-app .app-bar {
+  height: 60px;
+}
+.is-app [data-install],
+.is-app .install-btn,
+.is-app .getapp-band {
+  display: none !important;
+}
+/* the tab bar also on tablets (iPad in landscape too), with an active pill */
+@media (max-width: 1279px) {
+  .is-app [data-bottom-tabs] {
+    display: block;
+  }
+  .is-app .app-shell {
+    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+}
+.is-app [data-bottom-tabs] a {
+  min-height: 4rem;
+  transition: transform 0.15s;
+}
+.is-app [data-bottom-tabs] a:active {
+  transform: scale(0.92);
+}
+.is-app [data-bottom-tabs] .tab-ic {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 30px;
+  border-radius: 999px;
+  transition: background 0.25s;
+}
+.is-app [data-bottom-tabs] a[aria-current='page'] .tab-ic {
+  background: color-mix(in srgb, var(--brand-100) 85%, transparent);
+}
+.is-app [data-bottom-tabs] .tab-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-inline: 2px;
+}
+/* each page slides in, like an app screen */
+.is-app [data-app-page] {
+  animation: app-page 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes app-page {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-app [data-app-page],
+  .mock-phone {
+    animation: none;
+  }
+}
+
+/* the app's home screen */
+@layer components {
+  .app-home {
+    max-width: 880px;
+  }
+  .app-row-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .app-row-head h2,
+  .app-h2 {
+    margin: 0 0 10px;
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+  .app-row-head h2 {
+    margin: 0;
+  }
+  .app-row-head a {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--brand-700);
+  }
+  :root[data-theme='dark'] .app-row-head a {
+    color: var(--brand-900);
+  }
+  .app-quick {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 520px) {
+    .app-quick {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .app-quick a,
+  .app-tile,
+  .app-card,
+  .app-techs a {
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform 0.15s;
+  }
+  .app-quick a:active,
+  .app-tile:active,
+  .app-card:active,
+  .app-techs a:active {
+    transform: scale(0.97);
+  }
+  .app-quick a {
+    padding: 8px 8px 10px;
+  }
+  .app-quick-art {
+    width: 100%;
+    height: 64px;
+    border-radius: 12px;
+    object-fit: cover;
+  }
+  .app-quick-name {
+    display: -webkit-box;
+    margin-top: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1.35;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .app-quick-price {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--brand-700);
+  }
+  :root[data-theme='dark'] .app-quick-price {
+    color: var(--brand-900);
+  }
+  .app-card {
+    padding: 14px;
+  }
+  .app-ic {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex: none;
+    border-radius: 14px;
+  }
+  .app-tile {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    text-align: start;
+    font-size: 0.9rem;
+  }
+  .app-techs {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 4px;
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .app-techs li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  .app-techs a {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    width: 96px;
+    padding: 12px 6px;
+    font-size: 0.82rem;
+  }
+  .app-techs small {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: var(--muted);
+  }
+}
+.app-search label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 520px) {
+  .app-quick a {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 10px;
+    align-items: center;
+    padding: 8px;
+  }
+  .app-quick-art {
+    grid-row: span 2;
+    width: 52px;
+    height: 52px;
+  }
+  .app-quick-name {
+    margin: 0;
+    font-size: 0.78rem;
+    align-self: end;
+  }
+  .app-quick-price {
+    align-self: start;
+  }
+}

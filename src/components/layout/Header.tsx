@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { CalendarPlus, LayoutDashboard, LogIn, LogOut, Menu, Moon, Sun, X, Languages } from 'lucide-react';
+import { CalendarPlus, Download, LayoutDashboard, LogIn, LogOut, Menu, Moon, Sun, X, Languages } from 'lucide-react';
 import { useI18n, type TKey } from '../../i18n';
 import { Logo } from '../ui/Logo';
 import { useAuth } from '../auth/AuthContext';
 import { initials } from '../../lib/format';
 import { useToast } from '../ui/Toast';
 import { useTheme } from './theme';
+import { install, useInstall } from '../../lib/install';
+import { track } from '../../lib/track';
 
 const NAV: { to: string; key: TKey; end?: boolean }[] = [
   { to: '/', key: 'nav.home', end: true },
@@ -26,6 +28,7 @@ export function Header() {
   const location = useLocation();
   const navigate = useNavigate();
   const toast = useToast();
+  const { app, installed } = useInstall();
 
   useEffect(() => setOpen(false), [location.pathname]);
   useEffect(() => {
@@ -58,7 +61,7 @@ export function Header() {
     <header
       className={`sticky top-0 z-40 border-b transition-shadow ${scrolled ? 'border-line shadow-[var(--shadow-md)]' : 'border-transparent'} bg-surface/90 backdrop-blur-md`}
     >
-      <div className="container-x flex h-[72px] items-center gap-3">
+      <div className="container-x app-bar flex h-[72px] items-center gap-3">
         <Logo />
         <nav aria-label={t('nav.main')} className="ms-4 hidden xl:block">
           <ul className="m-0 flex list-none items-center gap-0.5 p-0">
@@ -80,6 +83,22 @@ export function Header() {
         </nav>
 
         <div className="ms-auto flex items-center gap-1.5">
+          {!installed && (
+            <button
+              type="button"
+              className="btn btn-sm install-btn !px-2.5"
+              data-install
+              onClick={() => {
+                track('pwa_install', { from: 'header' });
+                void install();
+              }}
+              aria-label={t('install.button')}
+              title={t('install.button')}
+            >
+              <Download className="size-4" aria-hidden="true" />
+              <span className="hidden 2xl:inline">{t('install.button')}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={toggle}
@@ -132,7 +151,7 @@ export function Header() {
               {t('nav.login')}
             </Link>
           )}
-          <Link to="/services" className="btn btn-primary btn-sm hidden sm:inline-flex">
+          <Link to="/services" className={`btn btn-primary btn-sm hidden ${app ? '' : 'sm:inline-flex'}`}>
             <CalendarPlus className="size-4" aria-hidden="true" />
             {t('nav.book')}
           </Link>
@@ -168,6 +187,12 @@ export function Header() {
               ))}
             </ul>
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3">
+              {!installed && (
+                <Link to="/app" className="btn btn-secondary install-btn col-span-2">
+                  <Download className="size-4" aria-hidden="true" />
+                  {t('install.button')}
+                </Link>
+              )}
               {user?.role === 'admin' && (
                 <Link to="/admin" className="btn btn-secondary col-span-2">
                   <LayoutDashboard className="size-4" aria-hidden="true" />
