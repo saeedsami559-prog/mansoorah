@@ -1,5 +1,6 @@
 import {
   BadgeCheck,
+  Activity,
   Stethoscope,
   Scan,
   Box,
@@ -47,6 +48,7 @@ export const SITE_PAGES: { group: 'book' | 'mine' | 'learn' | 'company'; pages: 
       { id: 'designer', to: '/designer', label: 'designer.nav', icon: Box },
       { id: 'ar', to: '/ar', label: 'ar.nav', icon: Scan },
       { id: 'diagnose', to: '/diagnose', label: 'diagnose.nav', icon: Stethoscope },
+      { id: 'live', to: '/live', label: 'live.nav', icon: Activity },
       { id: 'explore', to: '/explore', label: 'nav.explore', icon: Compass },
       { id: 'canvas', to: '/canvas', label: 'nav.canvas', icon: Table2 },
     ],

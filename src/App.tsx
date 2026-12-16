@@ -37,6 +37,7 @@ const TechDashboard = lazy(() => import('./pages/TechDashboard'));
 const Designer = lazy(() => import('./pages/Designer'));
 const ArPreview = lazy(() => import('./pages/ArPreview'));
 const Diagnose = lazy(() => import('./pages/Diagnose'));
+const Live = lazy(() => import('./pages/Live'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
@@ -78,6 +79,7 @@ export default function App() {
         <Route path="designer" element={<Designer />} />
         <Route path="ar" element={<ArPreview />} />
         <Route path="diagnose" element={<Diagnose />} />
+        <Route path="live" element={<Live />} />
         <Route path="more" element={<More />} />
         <Route path="tech" element={<TechDashboard />} />
         <Route path="*" element={<NotFound />} />

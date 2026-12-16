@@ -337,6 +337,31 @@ begin
 exception when others then null;
 end $$;
 
+-- ---------- Live dashboard: totals only, no names, phones or addresses ----------
+create or replace function public.public_stats()
+returns jsonb
+language sql stable security definer set search_path = public as $$
+  select jsonb_build_object(
+    'bookings', (select count(*) from public.bookings),
+    'completed', (select count(*) from public.bookings where status = 'completed'),
+    'upcoming', (select count(*) from public.bookings where status = 'upcoming'),
+    'cancelled', (select count(*) from public.bookings where status = 'cancelled'),
+    'customers', (select count(*) from public.profiles where role = 'customer'),
+    'ratings', (select count(*) from public.bookings where rating is not null),
+    'avg_rating', (select round(avg((rating ->> 'stars')::numeric), 2) from public.bookings where rating is not null),
+    'applications', (select count(*) from public.requests where kind = 'technician'),
+    'partners', (select count(*) from public.requests where kind in ('partner-retail', 'partner-landlord')),
+    'by_region', coalesce((select jsonb_object_agg(g, n) from (
+        select coalesce(customer ->> 'governorate', 'other') g, count(*) n from public.bookings group by 1) x), '{}'::jsonb),
+    'by_service', coalesce((select jsonb_object_agg(slug, n) from (
+        select slug, count(*) n from public.bookings group by 1) y), '{}'::jsonb),
+    'days', (select jsonb_agg(coalesce(n, 0) order by d) from (
+        select d::date, (select count(*) from public.bookings b where b.created_at::date = d::date) n
+        from generate_series(current_date - 13, current_date, interval '1 day') d) z)
+  )
+$$;
+grant execute on function public.public_stats() to anon, authenticated;
+
 -- ---------- Admin-only files (the pitch deck): private bucket, admin account only ----------
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('admin-files', 'admin-files', false, 52428800)

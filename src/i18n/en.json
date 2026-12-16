@@ -157,6 +157,10 @@
     "diagnose": {
       "title": "Photo diagnosis by Mansoor · Mansoorah",
       "description": "Send Mansoor a photo of a smart device or computer and get a first look, safe steps to try and the right fixed-price service."
+    },
+    "live": {
+      "title": "Mansoorah live dashboard",
+      "description": "Live totals from Mansoorah: bookings, customers, ratings and demand by governorate in Oman."
     }
   },
   "nav": {
@@ -1759,7 +1763,8 @@
       "credits": "Images, fonts and licences we use.",
       "designer": "Turn a 3D villa and build a fixed-price plan room by room.",
       "ar": "Place a device on your wall with the camera or a photo.",
-      "diagnose": "Show Mansoor a photo of a device and get a first look."
+      "diagnose": "Show Mansoor a photo of a device and get a first look.",
+      "live": "Live totals: bookings, ratings and demand by governorate."
     }
   },
   "files": {
@@ -1930,6 +1935,47 @@
       "damage": [
         "Stop using it and keep it unplugged until it is checked."
       ]
+    }
+  },
+  "live": {
+    "title": "Mansoorah live",
+    "nav": "Live dashboard",
+    "sub": "The numbers behind Mansoorah, straight from the database: bookings, customers, ratings and where demand comes from.",
+    "demoBadge": "Demo numbers – fictional",
+    "liveBadge": "Live from the database",
+    "demoNote": "The database is not connected here, so these are clearly fictional sample numbers.",
+    "updated": "Updated {time} · refreshes every 30 seconds",
+    "bookings": "Bookings",
+    "completed": "Completed visits",
+    "customers": "Customer accounts",
+    "rating": "Average rating",
+    "ratingCount": "from {n} ratings",
+    "applications": "Technician applications",
+    "partners": "Partner requests",
+    "mapTitle": "Bookings by governorate",
+    "mapSub": "Mansoorah serves four regions today. The others are planned for later.",
+    "tileServed": "{name}: {n} bookings",
+    "tileLater": "{name}: coming later",
+    "fewer": "Fewer",
+    "more": "More",
+    "later": "Not served yet",
+    "servicesTitle": "Most booked services",
+    "daysTitle": "New bookings, last 14 days",
+    "daysAria": "New bookings per day over the last 14 days: {list}",
+    "noData": "No bookings yet.",
+    "privacy": "Only totals are shown. No names, phone numbers or addresses ever leave the database.",
+    "gov": {
+      "musandam": "Musandam",
+      "buraimi": "Al Buraimi",
+      "batinah-north": "North Batinah",
+      "dhahirah": "Al Dhahirah",
+      "batinah-south": "South Batinah",
+      "muscat": "Muscat",
+      "dakhiliyah": "Ad Dakhiliyah",
+      "sharqiyah-north": "North Sharqiyah",
+      "sharqiyah-south": "South Sharqiyah",
+      "wusta": "Al Wusta",
+      "dhofar": "Dhofar"
     }
   }
 }

@@ -1941,3 +1941,59 @@ body.tour-moving .mansoor-say {
   outline: 3px dashed var(--color-gold);
   outline-offset: 6px;
 }
+
+/* ---------- Live dashboard ---------- */
+.live-tile {
+  background: var(--color-surface-2);
+  color: var(--color-muted, #64748b);
+  outline: none;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.live-tile.is-served {
+  color: var(--brand-900);
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+.live-tile:hover,
+.live-tile:focus-visible {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 2px var(--brand-500);
+}
+.live-bar {
+  animation: live-grow 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: left;
+}
+:root[dir='rtl'] .live-bar {
+  transform-origin: right;
+}
+.live-col {
+  animation: live-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: bottom;
+}
+.live-dot {
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+@keyframes live-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes live-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes live-pulse {
+  50% {
+    box-shadow: 0 0 0 6px rgb(31 157 97 / 0);
+    opacity: 0.6;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-bar,
+  .live-col,
+  .live-dot {
+    animation: none;
+  }
+}
