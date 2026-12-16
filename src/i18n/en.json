@@ -890,7 +890,144 @@
     "cancelTitle": "Cancellation & refunds",
     "cancelText": "Cancel or reschedule free of charge up to 3 hours before your visit. Online payments are refunded in full to the original method.",
     "paymentTitle": "Payment safety",
-    "paymentText": "At launch, card payments will run only through licensed Omani payment gateways. Mansoorah never sees or stores your card details. Cash on completion is always available."
+    "paymentText": "At launch, card payments will run only through licensed Omani payment gateways. Mansoorah never sees or stores your card details. Cash on completion is always available.",
+    "tab": {
+      "customers": {
+        "lead": "Booking a smart-home installation or a repair on Mansoorah takes a few minutes. Here is exactly what happens from the moment you open the site to the moment the technician leaves.",
+        "points": [
+          "Every service page lists what is included, what is not, and one fixed price in OMR.",
+          "Not sure what you need? The 5-question smart-home quiz suggests the three services that fit your home.",
+          "You pick the technician yourself: compare skills, regions served and ratings. The price is the same whoever you choose.",
+          "Choose any day in the next 14 days and a time slot that suits you, then add your address.",
+          "You get a booking number right away, and can add the visit to your calendar with a reminder.",
+          "On the day, you can follow the technician on the way to you and get an alert when their status changes.",
+          "After the visit you get a printable invoice, and you can rate the service. Ratings are tied to a completed booking."
+        ],
+        "faq": [
+          {
+            "q": "Do I need an account to book?",
+            "a": "An account lets you see, change and cancel your bookings in one place. You can create one in under a minute."
+          },
+          {
+            "q": "Can I change the time after booking?",
+            "a": "Yes. Reschedule or cancel free of charge up to 3 hours before the visit from My bookings."
+          },
+          {
+            "q": "What if the job needs spare parts?",
+            "a": "The technician quotes the parts first. Nothing is fitted until you approve the price."
+          }
+        ]
+      },
+      "technicians": {
+        "lead": "Mansoorah brings smart-home jobs to verified Omani technicians in their own wilayat, at prices that are published upfront.",
+        "points": [
+          "Apply with a short form; we check your ID, background and skills before you go live.",
+          "Requirements: Omani national, valid Omani ID, a relevant certificate or proven experience, your own basic tools and a smartphone with WhatsApp.",
+          "Customers in the areas you serve book you directly. No haggling at the door: the price is fixed.",
+          "Your technician dashboard shows today’s jobs; mark each one accepted, on the way, started and done.",
+          "Customers see your status live, so they know when to expect you.",
+          "Earnings minus the 15%–20% commission are paid out every week with a clear statement.",
+          "An optional Pro plan gives a featured listing and priority in search."
+        ],
+        "faq": [
+          {
+            "q": "Is there a fee to join?",
+            "a": "No. The Free plan includes a verified profile, bookings and weekly payouts. Pro is optional."
+          },
+          {
+            "q": "Can I choose my areas and services?",
+            "a": "Yes. You only receive bookings for the services and wilayats on your profile."
+          },
+          {
+            "q": "How long does verification take?",
+            "a": "It depends on the checks and the training date. We keep you updated on WhatsApp at each step."
+          }
+        ]
+      },
+      "verification": {
+        "lead": "Letting someone into your home is a matter of trust. No technician appears on Mansoorah before passing every step below.",
+        "points": [
+          "ID: Omani nationality and a valid ID are confirmed.",
+          "Background: checked before the technician can enter any home.",
+          "Skills: a practical test for every service the technician offers.",
+          "Training: conduct in homes, privacy, safety and our quality checklist.",
+          "Ratings: every rating comes from a completed booking. Low ratings trigger a review, and repeated issues mean removal."
+        ],
+        "faq": [
+          {
+            "q": "Can I see a technician’s reviews before booking?",
+            "a": "Yes. Each profile shows verified reviews from customers who completed a booking."
+          },
+          {
+            "q": "What if I feel unsafe during a visit?",
+            "a": "Contact us right away on WhatsApp or phone. We follow up on every report."
+          }
+        ]
+      },
+      "guarantee": {
+        "lead": "If something isn’t right after a visit, we fix it.",
+        "points": [
+          "Every job comes with a 7-day warranty.",
+          "Tell us on WhatsApp, phone or e-mail what is wrong.",
+          "Our team follows up, and the technician returns to fix the work at no extra cost.",
+          "Your rating helps us keep quality high for everyone."
+        ],
+        "faq": [
+          {
+            "q": "What does the warranty cover?",
+            "a": "The work the technician did during the visit. Damage from other causes, or new parts you bought elsewhere, are not covered."
+          }
+        ]
+      },
+      "price": {
+        "lead": "The price you see is the price you pay.",
+        "points": [
+          "Each service has one fixed price in OMR, shown on the service page, at booking and on the invoice.",
+          "The price is the same whichever technician you pick.",
+          "The only exception: spare parts on a repair visit, quoted and approved by you before any work.",
+          "No haggling at the door."
+        ],
+        "faq": [
+          {
+            "q": "Why is the price the same for every technician?",
+            "a": "So you can choose by skills, area and ratings, not by price."
+          }
+        ]
+      },
+      "cancellation": {
+        "lead": "Plans change. Cancelling or moving a visit is simple.",
+        "points": [
+          "Cancel or reschedule free of charge up to 3 hours before your visit.",
+          "Do it yourself from My bookings, or message us on WhatsApp.",
+          "Online payments are refunded in full to the original payment method."
+        ],
+        "faq": [
+          {
+            "q": "What if I cancel less than 3 hours before?",
+            "a": "The full rules are in the Cancellation & Refund Policy."
+          }
+        ]
+      },
+      "payment": {
+        "lead": "Pay the way you prefer, safely.",
+        "points": [
+          "Options at booking: OmanNet, bank card, Thawani, or cash on completion.",
+          "At launch, card payments will run only through licensed Omani payment gateways.",
+          "Mansoorah never sees or stores your card details.",
+          "Cash on completion is always available."
+        ],
+        "faq": [
+          {
+            "q": "When do I pay?",
+            "a": "Online payments are taken at booking; cash is paid to the technician when the job is done."
+          }
+        ]
+      }
+    },
+    "tabsLabel": "Topics",
+    "pointsTitle": "In detail",
+    "faqTitle": "Common questions",
+    "next": "Next: {topic}"
   },
   "about": {
     "title": "About Mansoorah",

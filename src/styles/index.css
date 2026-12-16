@@ -1678,3 +1678,25 @@ body.tour-moving .mansoor-say {
     display: none !important;
   }
 }
+
+/* How it works: topic tabs */
+.how-tabs {
+  scrollbar-width: none;
+}
+.how-tabs::-webkit-scrollbar {
+  display: none;
+}
+.how-panel {
+  animation: how-in 0.25s ease-out;
+}
+@keyframes how-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .how-panel {
+    animation: none;
+  }
+}
