@@ -35,6 +35,7 @@ const routes = [
   { path: '/share', ...m.share },
   { path: '/quiz', ...m.quiz },
   { path: '/designer', ...m.designer },
+  { path: '/ar', ...m.ar },
   { path: '/more', ...m.more },
   { path: '/tech', ...m.tech, noindex: true },
   { path: '/track/sample', ...m.track, noindex: true },

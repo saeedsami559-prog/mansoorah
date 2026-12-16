@@ -35,6 +35,7 @@ const More = lazy(() => import('./pages/More'));
 const Quiz = lazy(() => import('./pages/Quiz'));
 const TechDashboard = lazy(() => import('./pages/TechDashboard'));
 const Designer = lazy(() => import('./pages/Designer'));
+const ArPreview = lazy(() => import('./pages/ArPreview'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 export default function App() {
@@ -74,6 +75,7 @@ export default function App() {
         <Route path="invoice/:id" element={<Invoice />} />
         <Route path="quiz" element={<Quiz />} />
         <Route path="designer" element={<Designer />} />
+        <Route path="ar" element={<ArPreview />} />
         <Route path="more" element={<More />} />
         <Route path="tech" element={<TechDashboard />} />
         <Route path="*" element={<NotFound />} />

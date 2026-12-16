@@ -149,6 +149,10 @@
     "designer": {
       "title": "Design your smart home in 3D · Mansoorah",
       "description": "Turn a 3D villa, add smart devices room by room and see your plan at Mansoorah's fixed prices."
+    },
+    "ar": {
+      "title": "AR device preview · Mansoorah",
+      "description": "Use your camera or a photo to see a smart device on your wall before booking the installation."
     }
   },
   "nav": {
@@ -1749,7 +1753,8 @@
       "app": "Install Mansoorah on your phone.",
       "share": "The site link and a QR code to share.",
       "credits": "Images, fonts and licences we use.",
-      "designer": "Turn a 3D villa and build a fixed-price plan room by room."
+      "designer": "Turn a 3D villa and build a fixed-price plan room by room.",
+      "ar": "Place a device on your wall with the camera or a photo."
     }
   },
   "files": {
@@ -1795,6 +1800,40 @@
       "entrance": "Entrance",
       "bedroom": "Bedroom",
       "garden": "Garden"
+    }
+  },
+  "ar": {
+    "title": "See it on your wall",
+    "nav": "AR preview",
+    "sub": "Point your camera at a wall or door, or upload a photo, then place a device to see how it would look before you book.",
+    "camera": "Use camera",
+    "stop": "Stop camera",
+    "photo": "Upload photo",
+    "snap": "Save picture",
+    "pick": "Pick a device",
+    "size": "Size",
+    "turn": "Turn",
+    "hint": "Drag the device to place it. Arrow keys move it too.",
+    "move": "Device. Drag or use the arrow keys to move it.",
+    "installs": "Mansoorah installs this with",
+    "book": "Book installation",
+    "details": "Service details",
+    "note": "A visual preview only: devices are drawn, not to exact scale, and your camera picture stays on your device.",
+    "preview": "preview",
+    "noCamera": "This browser has no camera access. Upload a photo instead.",
+    "denied": "Camera permission was not given. You can upload a photo instead.",
+    "src": {
+      "camera": "Live camera",
+      "photo": "Your photo",
+      "sample": "Sample wall"
+    },
+    "devices": {
+      "doorbell": "Doorbell",
+      "lock": "Smart lock",
+      "camera": "Camera",
+      "ac": "AC controller",
+      "router": "Wi-Fi router",
+      "switch": "Smart switch"
     }
   }
 }

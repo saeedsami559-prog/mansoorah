@@ -1924,3 +1924,20 @@ body.tour-moving .mansoor-say {
     transition: none;
   }
 }
+
+/* ---------- AR preview ---------- */
+.ar-stage {
+  background: #1b2433;
+}
+.ar-stage.is-sample {
+  background: radial-gradient(60% 40% at 50% 20%, rgb(255 255 255 / 0.5), transparent 70%),
+    linear-gradient(#efe6d8, #e4d7c3 78%, #c9b597 78%, #bba480);
+}
+.ar-device {
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.35));
+  border-radius: 12px;
+}
+.ar-device:focus-visible {
+  outline: 3px dashed var(--color-gold);
+  outline-offset: 6px;
+}
