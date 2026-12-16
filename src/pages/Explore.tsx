@@ -1,6 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarPlus, Check, Clock, MessageCircle, Minus, Moon, Plus, ShoppingBasket, Sparkles, Sun } from 'lucide-react';
+import {
+  CalendarPlus,
+  Check,
+  CircleAlert,
+  Clock,
+  Gauge,
+  MessageCircle,
+  Minus,
+  Moon,
+  Plus,
+  ShoppingBasket,
+  Sparkles,
+  Sun,
+} from 'lucide-react';
 import { useI18n } from '../i18n';
 import { Seo } from '../components/layout/Seo';
 import { PageHero } from '../components/layout/PageHero';
@@ -10,8 +23,34 @@ import { STARTER_PACKAGE, durationLabel, getService, visibleServices } from '../
 import { isNight, omanHour, rgb, skyAt, skyBody } from '../lib/sky';
 import { whatsappLink } from '../lib/whatsapp';
 import { track } from '../lib/track';
+import { SCENARIOS, nextBest, smartScore } from '../data/scenarios';
 
 /** Where each device sits in the villa scene (SVG viewBox 1000×600). */
+function ScoreRing({ value, label }: { value: number; label: string }) {
+  const r = 42;
+  const c = 2 * Math.PI * r;
+  return (
+    <svg viewBox="0 0 100 100" className="size-28 shrink-0" role="img" aria-label={label} data-score={value}>
+      <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-line)" strokeWidth="10" />
+      <circle
+        cx="50"
+        cy="50"
+        r={r}
+        fill="none"
+        stroke={value >= 75 ? '#1F9D61' : value >= 40 ? '#1C5AA6' : '#D4A84B'}
+        strokeWidth="10"
+        strokeLinecap="round"
+        strokeDasharray={`${(c * value) / 100} ${c}`}
+        transform="rotate(-90 50 50)"
+        style={{ transition: 'stroke-dasharray .5s ease' }}
+      />
+      <text x="50" y="57" textAnchor="middle" className="fill-heading font-heading" fontSize="24" fontWeight="800">
+        {value}
+      </text>
+    </svg>
+  );
+}
+
 const SPOTS: Record<string, { x: number; y: number }> = {
   'security-cameras': { x: 226, y: 250 },
   'video-doorbell': { x: 410, y: 420 },
@@ -184,6 +223,7 @@ export default function Explore() {
   const [hour, setHour] = useState<number | null>(null);
   const [selected, setSelected] = useState('smart-door-lock');
   const [basket, setBasket] = useState<Set<string>>(() => new Set());
+  const [scenarioId, setScenarioId] = useState(SCENARIOS[0].id);
   useEffect(() => {
     const id = setInterval(() => setNow(omanHour()), 60_000);
     return () => clearInterval(id);
@@ -202,6 +242,19 @@ export default function Explore() {
     });
 
   const items = services.filter((s) => basket.has(s.slug));
+  const slugs = services.map((s) => s.slug);
+  const { score, pillars } = smartScore(basket);
+  const best = nextBest(basket, slugs);
+  const scenario = SCENARIOS.find((x) => x.id === scenarioId) ?? SCENARIOS[0];
+  const steps = scenario.steps.filter((st) => slugs.includes(st.device));
+  const shortName = (slug: string) => loc(getService(slug)!.title).replace(/\s*\(.*\)$/, '');
+  const pickScenario = (id: string) => {
+    const sc = SCENARIOS.find((x) => x.id === id)!;
+    setScenarioId(id);
+    setHour(sc.hour);
+    if (sc.steps[0]) setSelected(sc.steps[0].device);
+    track('explore_scenario', { id });
+  };
   const total = items.reduce((n, s) => n + s.price, 0);
   const pkgParts = STARTER_PACKAGE.components;
   const packageFits = pkgParts.every((c) => basket.has(c));
@@ -269,9 +322,109 @@ export default function Explore() {
               </button>
             ))}
           </div>
+
+          <section className="card p-5" aria-labelledby="ex-scn" data-scenarios>
+            <h2 id="ex-scn" className="text-lg font-bold">
+              {t('explore.scenarios')}
+            </h2>
+            <p className="mt-1 text-sm text-muted">{t('explore.scenariosSub')}</p>
+            <div role="group" aria-label={t('explore.scenarios')} className="mt-3 flex flex-wrap gap-2">
+              {SCENARIOS.map((sc) => (
+                <button
+                  key={sc.id}
+                  type="button"
+                  onClick={() => pickScenario(sc.id)}
+                  aria-pressed={sc.id === scenario.id}
+                  className={`btn btn-sm ${sc.id === scenario.id ? 'btn-primary' : 'btn-secondary'}`}
+                  data-scenario={sc.id}
+                >
+                  {loc(sc.name)}
+                </button>
+              ))}
+            </div>
+            <p className="mt-4 text-sm font-semibold" aria-live="polite">
+              {t('explore.covered', { n: steps.filter((st) => basket.has(st.device)).length, total: steps.length })}
+            </p>
+            <ol className="m-0 mt-3 list-none space-y-3 border-s-2 border-line p-0 ps-4">
+              {steps.map((st) => {
+                const has = basket.has(st.device);
+                return (
+                  <li key={st.device + st.time} className="relative" data-step={st.device} data-has={has}>
+                    <span
+                      className={`absolute -start-[1.45rem] top-1 grid size-4 place-items-center rounded-full ${has ? 'bg-success' : 'bg-gold'}`}
+                      aria-hidden="true"
+                    />
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      <span dir="ltr" className="font-mono text-muted">
+                        {st.time}
+                      </span>
+                      <ServiceIcon slug={st.device} className="size-4 text-brand-700" />
+                      <span className="font-semibold">{shortName(st.device)}</span>
+                      <span className={`text-xs font-semibold ${has ? 'text-success-ink' : 'text-muted'}`}>
+                        {has ? t('explore.withIt') : t('explore.withoutIt')}
+                      </span>
+                    </div>
+                    <p className="mt-1 flex items-start gap-1.5 text-sm">
+                      {has ? (
+                        <Check className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
+                      ) : (
+                        <CircleAlert className="mt-0.5 size-4 shrink-0 text-gold" aria-hidden="true" />
+                      )}
+                      {loc(has ? st.with : st.without)}
+                    </p>
+                    {!has && (
+                      <button type="button" className="btn btn-ghost btn-sm mt-1 !px-2" onClick={() => toggle(st.device)}>
+                        <Plus className="size-4" aria-hidden="true" />
+                        {t('explore.addThis')}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
         </section>
 
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <section className="card p-5" aria-labelledby="ex-score" data-score-card>
+            <h2 id="ex-score" className="flex items-center gap-2 text-lg font-bold">
+              <Gauge className="size-5 text-brand-700" aria-hidden="true" />
+              {t('explore.scoreTitle')}
+            </h2>
+            <div className="mt-3 flex items-center gap-4">
+              <ScoreRing value={score} label={t('explore.scoreOf', { n: score })} />
+              <ul className="m-0 min-w-0 flex-1 list-none space-y-2 p-0">
+                {pillars.map((p) => (
+                  <li key={p.id} className="text-xs">
+                    <span className="flex justify-between gap-2 font-semibold">
+                      <span>{loc(p.name)}</span>
+                      <span dir="ltr">{Math.round(p.fill * 100)}%</span>
+                    </span>
+                    <span className="mt-1 block h-2 overflow-hidden rounded-full bg-surface-2" role="presentation">
+                      <span
+                        className="block h-full rounded-full bg-brand-600 transition-all"
+                        style={{ width: `${p.fill * 100}%` }}
+                      />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {best ? (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-brand-100/60 p-3 text-sm">
+                <span className="font-semibold">{t('explore.nextBest', { name: shortName(best) })}</span>
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => toggle(best)} data-next-best={best}>
+                  <Plus className="size-4" aria-hidden="true" />
+                  {t('explore.addThis')}
+                </button>
+              </div>
+            ) : (
+              <p className="mt-4 rounded-xl bg-success-bg p-3 text-sm font-semibold text-success-ink">
+                {t('explore.nextBestNone')}
+              </p>
+            )}
+            <p className="mt-3 text-xs text-muted">{t('explore.scoreNote')}</p>
+          </section>
           {svc && (
             <section className="card p-5" aria-live="polite" aria-labelledby="ex-dev">
               <div className="flex items-start gap-3">

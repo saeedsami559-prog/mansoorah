@@ -198,3 +198,22 @@ describe('sky (from Smart Plant Pot)', () => {
     expect(skyBody(6).y).toBeGreaterThan(0.9);
   });
 });
+
+describe('smart home explorer', () => {
+  it('scores 0 for an empty plan and 100 for every device', async () => {
+    const { smartScore, PILLARS, SCENARIOS } = await import('../data/scenarios');
+    const all = PILLARS.flatMap((p) => p.devices);
+    expect(smartScore(new Set()).score).toBe(0);
+    expect(smartScore(new Set(all)).score).toBe(100);
+    expect(PILLARS.reduce((n, p) => n + p.weight, 0)).toBe(100);
+    const slugs = new Set(SERVICES.map((s) => s.slug));
+    for (const d of all) expect(slugs.has(d)).toBe(true);
+    for (const sc of SCENARIOS) for (const st of sc.steps) expect(slugs.has(st.device)).toBe(true);
+  });
+  it('suggests the biggest step up next', async () => {
+    const { nextBest, PILLARS } = await import('../data/scenarios');
+    const all = PILLARS.flatMap((p) => p.devices);
+    expect(nextBest(new Set(), all)).toBe('smart-door-lock');
+    expect(nextBest(new Set(all), all)).toBeNull();
+  });
+});

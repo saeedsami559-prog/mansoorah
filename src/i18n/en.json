@@ -140,7 +140,8 @@
     "breadcrumb": "Breadcrumb",
     "admin": "Admin",
     "explore": "Smart Home Explorer",
-    "canvas": "Business Model Canvas"
+    "canvas": "Business Model Canvas",
+    "exploreShort": "Explorer"
   },
   "banner": {
     "text": "Prototype – demo bookings only. No real payments are taken.",
@@ -1182,7 +1183,18 @@
     "oneAtATime": "Each service is booked as its own visit; the package covers three in one visit.",
     "bookFirst": "Book {name}",
     "sendPlan": "Send my plan on WhatsApp",
-    "waPlan": "Hello Mansoorah, here is my smart home plan:\n{items}\nTotal: {total}"
+    "waPlan": "Hello Mansoorah, here is my smart home plan:\n{items}\nTotal: {total}",
+    "scoreTitle": "Your smart home score",
+    "scoreNote": "Illustrative planning score – grows as you cover security, comfort, connectivity and device care.",
+    "scoreOf": "{n} out of 100",
+    "nextBest": "Biggest step up next: {name}",
+    "nextBestNone": "Your plan covers everything – great job!",
+    "scenarios": "Try a day in your home",
+    "scenariosSub": "Pick a moment and see what your plan does – and what happens without it.",
+    "withIt": "In your plan",
+    "withoutIt": "Not in your plan",
+    "addThis": "Add to plan",
+    "covered": "{n} of {total} moments covered"
   },
   "canvas": {
     "title": "Business Model Canvas",

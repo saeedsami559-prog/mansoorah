@@ -14,6 +14,7 @@ const NAV: { to: string; key: TKey; end?: boolean }[] = [
   { to: '/technicians', key: 'nav.technicians' },
   { to: '/how-it-works', key: 'nav.howItWorks' },
   { to: '/bookings', key: 'nav.bookings' },
+  { to: '/explore', key: 'nav.exploreShort' },
 ];
 
 export function Header() {
@@ -47,7 +48,7 @@ export function Header() {
   };
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `relative rounded-lg px-3 py-2 text-[0.95rem] font-semibold no-underline transition-colors ${
+    `relative rounded-lg px-3 py-2 whitespace-nowrap text-[0.95rem] font-semibold no-underline transition-colors ${
       isActive ? 'text-brand-700 [:root[data-theme=dark]_&]:text-brand-900' : 'text-ink hover:text-brand-700'
     }`;
 
@@ -59,7 +60,7 @@ export function Header() {
     >
       <div className="container-x flex h-[72px] items-center gap-3">
         <Logo />
-        <nav aria-label={t('nav.main')} className="ms-6 hidden lg:block">
+        <nav aria-label={t('nav.main')} className="ms-4 hidden xl:block">
           <ul className="m-0 flex list-none items-center gap-0.5 p-0">
             {NAV.map((n) => (
               <li key={n.to}>
@@ -137,7 +138,7 @@ export function Header() {
           </Link>
           <button
             type="button"
-            className="btn btn-ghost btn-sm !px-2 lg:hidden"
+            className="btn btn-ghost btn-sm !px-2 xl:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? t('nav.closeMenu') : t('nav.openMenu')}
@@ -149,7 +150,7 @@ export function Header() {
       </div>
 
       {open && (
-        <div id="mobile-menu" className="border-t border-line bg-surface lg:hidden">
+        <div id="mobile-menu" className="border-t border-line bg-surface xl:hidden">
           <nav aria-label={t('nav.main')} className="container-x py-3">
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {NAV.map((n) => (
