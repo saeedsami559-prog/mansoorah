@@ -17,6 +17,7 @@ const NAV: { to: string; key: TKey; end?: boolean }[] = [
   { to: '/how-it-works', key: 'nav.howItWorks' },
   { to: '/bookings', key: 'nav.bookings' },
   { to: '/explore', key: 'nav.exploreShort' },
+  { to: '/more', key: 'more.nav' },
 ];
 
 export function Header() {

@@ -141,6 +141,10 @@
     "tech": {
       "title": "Technician dashboard · Mansoorah",
       "description": "The technician's side of Mansoorah: jobs, trips and earnings."
+    },
+    "more": {
+      "title": "All pages – Mansoorah",
+      "description": "Every page on Mansoorah in one place: services, technicians, bookings, policies and more."
     }
   },
   "nav": {
@@ -1696,5 +1700,42 @@
     "done": "{service}: visit completed – rate your technician.",
     "arrived": "Your technician has arrived.",
     "note": "Alerts arrive while Mansoorah is open or in the background on this device."
+  },
+  "more": {
+    "nav": "More",
+    "title": "All pages",
+    "sub": "Everything on Mansoorah in one place. Tap any page to open it.",
+    "search": "Find a page",
+    "empty": "No page matches that word.",
+    "groups": {
+      "book": "Book & discover",
+      "mine": "My bookings & accounts",
+      "learn": "How it works & policies",
+      "company": "Mansoorah, join & contact"
+    },
+    "d": {
+      "services": "All services with one fixed price each.",
+      "technicians": "Profiles, skills, areas and verified reviews.",
+      "quiz": "Five questions, then the three services that fit your home.",
+      "explore": "Try a smart home in your browser.",
+      "canvas": "The business model on one page.",
+      "bookings": "Your bookings: change, cancel, track, invoice, calendar and alerts.",
+      "track": "A sample trip: watch the technician on the way.",
+      "invoice": "A sample invoice you can print or save as PDF.",
+      "tech": "For technicians: today’s jobs and earnings.",
+      "admin": "Site settings, accounts and charts (admin only).",
+      "how": "Step by step for customers and technicians, plus our promises.",
+      "faq": "Answers by topic, with search.",
+      "privacy": "What we collect and how we protect it.",
+      "terms": "The rules for using Mansoorah.",
+      "cancellation": "Free cancellation up to 3 hours before, and refunds.",
+      "about": "Who we are and why we built Mansoorah.",
+      "join": "Apply to work with us as a verified technician.",
+      "partners": "Shops and companies that work with us.",
+      "contact": "WhatsApp, phone and e-mail.",
+      "app": "Install Mansoorah on your phone.",
+      "share": "The site link and a QR code to share.",
+      "credits": "Images, fonts and licences we use."
+    }
   }
 }

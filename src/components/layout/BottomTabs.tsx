@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { CalendarCheck, Compass, Home, LayoutGrid, UsersRound, type LucideIcon } from 'lucide-react';
+import { CalendarCheck, Compass, Ellipsis, Home, LayoutGrid, UsersRound, type LucideIcon } from 'lucide-react';
 import { useInstall } from '../../lib/install';
 import { useI18n, type TKey } from '../../i18n';
 
@@ -8,8 +8,9 @@ const TABS: { to: string; key: TKey; icon: LucideIcon; end?: boolean }[] = [
   { to: '/services', key: 'nav.services', icon: LayoutGrid },
   { to: '/technicians', key: 'nav.technicians', icon: UsersRound },
   { to: '/bookings', key: 'nav.bookings', icon: CalendarCheck },
+  { to: '/more', key: 'more.nav', icon: Ellipsis },
 ];
-/** In the installed app the Explorer joins the bar (five tabs, like the Smart Plant Pot app). */
+/** In the installed app the Explorer joins the bar. */
 const APP_TABS = [...TABS.slice(0, 2), { to: '/explore', key: 'nav.exploreShort' as TKey, icon: Compass }, ...TABS.slice(2)];
 
 /** App-style tab bar on phones (as in the team's Smart Plant Pot app); respects the iPhone home indicator. */
@@ -23,7 +24,7 @@ export function BottomTabs() {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       data-bottom-tabs
     >
-      <ul className={`m-0 grid list-none p-0 ${app ? 'grid-cols-5' : 'grid-cols-4'}`}>
+      <ul className={`m-0 grid list-none p-0 ${app ? 'grid-cols-6' : 'grid-cols-5'}`}>
         {tabs.map(({ to, key, icon: Icon, end }) => (
           <li key={to}>
             <NavLink
