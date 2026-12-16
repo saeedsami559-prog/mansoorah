@@ -3,12 +3,15 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { BASE, SITE } from './scripts/host.mjs';
 
-// GitHub Pages serves the site from /mansoorah/.
-const base = process.env.BASE_PATH ?? '/mansoorah/';
+// GitHub Pages serves the site from /mansoorah/; Cloudflare Pages (or another host) from the root: scripts/host.mjs
+const base = BASE;
+const siteUrl = SITE;
 
 export default defineConfig({
   base,
+  define: { 'import.meta.env.VITE_SITE_URL': JSON.stringify(siteUrl) },
   plugins: [
     react(),
     tailwindcss(),

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { CheckCircle2, Download, Laptop, LayoutPanelTop, Smartphone, Tablet, type LucideIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CheckCircle2, Download, Laptop, LayoutPanelTop, QrCode, Smartphone, Tablet, type LucideIcon } from 'lucide-react';
 import { useI18n, type TKey } from '../i18n';
 import { Seo } from '../components/layout/Seo';
 import { Steps } from '../components/layout/InstallSheet';
@@ -53,6 +54,10 @@ export default function GetApp() {
                   {t('install.button')}
                 </button>
               )}
+              <Link to="/share" className="btn btn-secondary btn-lg">
+                <QrCode className="size-5" aria-hidden="true" />
+                {t('share.title')}
+              </Link>
               <span className="chip">
                 <HereIcon className="size-4" aria-hidden="true" />
                 {k('thisDevice')}: {k(thisDevice)}

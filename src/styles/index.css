@@ -1508,3 +1508,34 @@ body.tour-moving .mansoor-say {
   opacity: 0;
   transition: opacity 0.2s;
 }
+
+/* share page: the QR card (also what gets printed) */
+.share-card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 26px 26px 22px;
+  border-radius: 28px;
+  color: #fff;
+  background: linear-gradient(150deg, #0b2c6e, #1c5aa6);
+  box-shadow: 0 24px 50px rgb(11 44 110 / 0.3);
+}
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .share-card,
+  .share-card * {
+    visibility: visible;
+  }
+  .share-card {
+    position: fixed;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%) scale(1.4);
+    transform-origin: top center;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    box-shadow: none;
+  }
+}

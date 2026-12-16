@@ -32,6 +32,7 @@ const routes = [
   { path: '/explore', ...m.explore },
   { path: '/canvas', ...m.canvas },
   { path: '/app', ...m.app },
+  { path: '/share', ...m.share },
   { path: '/join', ...m.join },
   { path: '/partners', ...m.partners },
   { path: '/how-it-works', ...m.howItWorks },

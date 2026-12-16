@@ -121,6 +121,10 @@
     "app": {
       "title": "Get the Mansoorah app | iPhone, iPad, Android, PC",
       "description": "Install the Mansoorah app on iPhone, iPad, Android or your computer, straight from the website, with no app store."
+    },
+    "share": {
+      "title": "Share Mansoorah | Link and QR code",
+      "description": "The Mansoorah link and QR code to share: open the site, create an account and book."
     }
   },
   "nav": {
@@ -1339,5 +1343,22 @@
       "all": "All services"
     },
     "more": "More"
+  },
+  "share": {
+    "title": "Share Mansoorah",
+    "sub": "Send the link or show the QR code: anyone can open the site, create their own account and book.",
+    "link": "Link",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "whatsapp": "Send on WhatsApp",
+    "share": "Share",
+    "download": "Download QR image",
+    "print": "Print",
+    "scan": "Scan to open Mansoorah",
+    "cardTitle": "Smart living, trusted local hands",
+    "cardCaption": "Scan to open the site and the app",
+    "waText": "Mansoorah: book verified Omani technicians for smart-home installation at fixed prices. {url}",
+    "accounts": "Each person signs up with their own email and sees only their own bookings.",
+    "app": "From the same link it installs as an app on phones, iPads and computers."
   }
 }

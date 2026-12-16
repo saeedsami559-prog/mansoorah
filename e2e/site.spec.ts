@@ -309,3 +309,10 @@ test('get the app: install sheet, device steps, and the app layout from the home
   await expect(page.locator('[data-install]:visible')).toHaveCount(0);
   await expect(page.locator('[data-bottom-tabs] li')).toHaveCount(5);
 });
+
+test('share page: the link and a QR code for this address', async ({ page }) => {
+  await setLang(page, 'ar');
+  await page.goto('./share');
+  await expect(page.locator('#share-url')).toHaveValue(/\/mansoorah\/$/);
+  await expect(page.locator('[data-share-card] [data-qr]')).toHaveAttribute('data-qr', /\/mansoorah\/$/);
+});

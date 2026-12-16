@@ -23,7 +23,12 @@ export const SOCIAL_LINKS_LIVE = false;
 export const GITHUB_OWNER = 'saeedsami559-prog';
 export const REPO_NAME = 'mansoorah';
 /** Public site origin + base path, used for canonical URLs, sitemap and Open Graph. */
-export const SITE_URL = `https://${GITHUB_OWNER}.github.io/${REPO_NAME}`;
+export const SITE_URL = (
+  (import.meta.env.VITE_SITE_URL as string | undefined) || `https://${GITHUB_OWNER}.github.io/${REPO_NAME}`
+).replace(/\/$/, '');
+/** The address this copy is really opened on (GitHub Pages or the new link): sign-in emails come back here. */
+export const HERE_URL = () =>
+  typeof window === 'undefined' ? SITE_URL : `${window.location.origin}${import.meta.env.BASE_URL}`.replace(/\/$/, '');
 export const REPO_URL = `https://github.com/${GITHUB_OWNER}/${REPO_NAME}`;
 
 export const WORKING_HOURS = { days: 'Sat–Thu', open: '08:00', close: '20:00' } as const;

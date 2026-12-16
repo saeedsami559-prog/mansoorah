@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import routes from './routes.json' with { type: 'json' };
 
 const DIST = 'dist';
-const SITE = 'https://saeedsami559-prog.github.io/mansoorah';
+import { BASE, GH_SITE as GH, SITE } from './host.mjs';
 const today = new Date().toISOString().slice(0, 10);
 
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -15,10 +15,10 @@ const assets = await readdir(join(DIST, 'assets'));
 const preloadFonts = ['inter-latin-400-normal', 'plus-jakarta-sans-latin-800-normal']
   .map((f) => assets.find((a) => a.startsWith(f) && a.endsWith('.woff2')))
   .filter(Boolean)
-  .map((f) => `    <link rel="preload" href="/mansoorah/assets/${f}" as="font" type="font/woff2" crossorigin />`)
+  .map((f) => `    <link rel="preload" href="${BASE}assets/${f}" as="font" type="font/woff2" crossorigin />`)
   .join('\n');
 let shell = await readFile(join(DIST, 'index.html'), 'utf8');
-shell = shell.replace('</head>', `${preloadFonts}\n  </head>`);
+shell = shell.replace('</head>', `${preloadFonts}\n  </head>`).replaceAll(GH, SITE);
 await writeFile(join(DIST, 'index.html'), shell);
 
 for (const r of routes) {
@@ -59,6 +59,11 @@ ${indexable
 await writeFile(join(DIST, 'sitemap.xml'), sitemap);
 await writeFile(
   join(DIST, 'robots.txt'),
-  `User-agent: *\nAllow: /\nDisallow: /mansoorah/book/\nDisallow: /mansoorah/booking/\nDisallow: /mansoorah/rate/\n\nSitemap: ${SITE}/sitemap.xml\n`,
+  `User-agent: *\nAllow: /\nDisallow: ${BASE}book/\nDisallow: ${BASE}booking/\nDisallow: ${BASE}rate/\n\nSitemap: ${SITE}/sitemap.xml\n`,
 );
+// the 404 page sends deep links back to the app shell at this host's base path
+const notFound = await readFile(join(DIST, '404.html'), 'utf8');
+await writeFile(join(DIST, '404.html'), notFound.replace("'/mansoorah/'", `'${BASE}'`));
+// Cloudflare Pages / Netlify: every other path opens the app
+if (BASE === '/') await writeFile(join(DIST, '_redirects'), '/* /index.html 200\n');
 console.log(`postbuild: ${routes.length - 1} route pages, sitemap with ${indexable.length} URLs`);

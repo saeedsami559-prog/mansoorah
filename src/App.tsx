@@ -26,6 +26,7 @@ const Admin = lazy(() => import('./pages/Admin'));
 const Explore = lazy(() => import('./pages/Explore'));
 const Canvas = lazy(() => import('./pages/Canvas'));
 const Legal = lazy(() => import('./pages/Legal'));
+const Share = lazy(() => import('./pages/Share'));
 const GetApp = lazy(() => import('./pages/GetApp'));
 const Credits = lazy(() => import('./pages/Credits'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -61,6 +62,7 @@ export default function App() {
         <Route path="terms" element={<Legal doc="terms" />} />
         <Route path="cancellation-refund" element={<Legal doc="cancellation" />} />
         <Route path="app" element={<GetApp />} />
+        <Route path="share" element={<Share />} />
         <Route path="credits" element={<Credits />} />
         <Route path="*" element={<NotFound />} />
       </Route>

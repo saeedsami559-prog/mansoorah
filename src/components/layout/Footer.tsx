@@ -17,6 +17,7 @@ const COLS: { title: TKey; links: { to: string; key: TKey }[] }[] = [
       { to: '/explore', key: 'nav.explore' },
       { to: '/bookings', key: 'nav.bookings' },
       { to: '/app', key: 'install.button' },
+      { to: '/share', key: 'share.title' },
     ],
   },
   {

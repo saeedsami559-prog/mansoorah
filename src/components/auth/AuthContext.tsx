@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { BACKEND_ENABLED, SITE_URL } from '../../config/site';
+import { BACKEND_ENABLED, HERE_URL } from '../../config/site';
 import { getSupabase } from '../../lib/supabase';
 import { readJSON, removeKey, writeJSON } from '../../lib/storage';
 import { sha256 } from '../../lib/auth';
@@ -116,7 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data, error } = await sb.auth.signUp({
         email: email.trim(),
         password,
-        options: { data: { full_name: name, phone, role }, emailRedirectTo: `${SITE_URL}/login` },
+        options: { data: { full_name: name, phone, role }, emailRedirectTo: `${HERE_URL()}/login` },
       });
       if (error) return { ok: false, error: mapError(error.message) };
       // Supabase returns a user with no identities when the e-mail is already registered.
@@ -138,7 +138,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const resetPassword = useCallback<AuthState['resetPassword']>(async (email) => {
     const sb = await getSupabase();
     if (!sb) return { ok: true };
-    const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${SITE_URL}/reset-password` });
+    const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${HERE_URL()}/reset-password` });
     return error ? { ok: false, error: mapError(error.message) } : { ok: true };
   }, []);
 

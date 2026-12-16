@@ -8,7 +8,7 @@
 import Anthropic from 'npm:@anthropic-ai/sdk';
 import facts from './facts.json' with { type: 'json' };
 
-const ORIGINS = ['https://saeedsami559-prog.github.io', 'http://localhost:5173', 'http://localhost:4173'];
+const ORIGINS = ['https://saeedsami559-prog.github.io', 'https://mansoorah.pages.dev', 'http://localhost:5173', 'http://localhost:4173'];
 const SLUGS = [
   'smart-door-lock',
   'security-cameras',
