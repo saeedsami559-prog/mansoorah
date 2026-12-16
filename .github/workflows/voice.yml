@@ -48,7 +48,19 @@ jobs:
           if git diff --cached --quiet; then echo "No new recordings"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Voice: record Mansoor's lines"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          git commit -q -m "Voice: record Mansoor's lines"
+          # another run may have pushed recordings meanwhile: keep both, rebuild the index from the files, push
+          for i in 1 2 3; do
+            git fetch -q origin main
+            if ! git rebase -q -X theirs origin/main; then
+              git checkout --theirs -- public/voice || true
+              git add -A public/voice
+              GIT_EDITOR=true git rebase --continue
+            fi
+            GEMINI_API_KEY= npx vite-node scripts/make-voice.ts
+            git add -A public/voice
+            git diff --cached --quiet || git commit -q --amend --no-edit
+            git push origin HEAD:main && break
+            sleep 5
+          done
           gh workflow run deploy.yml --ref main
