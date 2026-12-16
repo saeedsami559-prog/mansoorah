@@ -55,7 +55,10 @@ export default function Technicians() {
       <Seo title={t('meta.technicians.title')} description={t('meta.technicians.description')} />
       <PageHero title={t('techs.title')} sub={t('techs.sub')} crumbs={[{ label: t('nav.technicians') }]} />
       <section className="container-x py-10">
-        <fieldset className="card mb-6 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-[auto_1fr_1fr_1fr_auto] lg:items-end">
+        <fieldset
+          data-tour-filters
+          className="card mb-6 grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-[auto_1fr_1fr_1fr_auto] lg:items-end"
+        >
           <legend className="sr-only">{t('book.filters')}</legend>
           <SlidersHorizontal className="hidden size-5 self-center text-muted lg:block" aria-hidden="true" />
           <div>

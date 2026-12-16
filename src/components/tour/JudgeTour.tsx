@@ -13,6 +13,7 @@ import {
   guideState,
   flyAndSay,
   guideTo,
+  guideSay,
   subscribeGuide,
 } from '../../lib/guide';
 
@@ -80,6 +81,18 @@ export function JudgeTour() {
     }
   });
   const timer = useRef<number>();
+  // between pages: a short card says where we go next, then Mansoor appears there (the Smart Plant Pot's order)
+  const [card, setCard] = useState(false);
+  useEffect(() => {
+    if (step == null || step === 0) return;
+    setCard(true);
+    guideSay(null);
+    const id = window.setTimeout(() => setCard(false), 1400);
+    return () => window.clearTimeout(id);
+  }, [step]);
+  useEffect(() => {
+    document.body.classList.toggle('tour-moving', card);
+  }, [card]);
 
   useEffect(() => {
     const on = () => {
@@ -133,13 +146,13 @@ export function JudgeTour() {
   // each line: find the part, bring it into view, fly there, then speak; move on when the line has been said
   useEffect(() => {
     window.clearTimeout(timer.current);
-    if (!cur || pathname !== cur.route) return;
+    if (!cur || pathname !== cur.route || card) return;
     const text = loc(cur.lines[line]);
     const sel = cur.targets[Math.min(line, cur.targets.length - 1)];
     let gone = false;
     void (async () => {
       cancelPresent(false); // a chat presentation never overlaps the tour (Mansoor stays out between lines)
-      await wait(line === 0 ? 450 : 150);
+      await wait(line === 0 ? 350 : 150);
       const el = await findTarget(sel);
       if (gone) return;
       if (el) await bringIntoView(el);
@@ -156,7 +169,7 @@ export function JudgeTour() {
       window.clearTimeout(timer.current);
       hush();
     };
-  }, [cur, line, paused, voice, lang, loc, pathname, advance]);
+  }, [cur, line, paused, voice, lang, loc, pathname, advance, card]);
 
   // Escape stops the tour
   useEffect(() => {
@@ -193,6 +206,14 @@ export function JudgeTour() {
   return (
     <>
       <GuideSpot />
+      {card && (
+        <div className="tour-card" role="status" data-tour-card>
+          <small>
+            {t('tour.nextPage')} · {step + 1}/{TOUR.length}
+          </small>
+          <b>{loc(cur.title)}</b>
+        </div>
+      )}
       <section role="region" aria-label={t('tour.label')} className="judge-bar" data-tour={cur.id}>
         <span className="jt-title">🎬 {loc(cur.title)}</span>
         <span className="jt-n">

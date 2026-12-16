@@ -108,7 +108,7 @@ export default function Services() {
         <h2 id="svc-list-title" className="sr-only">
           {t('services.title')}
         </h2>
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4" data-tour-cats>
           <Tabs
             tabs={tabs}
             value={cat}

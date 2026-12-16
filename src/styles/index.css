@@ -1451,3 +1451,60 @@
     align-self: start;
   }
 }
+
+/* the judges' tour: the card between pages */
+.tour-card {
+  position: fixed;
+  z-index: 75;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: min(320px, calc(100vw - 32px));
+  padding: 18px 26px;
+  border: 2px solid #22b573;
+  border-radius: 22px;
+  text-align: center;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 200vmax rgb(8 16 34 / 0.38),
+    var(--shadow-lg);
+  transform: translate(-50%, -50%);
+  animation: tour-card 1.4s ease both;
+  pointer-events: none;
+}
+.tour-card small {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #22b573;
+}
+.tour-card b {
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+@keyframes tour-card {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -40%) scale(0.95);
+  }
+  18%,
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -56%) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-card {
+    animation: none;
+  }
+}
+body.tour-moving .guide-spot,
+body.tour-moving .mansoor-say {
+  opacity: 0;
+  transition: opacity 0.2s;
+}

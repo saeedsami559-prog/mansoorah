@@ -14,135 +14,178 @@ export interface TourStep {
   targets: string[];
 }
 
+// One page at a time, top to bottom: the first line names the page, then each line points at one part of it.
+// Between pages a short card says where we go next (JudgeTour), then Mansoor appears there.
+type Part = [target: string, en: string, ar: string];
+const step = (id: string, route: string, title: L10n, parts: Part[]): TourStep => ({
+  id,
+  route,
+  title,
+  targets: parts.map((p) => p[0]),
+  lines: parts.map(([, en, ar]) => ({ en, ar })),
+});
+
 export const TOUR: TourStep[] = [
-  {
-    id: 'intro',
-    targets: ['#hero-title', '[data-hero-sub]'],
-    route: '/',
-    title: { en: 'What is Mansoorah?', ar: 'ما هي منصورة؟' },
-    lines: [
-      {
-        en: 'Mansoorah is an Omani platform that books verified Omani technicians to install smart-home devices and fix home tech, at one fixed price.',
-        ar: 'منصورة منصة عُمانية لحجز فنيين عُمانيين موثَّقين لتركيب أجهزة المنزل الذكي وصيانة الأجهزة، بسعر ثابت واحد.',
-      },
-      {
-        en: 'The problem: people buy smart locks and cameras, but stores do not install them, and finding a trusted technician at a clear price is hard.',
-        ar: 'المشكلة: الناس يشترون الأقفال والكاميرات الذكية، لكن المتاجر لا تركّبها، وإيجاد فني موثوق بسعر واضح أمر صعب.',
-      },
+  step('intro', '/', { en: 'What is Mansoorah?', ar: 'ما هي منصورة؟' }, [
+    [
+      '#hero-title',
+      'Welcome to Mansoorah, an Omani platform that books verified Omani technicians to install smart-home devices and fix home tech, at one fixed price.',
+      'أهلًا بكم في منصورة، منصة عُمانية لحجز فنيين عُمانيين موثَّقين لتركيب أجهزة المنزل الذكي وصيانة الأجهزة، بسعر ثابت واحد.',
     ],
-  },
-  {
-    id: 'services',
-    targets: ['[data-service]'],
-    route: '/services',
-    title: { en: 'Fixed-price services', ar: 'خدمات بأسعار ثابتة' },
-    lines: [
-      {
-        en: 'Eight services and one starter package. Every price is fixed and the same in every governorate, so there is no haggling at the door.',
-        ar: 'ثماني خدمات وباقة تأسيس واحدة. كل سعر ثابت ونفسه في كل محافظة، فلا مساومة عند الباب.',
-      },
+    [
+      '[data-hero-sub]',
+      'The problem: people buy smart locks and cameras, but stores do not install them, and finding a trusted technician at a clear price is hard.',
+      'المشكلة: الناس يشترون الأقفال والكاميرات الذكية، لكن المتاجر لا تركّبها، وإيجاد فني موثوق بسعر واضح أمر صعب.',
     ],
-  },
-  {
-    id: 'explore',
-    targets: ['[data-villa]', '[data-scenarios]'],
-    route: '/explore',
-    title: { en: 'Smart Home Explorer', ar: 'مستكشف المنزل الذكي' },
-    lines: [
-      {
-        en: 'Customers plan their smart home on an Omani villa. The sky follows the real time in Oman, and every device shows its price.',
-        ar: 'يخطط العميل لبيته الذكي على فيلا عُمانية. السماء تتبع الوقت الحقيقي في عُمان، وكل جهاز يظهر بسعره.',
-      },
-      {
-        en: 'The smart home score and the day scenarios show what each device does, like travelling in Eid or the summer heat, then the plan goes to booking or WhatsApp.',
-        ar: 'نقاط البيت الذكي والمواقف اليومية توضّح فائدة كل جهاز، مثل السفر في العيد أو حرّ الصيف، ثم تذهب الخطة إلى الحجز أو الواتساب.',
-      },
+    [
+      '[data-hero-search]',
+      'So the customer starts right here: type lock, Wi-Fi or AC, in Arabic or English, and go straight to the service.',
+      'لذلك يبدأ العميل من هنا: يكتب قفل أو واي فاي أو مكيّف، بالعربي أو الإنجليزي، ويصل للخدمة مباشرة.',
     ],
-  },
-  {
-    id: 'technicians',
-    targets: ['[data-tech]', '[data-shop]'],
-    route: '/technicians',
-    title: { en: 'Verified technicians', ar: 'فنيون موثَّقون' },
-    lines: [
-      {
-        en: 'Every technician passes ID, skills and background checks. Customers filter by service, region and rating, and see the next free slot.',
-        ar: 'كل فني يجتاز التحقق من الهوية والمهارات والسجل. يفلتر العميل حسب الخدمة والمنطقة والتقييم، ويرى أقرب موعد متاح.',
-      },
-      {
-        en: 'Here you see our team as technicians, plus example partner shops. They are clearly marked as examples, not real businesses.',
-        ar: 'هنا يظهر فريقنا كفنيين، ومعهم محلات شريكة كأمثلة، وهي معلَّمة بوضوح أنها أمثلة وليست محلات حقيقية.',
-      },
+  ]),
+  step('services', '/services', { en: 'Fixed-price services', ar: 'خدمات بأسعار ثابتة' }, [
+    [
+      'main h1',
+      'This is the services page: eight services and one starter package.',
+      'هذه صفحة الخدمات: ثماني خدمات وباقة تأسيس واحدة.',
     ],
-  },
-  {
-    id: 'profile',
-    targets: ['[data-cv]'],
-    route: '/technicians/maryam-alkindi',
-    title: { en: 'A technician profile', ar: 'ملف الفني' },
-    lines: [
-      {
-        en: 'Each profile shows experience, a short CV, certificates, areas served and reviews, so the customer knows who is coming to the house.',
-        ar: 'كل ملف يعرض الخبرة وسيرة مختصرة والشهادات والمناطق والتقييمات، فيعرف العميل من سيأتي إلى بيته.',
-      },
+    [
+      '[data-tour-cats]',
+      'Customers switch between smart home installation and tech maintenance, or search by name.',
+      'يختار العميل بين تركيب المنزل الذكي وصيانة الأجهزة، أو يبحث بالاسم.',
     ],
-  },
-  {
-    id: 'book',
-    targets: ['[data-tech-option]'],
-    route: '/book/smart-door-lock',
-    title: { en: 'Booking in about two minutes', ar: 'الحجز في دقيقتين تقريبًا' },
-    lines: [
-      {
-        en: 'Choose a technician, a date and a time, add the address and confirm. No app to download, it works in any browser and installs like an app.',
-        ar: 'تختار الفني والتاريخ والوقت، وتضيف العنوان وتؤكد. لا حاجة لتنزيل تطبيق، يعمل من أي متصفح ويُثبَّت كتطبيق.',
-      },
+    [
+      '[data-service]',
+      'Each card shows the fixed price, the time it takes and the warranty. The price is the same in every governorate, so there is no haggling at the door.',
+      'كل بطاقة تعرض السعر الثابت والمدة والضمان. والسعر نفسه في كل محافظة، فلا مساومة عند الباب.',
     ],
-  },
-  {
-    id: 'bookings',
-    targets: ['main h1'],
-    route: '/bookings',
-    title: { en: 'Track every visit', ar: 'متابعة كل زيارة' },
-    lines: [
-      {
-        en: 'Like a delivery app, the customer follows each booking: requested, confirmed, on the way and done, then rates the technician.',
-        ar: 'مثل تطبيقات التوصيل، يتابع العميل كل حجز: تم الطلب، تم التأكيد، في الطريق، تم الإنجاز، ثم يقيّم الفني.',
-      },
+    [
+      '[data-package]',
+      'And the starter package: a smart lock, a hub and smart bulbs in one visit for 55 rials instead of 65.',
+      'وباقة التأسيس: قفل ذكي ووحدة تحكم ولمبات ذكية في زيارة واحدة بـ 55 ريالًا بدلًا من 65.',
     ],
-  },
-  {
-    id: 'canvas',
-    targets: ['[data-canvas-box]', 'main h1'],
-    route: '/canvas',
-    title: { en: 'Business model', ar: 'نموذج العمل' },
-    lines: [
-      {
-        en: 'We earn a 15 to 20 percent commission on each completed booking, plus an optional Pro plan for technicians and referrals from stores.',
-        ar: 'نربح عمولة من 15 إلى 20 بالمئة من كل حجز مكتمل، مع باقة مميزة اختيارية للفنيين وإحالات من المتاجر.',
-      },
-      {
-        en: 'Starting capital is 1,500 rials from the six founders, with no loan. All yearly figures here are estimates.',
-        ar: 'رأس المال الابتدائي 1,500 ريال من المؤسسين الستة دون قرض. وكل الأرقام السنوية هنا تقديرات.',
-      },
+  ]),
+  step('explore', '/explore', { en: 'Smart Home Explorer', ar: 'مستكشف المنزل الذكي' }, [
+    [
+      '[data-villa]',
+      'This is the Smart Home Explorer: an Omani villa where the customer taps a room and sees the devices that fit it. The sky follows the real time in Oman.',
+      'هذا مستكشف المنزل الذكي: فيلا عُمانية يضغط العميل على أي غرفة فيها ويرى الأجهزة المناسبة لها، والسماء تتبع الوقت الحقيقي في عُمان.',
     ],
-  },
-  {
-    id: 'end',
-    targets: ['', ''], // at his own corner: "I am Mansoor", then goodbye and home
-    route: '/',
-    title: { en: 'Ask Mansoor', ar: 'اسأل منصور' },
-    lines: [
-      {
-        en: 'Finally, I am Mansoor, the site assistant. Ask me about prices, or say: book me security cameras, and I open the booking for you.',
-        ar: 'وأخيرًا، أنا منصور مساعد الموقع. اسألني عن الأسعار، أو قل: احجز لي كاميرات مراقبة، وأفتح لك الحجز مباشرة.',
-      },
-      {
-        en: 'Thank you for joining the Mansoorah tour. Smart living, trusted local hands.',
-        ar: 'شكرًا لمرافقتكم جولة منصورة. حياة ذكية، بأيادٍ محلية موثوقة.',
-      },
+    [
+      '[data-basket]',
+      'Every device added goes into the plan with its fixed price, and the total updates at once.',
+      'كل جهاز يضيفه يدخل في الخطة بسعره الثابت، والمجموع يتحدّث مباشرة.',
     ],
-  },
+    [
+      '[data-score-card]',
+      'The smart home score shows how complete the home is and suggests the next best device.',
+      'ونقاط البيت الذكي توضّح مدى اكتمال البيت، وتقترح أفضل جهاز تالٍ.',
+    ],
+    [
+      '[data-scenarios]',
+      'The day scenarios, like travelling in Eid or the summer heat, show what each device is for. Then the plan goes to booking or WhatsApp.',
+      'والمواقف اليومية، مثل السفر في العيد أو حرّ الصيف، توضّح فائدة كل جهاز، ثم تذهب الخطة إلى الحجز أو الواتساب.',
+    ],
+  ]),
+  step('technicians', '/technicians', { en: 'Verified technicians', ar: 'فنيون موثَّقون' }, [
+    [
+      'main h1',
+      'This is the technicians page. Every technician passes ID, skills and background checks before going live.',
+      'هذه صفحة الفنيين. كل فني يجتاز التحقق من الهوية والمهارات والسجل قبل تفعيل حسابه.',
+    ],
+    [
+      '[data-tour-filters]',
+      'Customers filter by service, region and rating, and sort by the earliest free slot.',
+      'يفلتر العميل حسب الخدمة والمنطقة والتقييم، ويرتّب حسب أقرب موعد متاح.',
+    ],
+    [
+      '[data-tech]',
+      'Each card shows the rating, the areas served and the next free slot. These technicians are our own team.',
+      'كل بطاقة تعرض التقييم والمناطق وأقرب موعد. وهؤلاء الفنيون هم فريقنا.',
+    ],
+    [
+      '[data-shop]',
+      'Partner shops appear too. They are clearly marked as examples, not real businesses.',
+      'وتظهر المحلات الشريكة أيضًا، وهي معلَّمة بوضوح أنها أمثلة وليست محلات حقيقية.',
+    ],
+  ]),
+  step('profile', '/technicians/maryam-alkindi', { en: 'A technician profile', ar: 'ملف الفني' }, [
+    [
+      '[data-tour-id]',
+      'Open any technician to see the profile: photo, rating, areas, verification and a book button.',
+      'عند فتح أي فني يظهر ملفه: الصورة والتقييم والمناطق والتحقق وزر الحجز.',
+    ],
+    [
+      '[data-cv]',
+      'A short CV with experience and certificates, so the customer knows who is coming to the house.',
+      'وسيرة مختصرة بالخبرة والشهادات، فيعرف العميل من سيأتي إلى بيته.',
+    ],
+    [
+      '[data-tour-reviews]',
+      'And the reviews from completed visits. On this prototype they are marked as samples.',
+      'وتقييمات الزيارات المكتملة، وهي في هذا النموذج معلَّمة أنها أمثلة.',
+    ],
+  ]),
+  step('book', '/book/smart-door-lock', { en: 'Booking in about two minutes', ar: 'الحجز في دقيقتين تقريبًا' }, [
+    [
+      'main h1',
+      'Now booking, for a smart door lock for example. It takes about two minutes.',
+      'الآن الحجز، لقفل باب ذكي مثلًا. يستغرق دقيقتين تقريبًا.',
+    ],
+    [
+      '[data-tech-option]',
+      'Choose a technician, then a date and a time from the free slots.',
+      'تختار الفني، ثم التاريخ والوقت من المواعيد المتاحة.',
+    ],
+    [
+      '[data-tour-summary]',
+      'The summary keeps the fixed total in view. Add the address, pay by card, Thawani or cash, and confirm.',
+      'والملخص يُبقي المجموع الثابت أمامك. تضيف العنوان، وتدفع بالبطاقة أو ثواني أو نقدًا، ثم تؤكد.',
+    ],
+  ]),
+  step('bookings', '/bookings', { en: 'Track every visit', ar: 'متابعة كل زيارة' }, [
+    ['main h1', 'After booking, everything is in My Bookings.', 'بعد الحجز، كل شيء في صفحة حجوزاتي.'],
+    [
+      '[data-stage]',
+      'Like a delivery app, each visit shows its stage: requested, confirmed, on the way and done.',
+      'مثل تطبيقات التوصيل، تظهر مرحلة كل زيارة: تم الطلب، تم التأكيد، في الطريق، تم الإنجاز.',
+    ],
+    [
+      '[data-booking]',
+      'From here the customer reschedules or cancels free up to 3 hours before, and rates the technician afterwards.',
+      'ومن هنا يغيّر العميل الموعد أو يلغي مجانًا حتى 3 ساعات قبل الزيارة، ثم يقيّم الفني بعدها.',
+    ],
+  ]),
+  step('canvas', '/canvas', { en: 'Business model', ar: 'نموذج العمل' }, [
+    ['main h1', 'Finally, the business model on one page.', 'وأخيرًا، نموذج العمل التجاري في صفحة واحدة.'],
+    [
+      '[data-canvas-box="revenue"]',
+      'We earn a 15 to 20 percent commission on each completed booking, plus an optional Pro plan for technicians and referrals from stores.',
+      'نربح عمولة من 15 إلى 20 بالمئة من كل حجز مكتمل، مع باقة مميزة اختيارية للفنيين وإحالات من المتاجر.',
+    ],
+    [
+      '[data-canvas-box="costs"]',
+      'Starting capital is 1,500 rials from the six founders, with no loan. All yearly figures here are estimates.',
+      'رأس المال الابتدائي 1,500 ريال من المؤسسين الستة دون قرض. وكل الأرقام السنوية هنا تقديرات.',
+    ],
+  ]),
+  step('end', '/', { en: 'Ask Mansoor', ar: 'اسأل منصور' }, [
+    [
+      'header [data-install]',
+      'Mansoorah also installs as an app on iPhone, iPad, Android and computers, straight from the site.',
+      'ومنصورة تُثبَّت أيضًا كتطبيق على الآيفون والآيباد وأندرويد والحاسوب، مباشرة من الموقع.',
+    ],
+    [
+      '',
+      'And I am Mansoor, the site assistant. Ask me about prices, or say: book me security cameras, and I open the booking for you.',
+      'وأنا منصور مساعد الموقع. اسألني عن الأسعار، أو قل: احجز لي كاميرات مراقبة، وأفتح لك الحجز مباشرة.',
+    ],
+    [
+      '',
+      'Thank you for joining the Mansoorah tour. Smart living, trusted local hands.',
+      'شكرًا لمرافقتكم جولة منصورة. حياة ذكية، بأيادٍ محلية موثوقة.',
+    ],
+  ]),
 ];
 
 const KEY = 'mansoorah.v1.tour';

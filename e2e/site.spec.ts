@@ -283,6 +283,7 @@ test("judges' tour: one Mansoor flies, talks in a bubble, spotlights, and goes h
   await expect(mansoor).toHaveAttribute('data-guiding', 'true');
   await page.locator('[data-tour-next]').click();
   await page.locator('[data-tour-next]').click();
+  await page.locator('[data-tour-next]').click();
   await expect(page).toHaveURL(/\/services\/?$/);
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-tour]')).toHaveCount(0);

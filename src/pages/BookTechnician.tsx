@@ -293,7 +293,7 @@ export default function BookTechnician() {
         </section>
 
         <aside aria-labelledby="summary-heading" className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-          <div className="card overflow-hidden">
+          <div className="card overflow-hidden" data-tour-summary>
             <div className="flex items-center gap-3 border-b border-line p-4">
               <ServiceArt slug={item.isPackage ? 'package' : item.slug} className="h-16 w-24 shrink-0 rounded-xl" />
               <div className="min-w-0">

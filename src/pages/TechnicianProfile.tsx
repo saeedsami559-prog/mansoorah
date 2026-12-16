@@ -36,7 +36,7 @@ export default function TechnicianProfile() {
       </div>
       <div className="container-x grid gap-8 pb-14 lg:grid-cols-[1fr_1.6fr]">
         <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-          <section className="card overflow-hidden">
+          <section className="card overflow-hidden" data-tour-id>
             <div className="hero-band h-24" aria-hidden="true" />
             <div className="relative -mt-12 px-6 pb-6">
               <Avatar
@@ -201,7 +201,7 @@ export default function TechnicianProfile() {
             </div>
           </section>
 
-          <section aria-labelledby="rv-h">
+          <section aria-labelledby="rv-h" data-tour-reviews>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <h2 id="rv-h" className="text-lg font-bold">
                 {t('techs.reviews')}

@@ -1256,7 +1256,8 @@
     "pause": "Pause",
     "play": "Continue",
     "voiceOn": "Turn the voice on",
-    "voiceOff": "Turn the voice off"
+    "voiceOff": "Turn the voice off",
+    "nextPage": "Next page"
   },
   "install": {
     "button": "Get the app",
