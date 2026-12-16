@@ -29,6 +29,25 @@ try {
   /* ignore */
 }
 
+// After a new deploy, an open tab can ask for page files that no longer exist. Reload once to get the new ones.
+window.addEventListener('vite:preloadError', (e) => {
+  try {
+    if (sessionStorage.getItem('mansoorah.reloaded')) return;
+    sessionStorage.setItem('mansoorah.reloaded', '1');
+  } catch {
+    return;
+  }
+  e.preventDefault();
+  window.location.reload();
+});
+window.setTimeout(() => {
+  try {
+    sessionStorage.removeItem('mansoorah.reloaded');
+  } catch {
+    /* ignore */
+  }
+}, 10000);
+
 const initialLang = detectLang();
 Promise.all([loadLang(initialLang), loadContent().catch(() => undefined)]).finally(() =>
   createRoot(document.getElementById('root')!).render(

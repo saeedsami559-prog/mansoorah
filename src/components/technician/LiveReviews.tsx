@@ -28,19 +28,19 @@ export function LiveReviews({ techId }: { techId: string }) {
     getSupabase().then(async (sb) => {
       if (!sb) return;
       const { data, error } = await sb.rpc('public_reviews', { p_tech: techId });
-      setRemote(error ? [] : ((data as LiveReview[] | null) ?? []));
+      setRemote(error || !Array.isArray(data) ? [] : (data as LiveReview[]));
     });
   }, [live, techId]);
 
   const list: LiveReview[] = live
     ? (remote ?? [])
     : bookings
-        .filter((b) => b.techId === techId && b.rating)
+        .filter((b) => b.techId === techId && b.rating?.stars)
         .map((b) => ({
           stars: b.rating!.stars,
-          text: b.rating!.text,
-          at: b.rating!.at,
-          name: b.customer.name.split(' ')[0],
+          text: b.rating!.text ?? '',
+          at: b.rating!.at ?? '',
+          name: (b.customer?.name ?? '').split(' ')[0],
           slug: b.slug,
         }));
 
@@ -59,13 +59,13 @@ export function LiveReviews({ techId }: { techId: string }) {
             <li key={i} className="card border-success/30 p-5" data-live-review>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-semibold">{t('reviewsLive.by', { name: r.name || '—' })}</span>
-                <span className="text-sm text-muted">{formatDate(r.at.slice(0, 10), lang)}</span>
+                <span className="text-sm text-muted">{r.at ? formatDate(String(r.at).slice(0, 10), lang) : ''}</span>
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
                 <RatingStars value={r.stars} size={14} label={t('common.outOf5', { n: r.stars })} />
                 {getService(r.slug) ? loc(getService(r.slug)!.title) : ''}
               </div>
-              {r.text && <p className="mt-3">{r.text}</p>}
+              {r.text && <p className="mt-3">{String(r.text)}</p>}
             </li>
           ))}
         </ul>
