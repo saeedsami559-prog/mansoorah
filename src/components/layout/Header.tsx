@@ -9,6 +9,7 @@ import { useToast } from '../ui/Toast';
 import { useTheme } from './theme';
 import { install, useInstall } from '../../lib/install';
 import { track } from '../../lib/track';
+import { MoreMenu, MoreMenuMobile } from './MoreMenu';
 
 const NAV: { to: string; key: TKey; end?: boolean }[] = [
   { to: '/', key: 'nav.home', end: true },
@@ -17,7 +18,6 @@ const NAV: { to: string; key: TKey; end?: boolean }[] = [
   { to: '/how-it-works', key: 'nav.howItWorks' },
   { to: '/bookings', key: 'nav.bookings' },
   { to: '/explore', key: 'nav.exploreShort' },
-  { to: '/more', key: 'more.nav' },
 ];
 
 export function Header() {
@@ -80,6 +80,9 @@ export function Header() {
                 </NavLink>
               </li>
             ))}
+            <li>
+              <MoreMenu />
+            </li>
           </ul>
         </nav>
 
@@ -191,6 +194,9 @@ export function Header() {
                   </NavLink>
                 </li>
               ))}
+              <li>
+                <MoreMenuMobile />
+              </li>
             </ul>
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3">
               {!installed && (

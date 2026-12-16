@@ -1700,3 +1700,46 @@ body.tour-moving .mansoor-say {
     animation: none;
   }
 }
+
+/* "More" menu: pops open, items rise in one after another (as in the Smart Plant Pot app) */
+.more-panel {
+  transform-origin: top var(--more-origin, right);
+  animation: more-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+[dir='rtl'] .more-panel {
+  --more-origin: left;
+}
+.more-item {
+  animation: more-rise 0.38s ease both;
+  animation-delay: calc(var(--i, 0) * 28ms + 60ms);
+}
+.more-fold.is-open {
+  animation: more-fold 0.3s ease;
+}
+@keyframes more-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+    filter: blur(4px);
+  }
+}
+@keyframes more-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(3px);
+  }
+}
+@keyframes more-fold {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .more-panel,
+  .more-item,
+  .more-fold.is-open {
+    animation: none;
+  }
+}
