@@ -223,3 +223,15 @@ begin
   end if;
   return new;
 end $$;
+
+-- ---------- Explicit API permissions ----------
+-- Needed when the project was created with "Grant API access to new tables automatically" switched off.
+-- Row-level security above still decides which rows each person can see or change.
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles to authenticated;
+grant select, insert on public.bookings to authenticated;
+grant insert on public.requests to anon, authenticated;
+grant select, update on public.requests to authenticated;
+grant select on public.catalog, public.site_content to anon, authenticated;
+grant insert, update, delete on public.catalog, public.site_content to authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
