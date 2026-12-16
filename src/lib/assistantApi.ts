@@ -100,3 +100,47 @@ export async function askOnline(
     return null;
   }
 }
+
+/** Shrinks a photo to at most 1024 px and returns it as base64 JPEG (keeps uploads small and strips location data). */
+export async function photoToBase64(file: File, max = 1024): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = url;
+    });
+    const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * s);
+    c.height = Math.round(img.naturalHeight * s);
+    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.82).split(',')[1] ?? '';
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Sends a photo and a short note to Mansoor (the `ask` function with an image). Null when the AI is not available. */
+export async function askPhoto(question: string, lang: Lang, image: string): Promise<{ text: string; actions: Action[] } | null> {
+  if (disabled || !image) return null;
+  try {
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/ask`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', apikey: SUPABASE_ANON_KEY, authorization: `Bearer ${SUPABASE_ANON_KEY}` },
+      body: JSON.stringify({ question: question.slice(0, 500), lang, history: [], image: { data: image, mime: 'image/jpeg' } }),
+      signal: AbortSignal.timeout(30_000),
+    });
+    if (res.status === 503 || res.status === 404) {
+      disabled = true;
+      return null;
+    }
+    if (!res.ok) return null;
+    const data = (await res.json()) as { answer?: unknown; actions?: unknown };
+    if (typeof data.answer !== 'string' || !data.answer.trim()) return null;
+    return { text: data.answer.trim().slice(0, 1500), actions: cleanActions(data.actions) };
+  } catch {
+    return null;
+  }
+}

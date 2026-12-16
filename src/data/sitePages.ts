@@ -1,5 +1,6 @@
 import {
   BadgeCheck,
+  Stethoscope,
   Scan,
   Box,
   Building2,
@@ -45,6 +46,7 @@ export const SITE_PAGES: { group: 'book' | 'mine' | 'learn' | 'company'; pages: 
       { id: 'quiz', to: '/quiz', label: 'quiz.nav', icon: Sparkles },
       { id: 'designer', to: '/designer', label: 'designer.nav', icon: Box },
       { id: 'ar', to: '/ar', label: 'ar.nav', icon: Scan },
+      { id: 'diagnose', to: '/diagnose', label: 'diagnose.nav', icon: Stethoscope },
       { id: 'explore', to: '/explore', label: 'nav.explore', icon: Compass },
       { id: 'canvas', to: '/canvas', label: 'nav.canvas', icon: Table2 },
     ],

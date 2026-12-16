@@ -153,6 +153,10 @@
     "ar": {
       "title": "AR device preview · Mansoorah",
       "description": "Use your camera or a photo to see a smart device on your wall before booking the installation."
+    },
+    "diagnose": {
+      "title": "Photo diagnosis by Mansoor · Mansoorah",
+      "description": "Send Mansoor a photo of a smart device or computer and get a first look, safe steps to try and the right fixed-price service."
     }
   },
   "nav": {
@@ -1754,7 +1758,8 @@
       "share": "The site link and a QR code to share.",
       "credits": "Images, fonts and licences we use.",
       "designer": "Turn a 3D villa and build a fixed-price plan room by room.",
-      "ar": "Place a device on your wall with the camera or a photo."
+      "ar": "Place a device on your wall with the camera or a photo.",
+      "diagnose": "Show Mansoor a photo of a device and get a first look."
     }
   },
   "files": {
@@ -1834,6 +1839,97 @@
       "ac": "AC controller",
       "router": "Wi-Fi router",
       "switch": "Smart switch"
+    }
+  },
+  "diagnose": {
+    "title": "Show Mansoor a photo",
+    "nav": "Photo diagnosis",
+    "sub": "Take a photo of the device that is giving trouble. Mansoor takes a first look and tells you what to try and which service fits.",
+    "addPhoto": "Tap to take or upload a photo of the device",
+    "yourPhoto": "Your photo",
+    "whatDevice": "Which device?",
+    "whatWrong": "What is wrong?",
+    "note": "Anything else? (optional)",
+    "notePh": "e.g. the light on the router is red since this morning",
+    "run": "Ask Mansoor",
+    "looking": "Mansoor is looking…",
+    "modeAi": "With a photo, Mansoor's AI takes a first look. Without the AI, you get a guided check.",
+    "modeGuided": "The AI is not switched on right now, so you get Mansoor's guided check (no AI) based on your answers.",
+    "waiting": "Waiting for your photo",
+    "waitingSub": "Pick the device and the problem, add a photo, then press Ask Mansoor.",
+    "aiTitle": "Mansoor's first look",
+    "guidedTitle": "Mansoor's guided check",
+    "badgeAi": "AI first look – not a guaranteed diagnosis",
+    "badgeGuided": "Guided check from your answers – no AI",
+    "tryFirst": "Try these first",
+    "safety": "Stay safe: never open an electrical panel, touch wiring or climb to reach a device. If something smells of burning or sparks, switch it off at the plug and call us.",
+    "suggest": "Suggested service:",
+    "book": "Book a technician",
+    "whatsapp": "Ask on WhatsApp",
+    "waMessage": "Hello Mansoorah, my {device} has a problem: {problem}. Can a technician help?",
+    "privacy": "Your photo is made smaller and sent only to answer this question. It is not saved on Mansoorah.",
+    "devices": {
+      "router": "Wi-Fi router",
+      "camera": "Camera",
+      "doorbell": "Doorbell",
+      "lock": "Smart lock",
+      "lights": "Smart lights",
+      "ac": "AC controller",
+      "computer": "Laptop or PC"
+    },
+    "symptoms": {
+      "power": "No power",
+      "offline": "Not connecting",
+      "slow": "Slow",
+      "error": "Error light or beeping",
+      "damage": "Damaged"
+    },
+    "tips": {
+      "router": [
+        "Restart the router: unplug it for 30 seconds, then plug it back in.",
+        "Check that the cable from the wall (fibre or DSL) is firmly in."
+      ],
+      "camera": [
+        "Check the camera's power adapter and cable.",
+        "Move the router closer or check the Wi-Fi signal near the camera."
+      ],
+      "doorbell": [
+        "Charge or replace the doorbell battery.",
+        "Open the doorbell app and check it is still on your Wi-Fi."
+      ],
+      "lock": [
+        "Replace the lock batteries (most locks warn before they run out).",
+        "Use the backup key or code if the lock does not respond."
+      ],
+      "lights": [
+        "Turn the wall switch off and on again; smart bulbs need power at the switch.",
+        "Re-add the bulb in its app if it shows offline."
+      ],
+      "ac": [
+        "Check the controller is in range of the AC (no wall in between).",
+        "Re-pair the controller in its app."
+      ],
+      "computer": [
+        "Restart the device and close programs you do not use.",
+        "Back up your files before any repair."
+      ]
+    },
+    "symptomTips": {
+      "power": [
+        "Try a different socket you know works."
+      ],
+      "offline": [
+        "Forget the Wi-Fi network on the device and join it again."
+      ],
+      "slow": [
+        "Note the speed with a speed-test app to show the technician."
+      ],
+      "error": [
+        "Take a short video of the light or sound for the technician."
+      ],
+      "damage": [
+        "Stop using it and keep it unplugged until it is checked."
+      ]
     }
   }
 }
