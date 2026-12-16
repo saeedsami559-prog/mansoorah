@@ -529,7 +529,11 @@
     },
     "loginTitle": "Log in to confirm your booking",
     "loginText": "Your booking is saved to your account, so you can see, reschedule or cancel it from any device.",
-    "saveError": "We couldn't save your booking. Please check your connection and try again."
+    "saveError": "We couldn't save your booking. Please check your connection and try again.",
+    "errSignedOut": "Your session ended. Please sign in again, then confirm the booking.",
+    "errPrice": "This service’s price was just updated. Please reload the page and check the new price.",
+    "errService": "This service is not taking bookings right now. Please pick another one.",
+    "errOther": "We couldn't save the booking ({reason}). Please try again, or book on WhatsApp."
   },
   "success": {
     "title": "Booking confirmed!",

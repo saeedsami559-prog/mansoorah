@@ -177,17 +177,30 @@ export default function BookConfirm() {
       createdAt: toISODate(now),
     };
     // Retry with a fresh ID in the rare case it is already used by another customer.
+    let why = '';
     for (let attempt = 0; attempt < 4; attempt++) {
       const id = newBookingId(now, Math.random, taken);
       taken.push(id);
-      if (await addBooking({ ...base, id })) {
+      const res = await addBooking({ ...base, id });
+      if (res === true) {
         setDraft(null);
         track('booking_confirmed', { slug: item.slug, payment: v.payment, total: base.total });
         navigate(`/booking/${id}/success`);
         return;
       }
+      why = res;
+      if (res !== 'duplicate') break;
     }
-    toast(t('confirm.saveError'), 'info');
+    track('booking_failed', { slug: item.slug, reason: why.slice(0, 80) });
+    if (why === 'signedOut') {
+      toast(t('confirm.errSignedOut'), 'info');
+      navigate(`/login?next=${encodeURIComponent(`/book/${item.slug}/confirm`)}`);
+      return;
+    }
+    if (why === 'price') return toast(t('confirm.errPrice'), 'info');
+    if (why === 'service') return toast(t('confirm.errService'), 'info');
+    if (why === 'offline' || why === 'duplicate') return toast(t('confirm.saveError'), 'info');
+    toast(t('confirm.errOther', { reason: why }), 'info');
   };
 
   const errorCount = Object.keys(errors).length;

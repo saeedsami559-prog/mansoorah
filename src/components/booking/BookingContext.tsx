@@ -14,7 +14,8 @@ interface BookingState {
   bookings: Booking[];
   /** True while bookings are being fetched from the server. */
   syncing: boolean;
-  addBooking: (b: Booking) => Promise<boolean>;
+  /** true when saved; otherwise why it failed ('signedOut', 'duplicate', 'price', 'service', or the database message). */
+  addBooking: (b: Booking) => Promise<true | string>;
   updateBooking: (id: string, patch: Partial<Booking>) => Promise<boolean>;
   getBooking: (id: string | undefined) => Booking | undefined;
 }
@@ -160,7 +161,10 @@ export function BookingProvider({ children }: { children: ReactNode }) {
         return true;
       }
       const sb = await getSupabase();
-      if (!sb || !user) return false;
+      if (!sb) return 'offline';
+      if (!user) return 'signedOut';
+      const { data: auth } = await sb.auth.getSession();
+      if (!auth.session) return 'signedOut';
       const { error } = await sb.from('bookings').insert({
         id: b.id,
         user_id: user.id,
@@ -173,7 +177,14 @@ export function BookingProvider({ children }: { children: ReactNode }) {
         payment: b.payment,
         customer: b.customer,
       });
-      if (error) return false;
+      if (error) {
+        console.warn('[booking] insert failed', error);
+        if (error.code === '23505') return 'duplicate';
+        if (/Price mismatch/i.test(error.message)) return 'price';
+        if (/Unknown or inactive service/i.test(error.message)) return 'service';
+        if (error.code === '42501' || /row-level security|JWT/i.test(error.message)) return 'signedOut';
+        return error.message || 'unknown';
+      }
       setRemote((list) => [b, ...list]);
       return true;
     },
