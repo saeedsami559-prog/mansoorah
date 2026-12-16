@@ -278,7 +278,7 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-modal="false"
       aria-labelledby="assistant-title"
-      className="pop-in fixed end-3 bottom-[4.25rem] z-[57] flex h-[min(78dvh,600px)] w-[min(calc(100vw-1.5rem),390px)] flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-[var(--shadow-lg)] lg:bottom-24"
+      className="pop-in fixed end-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-[57] flex h-[min(78dvh,600px)] w-[min(calc(100vw-1.5rem),390px)] flex-col overflow-hidden rounded-[22px] border border-line bg-surface shadow-[var(--shadow-lg)] xl:bottom-24"
       data-assistant
     >
       <header className="flex items-center gap-3 bg-gradient-to-br from-[#0B2C6E] to-[#1C5AA6] px-4 py-3 text-white">

@@ -227,7 +227,7 @@ export function AssistantLauncher() {
         }}
         aria-expanded={open}
         aria-label={open ? t('assistant.close') : t('assistant.open')}
-        className={`mansoor-launcher fixed end-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] ${guiding ? 'z-[62]' : 'z-[56]'} ${open ? 'max-lg:hidden' : ''} grid size-14 cursor-pointer place-items-center rounded-full bg-gradient-to-br from-[#1C5AA6] to-[#0B2C6E] text-white shadow-[var(--shadow-lg)] ring-4 ring-white/70 lg:bottom-6 [:root[data-theme=dark]_&]:ring-[#0f1d36] ${flying ? 'is-flying' : ''} ${guiding ? 'is-guiding' : ''}`}
+        className={`mansoor-launcher fixed end-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] ${guiding ? 'z-[62]' : 'z-[56]'} ${open ? 'max-xl:hidden' : ''} grid size-14 cursor-pointer place-items-center rounded-full bg-gradient-to-br from-[#1C5AA6] to-[#0B2C6E] text-white shadow-[var(--shadow-lg)] ring-4 ring-white/70 xl:bottom-6 [:root[data-theme=dark]_&]:ring-[#0f1d36] ${flying ? 'is-flying' : ''} ${guiding ? 'is-guiding' : ''}`}
         data-testid="assistant-launcher"
         data-guiding={guiding ? 'true' : undefined}
         data-point={guiding && !flying ? (spot?.dir ?? undefined) : undefined}

@@ -35,7 +35,7 @@ export function Layout() {
     track('page_view', { path: pathname });
   }, [pathname, hash]);
   return (
-    <div className="app-shell flex min-h-dvh flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <div className="app-shell flex min-h-dvh flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] xl:pb-0">
       <a
         href="#main"
         className="skip-link"
