@@ -307,7 +307,7 @@ test('get the app: install sheet, device steps, and the app layout from the home
   await expect(page.locator('[data-app-home]')).toBeVisible();
   await expect(page.locator('footer')).toHaveCount(0);
   await expect(page.locator('[data-install]:visible')).toHaveCount(0);
-  await expect(page.locator('[data-bottom-tabs] li')).toHaveCount(5);
+  await expect(page.locator('[data-bottom-tabs] li')).toHaveCount(6);
 });
 
 test('share page: the link and a QR code for this address', async ({ page }) => {
