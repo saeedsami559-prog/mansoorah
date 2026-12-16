@@ -362,6 +362,28 @@ language sql stable security definer set search_path = public as $$
 $$;
 grant execute on function public.public_stats() to anon, authenticated;
 
+-- ---------- Web push: each device that turned alerts on (the push function sends to them) ----------
+create table if not exists public.push_subscriptions (
+  endpoint text primary key,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  p256dh text not null,
+  auth text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.push_subscriptions enable row level security;
+drop policy if exists "own push read" on public.push_subscriptions;
+create policy "own push read" on public.push_subscriptions
+  for select using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "own push insert" on public.push_subscriptions;
+create policy "own push insert" on public.push_subscriptions
+  for insert with check (user_id = auth.uid());
+drop policy if exists "own push update" on public.push_subscriptions;
+create policy "own push update" on public.push_subscriptions
+  for update using (user_id = auth.uid()) with check (user_id = auth.uid());
+drop policy if exists "own push delete" on public.push_subscriptions;
+create policy "own push delete" on public.push_subscriptions
+  for delete using (user_id = auth.uid());
+
 -- ---------- Admin-only files (the pitch deck): private bucket, admin account only ----------
 insert into storage.buckets (id, name, public, file_size_limit)
 values ('admin-files', 'admin-files', false, 52428800)

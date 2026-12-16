@@ -28,6 +28,7 @@ import { getRegion, getWilayat } from '../data/regions';
 import { formatDate, formatSlot } from '../lib/format';
 import { whatsappLink } from '../lib/whatsapp';
 import { track } from '../lib/track';
+import { sendPush } from '../lib/push';
 
 const FIRST = [
   { en: 'Ahmed', ar: 'أحمد' },
@@ -109,6 +110,7 @@ export default function TechDashboard() {
       if (next === 'done') Object.assign(row, { status: 'completed', completed_at: patch.completedAt });
       const { error } = await sb.from('bookings').update(row).eq('id', b.id);
       if (error) return toast(t('bookings.updateError'), 'info');
+      void sendPush(b.id, next);
     }
     setJobs((l) => l.map((j) => (j.id === b.id ? { ...j, ...patch } : j)));
     toast(

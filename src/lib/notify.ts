@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { readJSON, writeJSON } from './storage';
+import { subscribePush } from './push';
 
 /** Booking alerts on this device (system notifications through the service worker). */
 export type NotifyState = 'unsupported' | 'off' | 'on' | 'denied';
@@ -17,6 +18,7 @@ export async function enableNotify(): Promise<NotifyState> {
   if (notifyState() === 'unsupported') return 'unsupported';
   const p = await Notification.requestPermission();
   writeJSON(KEY, p === 'granted');
+  if (p === 'granted') void subscribePush();
   listeners.forEach((l) => l());
   return notifyState();
 }

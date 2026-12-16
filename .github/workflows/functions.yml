@@ -1,6 +1,6 @@
 name: Supabase functions
 
-# Deploys the AI chat (ask) and voice (tts) edge functions to Supabase.
+# Deploys the AI chat (ask), voice (tts) and web push (push) edge functions to Supabase.
 # Needs one repository secret: SUPABASE_ACCESS_TOKEN (supabase.com/dashboard/account/tokens).
 # The GEMINI_API_KEY repository secret is copied into Supabase secrets, never into the site.
 on:
@@ -44,16 +44,17 @@ jobs:
         if: steps.token.outputs.ok == 'true' && env.GEMINI_API_KEY != ''
         run: supabase secrets set --project-ref "$PROJECT_REF" GEMINI_API_KEY="$GEMINI_API_KEY"
 
-      - name: Deploy ask and tts
+      - name: Deploy ask, tts and push
         if: steps.token.outputs.ok == 'true'
         run: |
           supabase functions deploy ask --project-ref "$PROJECT_REF" --no-verify-jwt
           supabase functions deploy tts --project-ref "$PROJECT_REF" --no-verify-jwt
+          supabase functions deploy push --project-ref "$PROJECT_REF" --no-verify-jwt
 
       - name: Check they answer
         if: steps.token.outputs.ok == 'true'
         run: |
-          for f in ask tts; do
+          for f in ask tts push; do
             code=$(curl -s -o /dev/null -w '%{http_code}' -X OPTIONS "https://$PROJECT_REF.supabase.co/functions/v1/$f")
             echo "$f -> $code"
           done

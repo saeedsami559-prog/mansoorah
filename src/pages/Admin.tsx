@@ -34,6 +34,8 @@ import { STAGES, stageOf, type Booking, type BookingStage, type BookingStatus } 
 import AdminEditor from './AdminEditor';
 import AdminInsights from './AdminInsights';
 import AdminFiles from './AdminFiles';
+import AdminPush from './AdminPush';
+import { sendPush } from '../lib/push';
 
 interface Profile {
   id: string;
@@ -113,6 +115,7 @@ export default function Admin() {
     const { error } = await sb.from('bookings').update(patch).eq('id', id);
     if (error) return toast(t('bookings.updateError'), 'info');
     setBookings((l) => l.map((b) => (b.id === id ? { ...b, status, stage: status === 'completed' ? 'done' : b.stage } : b)));
+    if (status === 'completed') void sendPush(id, 'done');
     toast(t('admin.updated'));
   };
 
@@ -124,6 +127,7 @@ export default function Admin() {
     const { error } = await sb.from('bookings').update(patch).eq('id', id);
     if (error) return toast(t('bookings.updateError'), 'info');
     setBookings((l) => l.map((b) => (b.id === id ? { ...b, stage, status: stage === 'done' ? 'completed' : b.status } : b)));
+    void sendPush(id, stage);
     toast(t('admin.updated'));
   };
 
@@ -444,7 +448,12 @@ export default function Admin() {
               </table>
             ))}
 
-          {tab === 'editor' && <AdminEditor />}
+          {tab === 'editor' && (
+            <>
+              <AdminEditor />
+              <AdminPush />
+            </>
+          )}
 
           {tab === 'files' && <AdminFiles />}
 

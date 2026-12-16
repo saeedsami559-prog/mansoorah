@@ -1977,5 +1977,19 @@
       "wusta": "Al Wusta",
       "dhofar": "Dhofar"
     }
+  },
+  "push": {
+    "title": "Push alerts (site closed)",
+    "checking": "Checking the push function…",
+    "ready": "Ready: customers who turn on alerts get a push when you or the technician move their booking.",
+    "notReady": "Not set up yet. Alerts still work while the site is open; for alerts with the site closed:",
+    "step1": "Press “Make keys” below (they are made in your browser).",
+    "step2": "Add the three values as secrets in Supabase:",
+    "secretsLink": "Edge Functions → Secrets",
+    "step3": "Run the “Supabase functions” workflow on GitHub (it deploys the push function).",
+    "make": "Make keys",
+    "copy": "Copy",
+    "copied": "Copied.",
+    "privateNote": "Keep the private key secret: paste it only into Supabase secrets, never into chat or code."
   }
 }
