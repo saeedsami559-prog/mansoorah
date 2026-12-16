@@ -48,6 +48,25 @@ window.setTimeout(() => {
   }
 }, 10000);
 
+// After the first page has loaded, fetch the other pages quietly so moving between them is instant.
+window.addEventListener('load', () => {
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (conn?.saveData) return;
+  const idle = (cb: () => void) =>
+    'requestIdleCallback' in window ? window.requestIdleCallback(cb, { timeout: 4000 }) : globalThis.setTimeout(cb, 2500);
+  window.setTimeout(
+    () =>
+      idle(() => {
+        const pages = import.meta.glob(['./pages/*.tsx', '!./pages/Admin*.tsx']);
+        void Object.values(pages).reduce<Promise<unknown>>(
+          (p, load) => p.then(() => load().catch(() => undefined)),
+          Promise.resolve(),
+        );
+      }),
+    1500,
+  );
+});
+
 const initialLang = detectLang();
 Promise.all([loadLang(initialLang), loadContent().catch(() => undefined)]).finally(() =>
   createRoot(document.getElementById('root')!).render(

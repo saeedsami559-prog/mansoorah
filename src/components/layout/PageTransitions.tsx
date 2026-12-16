@@ -7,7 +7,7 @@ type VTDocument = Document & { startViewTransition?: (cb: () => Promise<void> | 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 /** Resolves once the lazy page has replaced the loading placeholder (or after `max` ms). */
-function pageReady(max = 900): Promise<void> {
+function pageReady(max = 350): Promise<void> {
   const start = performance.now();
   return new Promise((resolve) => {
     const tick = () => {
@@ -31,6 +31,8 @@ export function PageTransitions() {
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      // Phones and the installed app keep instant page changes (the app has its own light page animation).
+      if (document.documentElement.classList.contains('is-app') || window.matchMedia('(pointer: coarse)').matches) return;
       const a = (e.target as Element | null)?.closest?.('a');
       if (!a || !a.href || a.target === '_blank' || a.hasAttribute('download') || a.dataset.noTransition != null) return;
       const url = new URL(a.href, location.href);

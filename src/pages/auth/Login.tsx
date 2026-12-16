@@ -4,7 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { AlertCircle, LogIn, Mail } from 'lucide-react';
+import { AlertCircle, ArrowRight, LogIn, Mail } from 'lucide-react';
 import { useI18n, type TKey } from '../../i18n';
 import { Seo } from '../../components/layout/Seo';
 import { Field, describedBy } from '../../components/ui/Field';
@@ -28,7 +28,7 @@ export default function Login() {
   const toast = useToast();
   const { signIn, live } = useAuth();
   const [params] = useSearchParams();
-  const next = safeNext(params.get('next'), '/bookings');
+  const next = safeNext(params.get('next'), params.get('welcome') ? '/' : '/bookings');
   const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
@@ -66,6 +66,18 @@ export default function Login() {
           }}
         >
           🎬 {t('tour.start')}
+        </button>
+        <button
+          type="button"
+          className="btn btn-ghost mt-2 w-full cursor-pointer"
+          data-guest
+          onClick={() => {
+            track('guest_enter');
+            navigate(safeNext(params.get('next'), '/'), { replace: true });
+          }}
+        >
+          {t('auth.guest')}
+          <ArrowRight className="flip-rtl size-4" aria-hidden="true" />
         </button>
         <div aria-live="assertive">
           {formError && (

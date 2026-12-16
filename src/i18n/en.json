@@ -1225,7 +1225,8 @@
       "s2": "governorates covered",
       "s3": "same price in every region",
       "demo": "This is a student project demo: example technicians and shops are clearly marked as examples."
-    }
+    },
+    "guest": "Continue without signing in"
   },
   "legal": {
     "privacyTitle": "Privacy Notice",
