@@ -6,6 +6,9 @@ import { useI18n } from '../../i18n';
 import { InstallPrompt } from './InstallPrompt';
 import { track } from '../../lib/track';
 import { ErrorBoundary } from './ErrorBoundary';
+import { BottomTabs } from './BottomTabs';
+import { OfflineNotice } from './OfflineNotice';
+import { AssistantLauncher } from '../assistant/AssistantLauncher';
 import { Link } from 'react-router-dom';
 
 function PageFallback() {
@@ -26,7 +29,7 @@ export function Layout() {
     track('page_view', { path: pathname });
   }, [pathname, hash]);
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       <a
         href="#main"
         className="skip-link"
@@ -37,6 +40,7 @@ export function Layout() {
       >
         {t('common.skip')}
       </a>
+      <OfflineNotice />
       <Header />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">
         <ErrorBoundary
@@ -57,6 +61,8 @@ export function Layout() {
       </main>
       <Footer />
       <InstallPrompt />
+      <AssistantLauncher />
+      <BottomTabs />
     </div>
   );
 }

@@ -30,7 +30,7 @@ export function InstallPrompt() {
   };
   return (
     <div
-      className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-lg)]"
+      className="fixed inset-x-3 bottom-[5.5rem] z-50 lg:bottom-3 mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-lg)]"
       role="dialog"
       aria-label={t('common.installApp')}
     >

@@ -190,7 +190,8 @@
     "notNow": "Not now",
     "consentLive": "Your details are sent securely to Mansoorah and used only to handle your request. See our Privacy Notice.",
     "sendError": "We couldn't send this right now. Please try again, or use WhatsApp.",
-    "refresh": "Refresh"
+    "refresh": "Refresh",
+    "offline": "You're offline. Pages you've opened still work; bookings will save once you're back online."
   },
   "categories": {
     "smart": "Smart Installations",
@@ -295,7 +296,7 @@
     "techs": {
       "eyebrow": "Featured technicians",
       "title": "Meet some of our specialists",
-      "sub": "Fictional profiles for the prototype – illustrated avatars, sample ratings.",
+      "sub": "Demo profiles of the Mansoorah team – illustrated avatars, sample ratings.",
       "prev": "Previous technicians",
       "next": "Next technicians"
     },
@@ -574,7 +575,7 @@
   },
   "techs": {
     "title": "Verified Omani Technicians",
-    "sub": "Every technician passes ID, background and skills checks. Profiles below are fictional for the prototype.",
+    "sub": "Every technician passes ID, background and skills checks. These demo profiles belong to the Mansoorah team; ratings are sample figures.",
     "filterService": "Service",
     "filterRegion": "Region",
     "filterRating": "Minimum rating",
@@ -601,7 +602,7 @@
     "chooseService": "Choose a service to book with {name}",
     "weeksAgo": "{n} weeks ago",
     "weekAgo": "1 week ago",
-    "fictional": "Fictional profile (prototype)",
+    "fictional": "Demo profile – Mansoorah team member",
     "notFound": "We couldn’t find this technician."
   },
   "join": {
@@ -889,7 +890,8 @@
     "doneTitle": "Message ready",
     "doneText": "Choose how to send it:",
     "waMessage": "Message to Mansoorah\nName: {name}\nMobile: {phone}\nTopic: {topic}\n\n{message}",
-    "errMessage": "Please write a short message (at least 10 characters)."
+    "errMessage": "Please write a short message (at least 10 characters).",
+    "refLine": "Reference number: {ref}"
   },
   "auth": {
     "welcomeBack": "Welcome Back!",
@@ -1031,5 +1033,63 @@
     "kindRetail": "Retail partner",
     "kindLandlord": "Property partner",
     "kindContact": "Contact message"
+  },
+  "assistant": {
+    "title": "Mansoorah Assistant",
+    "open": "Ask Mansoorah Assistant",
+    "close": "Close assistant",
+    "placeholder": "Ask about prices, services, booking…",
+    "send": "Send",
+    "voice": "Speak your question",
+    "listening": "Listening…",
+    "clear": "New chat",
+    "online": "AI connected",
+    "offline": "Quick answers",
+    "thinking": "Typing…",
+    "you": "You",
+    "intro": "Hi! I'm the Mansoorah Assistant. Ask me about our services, prices, areas or how booking works.",
+    "disclaimer": "Answers come from Mansoorah's published prices and policies. For anything else, our team replies on WhatsApp.",
+    "greeting": "Hello and welcome! How can I help with your smart home today?",
+    "thanks": "You're welcome! Anything else I can help with?",
+    "serviceLine": "{service}: {price} fixed price, about {duration}, warranty {warranty}.",
+    "serviceMore": "The price is the same whichever technician you choose, and there are no hidden fees.",
+    "partsNote": "Spare parts, if needed, are quoted before any work.",
+    "package": "{name}: smart lock + hub + up to 4 smart bulbs configured in one visit for {price} (instead of {separate} booked separately).",
+    "prices": "Every service has one fixed price, with no VAT added:",
+    "book": "Booking takes about two minutes: pick a service, choose a verified technician and a time, add your address and confirm. No app needed.",
+    "cancel": "You can cancel or reschedule free of charge up to {hours} hours before the visit, from My Bookings.",
+    "payment": "You can pay by OmanNet debit card, credit card, Thawani wallet, or cash when the job is done. On this prototype no real payment is taken.",
+    "vat": "Prices are final. VAT is not added, because Mansoorah is below Oman's VAT registration threshold.",
+    "warranty": "The work is covered for 7 days. If something we installed or fixed isn't right, the technician comes back at no extra cost.",
+    "regions": "We currently serve: {regions}.",
+    "regionTechs": "In {region} we have {count} technicians: {names}.",
+    "technicians": "Every technician passes ID verification, a background check, a skills test and a short training before going live. You can compare profiles, skills and ratings.",
+    "join": "Technicians get steady jobs at published prices with weekly payouts. Mansoorah keeps {min}%–{max}% of each completed booking, and the optional Pro plan costs {pro} a month.",
+    "partner": "Stores can refer buyers with an \"Install with Mansoorah\" QR card and earn a referral commission; landlords get bulk installations and maintenance plans on one invoice.",
+    "contact": "Our team replies on WhatsApp Saturday to Thursday, 8:00–20:00.",
+    "hours": "We work Saturday to Thursday, {open}–{close}, with limited afternoon slots on Friday.",
+    "unknown": "I'm not sure about that one. I can answer questions about services, prices, booking, areas and policies, or you can ask our team on WhatsApp.",
+    "suggestions": [
+      "How much is a smart lock installation?",
+      "My Wi-Fi is weak upstairs",
+      "Which areas do you cover?",
+      "Can I cancel my booking?",
+      "How do I pay?"
+    ],
+    "aNav": {
+      "book": "Book now",
+      "service": "View details",
+      "services": "All services",
+      "technicians": "See technicians",
+      "join": "Join as a technician",
+      "partners": "Partners",
+      "contact": "Contact page",
+      "cancellation": "Cancellation policy",
+      "faq": "FAQ",
+      "bookings": "My Bookings",
+      "whatsapp": "Ask on WhatsApp"
+    },
+    "waMessage": "Hello Mansoorah, I have a question: {q}",
+    "aiError": "The AI is busy right now, so here is a quick answer instead."
   }
 }

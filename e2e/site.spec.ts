@@ -212,3 +212,24 @@ test('no broken internal links, consistent prices, no lorem ipsum', async ({ pag
   expect(seen.size).toBeGreaterThan(30);
   for (const [slug, set] of Object.entries(prices)) expect([slug, set.size]).toEqual([slug, 1]);
 });
+
+test('assistant answers from site data and links to booking (EN + AR)', async ({ page }) => {
+  await setLang(page, 'en');
+  await page.goto('./');
+  await page.getByTestId('assistant-launcher').click();
+  const panel = page.locator('[data-assistant]');
+  await expect(panel.getByRole('heading', { name: 'Mansoorah Assistant' })).toBeVisible();
+  await panel.getByRole('button', { name: 'How much is a smart lock installation?' }).click();
+  await expect(panel.locator('[data-msg="assistant"]').last()).toContainText('25 OMR');
+  await panel.getByRole('button', { name: /Book now/ }).click();
+  await expect(page).toHaveURL(/\/book\/smart-door-lock$/);
+
+  await page.getByRole('button', { name: 'التبديل إلى العربية' }).click();
+  await page.getByTestId('assistant-launcher').click();
+  await panel.getByRole('button', { name: 'محادثة جديدة' }).click();
+  await panel.getByLabel('اسأل عن الأسعار أو الخدمات أو الحجز…').fill('عندكم فنيين في صلالة؟');
+  await panel.getByRole('button', { name: 'إرسال' }).click();
+  await expect(panel.locator('[data-msg="assistant"]').last()).toContainText('علي المسعودي');
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+});

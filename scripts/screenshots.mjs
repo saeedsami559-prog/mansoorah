@@ -54,7 +54,7 @@ for (const lang of LANGS) {
           const t = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 2, 12);
           localStorage.setItem(
             'mansoorah.v1.draft',
-            JSON.stringify({ slug: 'smart-door-lock', techId: 'hamed-alhinai', date: iso(t), slot: '18:00' }),
+            JSON.stringify({ slug: 'smart-door-lock', techId: 'said-albalushi', date: iso(t), slot: '18:00' }),
           );
         } catch {
           /* storage unavailable */

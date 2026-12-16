@@ -75,19 +75,19 @@ describe('slot availability', () => {
   });
   it('limits Fridays to afternoon slots', () => {
     const friday = '2026-12-04';
-    expect(slotState('hamed-alhinai', friday, '09:00', now)).toBe('closed');
-    expect(slotState('hamed-alhinai', friday, '11:00', now)).toBe('closed');
-    expect(['available', 'booked']).toContain(slotState('hamed-alhinai', friday, '16:00', now));
+    expect(slotState('said-albalushi', friday, '09:00', now)).toBe('closed');
+    expect(slotState('said-albalushi', friday, '11:00', now)).toBe('closed');
+    expect(['available', 'booked']).toContain(slotState('said-albalushi', friday, '16:00', now));
   });
   it('blocks same-day slots inside the 2-hour lead time', () => {
     const late = new Date(2026, 11, 1, 13, 0);
-    expect(slotState('hamed-alhinai', '2026-12-01', '09:00', late)).toBe('past');
-    expect(slotState('hamed-alhinai', '2026-12-01', '14:00', late)).toBe('past');
-    expect(slotState('hamed-alhinai', '2026-12-01', '16:00', late)).not.toBe('past');
+    expect(slotState('said-albalushi', '2026-12-01', '09:00', late)).toBe('past');
+    expect(slotState('said-albalushi', '2026-12-01', '14:00', late)).toBe('past');
+    expect(slotState('said-albalushi', '2026-12-01', '16:00', late)).not.toBe('past');
   });
   it('is deterministic and leaves most slots open', () => {
-    const a = availableSlots('khalid-alkindi', '2026-12-02', now);
-    const b = availableSlots('khalid-alkindi', '2026-12-02', now);
+    const a = availableSlots('omar-albalushi', '2026-12-02', now);
+    const b = availableSlots('omar-albalushi', '2026-12-02', now);
     expect(a).toEqual(b);
     const total = TECHNICIANS.flatMap((t) => bookingDays(now).flatMap((d) => SLOTS.map((s) => slotState(t.id, d.iso, s, now))));
     const booked = total.filter((s) => s === 'booked').length;
@@ -95,8 +95,8 @@ describe('slot availability', () => {
     expect(booked / total.length).toBeLessThan(0.35);
   });
   it('rejects unknown or unavailable slots', () => {
-    expect(isSlotBookable('hamed-alhinai', '2026-12-02', '10:30', now)).toBe(false);
-    expect(isSlotBookable('hamed-alhinai', '2026-12-04', '09:00', now)).toBe(false);
+    expect(isSlotBookable('said-albalushi', '2026-12-02', '10:30', now)).toBe(false);
+    expect(isSlotBookable('said-albalushi', '2026-12-04', '09:00', now)).toBe(false);
   });
   it('applies the 3-hour free cancellation rule', () => {
     expect(canCancelFree('2026-12-01', '14:00', 3, new Date(2026, 11, 1, 10, 0))).toBe(true);
@@ -146,8 +146,8 @@ describe('calendar export', () => {
 });
 
 describe('technicians', () => {
-  it('has 10 fictional technicians with valid skills', () => {
-    expect(TECHNICIANS).toHaveLength(10);
+  it('has the 6 team members as technicians with valid skills', () => {
+    expect(TECHNICIANS).toHaveLength(6);
     const slugs = new Set(SERVICES.map((s) => s.slug));
     for (const t of TECHNICIANS) for (const s of t.skills) expect(slugs.has(s)).toBe(true);
   });

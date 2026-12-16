@@ -45,9 +45,11 @@ export default function Contact() {
   const err = (k?: string) => (k ? t(k as TKey) : undefined);
 
   const onSubmit = async (v: Values) => {
-    const msg = t('contact.waMessage', { name: v.name, phone: formatOmaniPhone(v.phone), topic: v.topic, message: v.message });
+    // Support reference number, as in the team's Smart Plant Pot support form.
+    const ref = `MNS-SUP-${String(Math.floor(Math.random() * 9000) + 1000)}`;
+    const msg = `${t('contact.refLine', { ref })}\n${t('contact.waMessage', { name: v.name, phone: formatOmaniPhone(v.phone), topic: v.topic, message: v.message })}`;
     writeJSON('contact', { ...v, at: new Date().toISOString() });
-    if (!(await submitRequest('contact', { ...v }, user?.id))) {
+    if (!(await submitRequest('contact', { ...v, ref }, user?.id))) {
       toast(t('common.sendError'), 'info');
       return;
     }

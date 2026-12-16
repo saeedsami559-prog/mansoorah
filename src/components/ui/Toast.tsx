@@ -29,7 +29,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         role="status"
         aria-live="polite"
         aria-label={t('toast.region')}
-        className="pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4"
+        className="pointer-events-none fixed inset-x-0 bottom-[5.5rem] z-[60] lg:bottom-4 flex flex-col items-center gap-2 px-4"
       >
         {items.map((item) => (
           <div

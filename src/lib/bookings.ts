@@ -78,7 +78,7 @@ export function sampleBookings(now = new Date()): Booking[] {
     {
       id: `MNS-${year}-0417`,
       slug: 'wifi-network',
-      techId: 'khalid-alkindi',
+      techId: 'omar-albalushi',
       date: relativeISO(3, now),
       slot: '11:00',
       status: 'upcoming',
@@ -91,7 +91,7 @@ export function sampleBookings(now = new Date()): Booking[] {
     {
       id: `MNS-${year}-0392`,
       slug: 'smart-door-lock',
-      techId: 'hamed-alhinai',
+      techId: 'said-albalushi',
       date: relativeISO(-4, now),
       slot: '16:00',
       status: 'completed',
