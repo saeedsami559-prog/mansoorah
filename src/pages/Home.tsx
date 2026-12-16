@@ -27,7 +27,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useI18n } from '../i18n';
-import { startTour } from '../data/tour';
+import { startPresentation, startTour } from '../data/tour';
 import { Seo } from '../components/layout/Seo';
 import { ArchesMotif, HouseLineArt } from '../components/layout/OmaniMotif';
 import { ButtonLink, ExternalButton, RatingStars, SectionHeading } from '../components/ui/primitives';
@@ -100,6 +100,18 @@ function Hero() {
               }}
             >
               🎬 {t('tour.start')}
+            </button>
+            <button
+              type="button"
+              className="btn btn-lg cursor-pointer border-2 border-white/40 bg-transparent text-white hover:bg-white/10"
+              title={t('tour.presentSub')}
+              data-present-start
+              onClick={() => {
+                track('tour_start', { from: 'present' });
+                startPresentation();
+              }}
+            >
+              🖥️ {t('tour.present')}
             </button>
           </div>
           <ul className="mt-8 flex list-none flex-wrap gap-x-6 gap-y-3 p-0">

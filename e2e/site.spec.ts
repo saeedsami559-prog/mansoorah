@@ -321,6 +321,7 @@ test('live tracking: the sample trip moves and counts down', async ({ page }) =>
   await setLang(page, 'en');
   await page.goto('./track/sample');
   await expect(page.locator('[data-track-map]')).toBeVisible();
+  await page.locator('[data-map-drawn]').click(); // the drawn map (the real one needs map tiles from the internet)
   const dot = page.locator('[data-track-dot]');
   const before = await dot.getAttribute('transform');
   await page.waitForTimeout(1500);
@@ -353,4 +354,27 @@ test('technician dashboard preview: accept, start the trip, complete', async ({ 
   await expect(card).toHaveAttribute('data-job-stage', 'on_the_way');
   await card.locator('[data-job-advance]').click();
   await expect(card).toHaveAttribute('data-job-stage', 'done');
+});
+
+test('new showcase pages: 3D designer, AR preview, photo diagnosis, live dashboard', async ({ page }) => {
+  await page.goto('designer');
+  await page.locator('[data-designer-idea="smart-door-lock"]').click();
+  await page.locator('[data-room-tab="kitchen"]').click();
+  await page.locator('[data-designer-idea="iot-hub"]').click();
+  await page.locator('[data-designer-idea="smart-lighting"]').click();
+  await expect(page.locator('[data-designer-pkg]')).toBeVisible(); // lock + hub + lighting = starter package
+  await expect(page.locator('[data-designer-total]')).toContainText('55');
+
+  await page.goto('ar');
+  await expect(page.locator('[data-ar-device]')).toBeVisible();
+  await page.locator('[data-ar-pick="camera"]').click();
+  await expect(page.locator('[data-ar-pick="camera"]')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto('diagnose');
+  await page.locator('[data-diagnose-run]').click();
+  await expect(page.locator('[data-diagnose-guided] li').first()).toBeVisible();
+
+  await page.goto('live');
+  await expect(page.locator('[data-live-mode="demo"]')).toBeVisible();
+  await expect(page.locator('[data-live-map] [role="listitem"]')).toHaveCount(11);
 });

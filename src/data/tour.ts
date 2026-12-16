@@ -92,6 +92,25 @@ export const TOUR: TourStep[] = [
       'والمواقف اليومية، مثل السفر في العيد أو حرّ الصيف، توضّح فائدة كل جهاز، ثم تذهب الخطة إلى الحجز أو الواتساب.',
     ],
   ]),
+  step('designer', '/designer', { en: '3D smart-home designer', ar: 'مصمم البيت الذكي ثلاثي الأبعاد' }, [
+    [
+      '[data-designer-stage]',
+      'Here the customer turns a 3D villa with a finger, taps a room and adds the devices they want.',
+      'هنا يلفّ العميل فيلا ثلاثية الأبعاد بإصبعه، ويضغط على غرفة ويضيف الأجهزة التي يريدها.',
+    ],
+    [
+      '[data-designer-plan]',
+      'The plan adds up at the fixed prices, and when it covers the starter package Mansoorah shows the saving.',
+      'وتُحسب الخطة بالأسعار الثابتة، وإذا شملت باقة التأسيس تعرض منصورة مقدار التوفير.',
+    ],
+  ]),
+  step('ar', '/ar', { en: 'See it on your wall', ar: 'شاهده على جدارك' }, [
+    [
+      '[data-ar-stage]',
+      'With the camera or a photo, the customer places a doorbell, lock or camera on their own wall before booking.',
+      'بالكاميرا أو بصورة، يضع العميل جرس الباب أو القفل أو الكاميرا على جداره قبل أن يحجز.',
+    ],
+  ]),
   step('technicians', '/technicians', { en: 'Verified technicians', ar: 'فنيون موثَّقون' }, [
     [
       'main h1',
@@ -174,13 +193,20 @@ export const TOUR: TourStep[] = [
   step('track', '/track/sample', { en: 'Live tracking', ar: 'التتبّع المباشر' }, [
     [
       '[data-track-map]',
-      'When the technician sets off, the customer follows them on the map, just like a delivery app. On the prototype the route is simulated.',
-      'عندما ينطلق الفني، يتابعه العميل على الخريطة مثل تطبيقات التوصيل تمامًا. وفي النموذج الأولي المسار محاكى.',
+      'When the technician sets off, the customer follows them on a real map of Muscat, just like a delivery app. On the prototype the route is simulated.',
+      'عندما ينطلق الفني، يتابعه العميل على خريطة حقيقية لمسقط مثل تطبيقات التوصيل تمامًا. وفي النموذج الأولي المسار محاكى.',
     ],
     [
       '[data-track-panel]',
       'The arrival time counts down, and the customer can message support at any moment.',
       'ووقت الوصول يتناقص أمامه، ويستطيع مراسلة الدعم في أي لحظة.',
+    ],
+  ]),
+  step('diagnose', '/diagnose', { en: 'Photo diagnosis', ar: 'التشخيص بالصورة' }, [
+    [
+      '[data-diagnose-photo]',
+      'Something broken? The customer shows me a photo, and I take a first look and suggest safe steps and the right service.',
+      'جهاز معطّل؟ يريني العميل صورة، فألقي نظرة أولى وأقترح خطوات آمنة والخدمة المناسبة.',
     ],
   ]),
   step('tech', '/tech', { en: 'The technician side', ar: 'جهة الفني' }, [
@@ -193,6 +219,18 @@ export const TOUR: TourStep[] = [
       '[data-tech-job]',
       'The technician accepts a job, starts the trip and marks it completed, and the customer sees every step at once.',
       'الفني يقبل الطلب ويبدأ الرحلة ثم يعلن الإنجاز، والعميل يرى كل خطوة فورًا.',
+    ],
+  ]),
+  step('live', '/live', { en: 'Live dashboard', ar: 'لوحة الأرقام المباشرة' }, [
+    [
+      '[data-live-mode]',
+      'This dashboard reads its totals straight from the database. When it is not connected, it says clearly that the numbers are demo numbers.',
+      'هذه اللوحة تقرأ أرقامها من قاعدة البيانات مباشرة، وعندما لا تكون متصلة تقول بوضوح إنها أرقام تجريبية.',
+    ],
+    [
+      '[data-live-map]',
+      'The map shows where bookings come from across the four regions Mansoorah serves today.',
+      'والخريطة تبيّن من أين تأتي الحجوزات في المناطق الأربع التي تخدمها منصورة اليوم.',
     ],
   ]),
   step('canvas', '/canvas', { en: 'Business model', ar: 'نموذج العمل' }, [
@@ -250,3 +288,13 @@ export function setTourStep(i: number | null) {
 }
 
 export const startTour = () => setTourStep(0);
+
+/** Presentation mode: full screen (where allowed) and the judges' tour from the start. */
+export const startPresentation = () => {
+  try {
+    void document.documentElement.requestFullscreen?.().catch(() => undefined);
+  } catch {
+    /* full screen is optional */
+  }
+  setTourStep(0);
+};

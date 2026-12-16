@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Pause, Play, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Maximize2, Minimize2, Pause, Play, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import { TOUR, setTourStep, tourStep } from '../../data/tour';
 import { hush, preloadVoice } from '../../lib/voice';
@@ -171,23 +171,54 @@ export function JudgeTour() {
     };
   }, [cur, line, paused, voice, lang, loc, pathname, advance, card]);
 
-  // Escape stops the tour
+  const [full, setFull] = useState(() => typeof document !== 'undefined' && !!document.fullscreenElement);
+  useEffect(() => {
+    const on = () => setFull(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', on);
+    return () => document.removeEventListener('fullscreenchange', on);
+  }, []);
+
+  // Escape stops the tour; presenter keys: → / PageDown next, ← / PageUp back, Space pause, F full screen
   useEffect(() => {
     if (!cur) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !document.fullscreenElement) {
         track('tour_stop', { step: cur.id, by: 'escape' });
         setTourStep(null);
+        return;
+      }
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      const rtl = document.documentElement.dir === 'rtl';
+      const fwd = e.key === 'PageDown' || e.key === (rtl ? 'ArrowLeft' : 'ArrowRight');
+      const back = e.key === 'PageUp' || e.key === (rtl ? 'ArrowRight' : 'ArrowLeft');
+      if (fwd) {
+        e.preventDefault();
+        advance();
+      } else if (back && step != null && step > 0) {
+        e.preventDefault();
+        setTourStep(step - 1);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        setPaused((p) => !p);
+      } else if (e.key === 'f' || e.key === 'F') {
+        if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+        else void document.documentElement.requestFullscreen?.().catch(() => undefined);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [cur]);
+  }, [cur, advance, step]);
 
   if (!cur || step == null) return <GuideSpot />;
   const stop = () => {
     track('tour_stop', { step: cur.id });
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     setTourStep(null);
+  };
+  const toggleFull = () => {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    else void document.documentElement.requestFullscreen?.().catch(() => undefined);
   };
   const toggleVoice = () => {
     const v = !voice;
@@ -262,6 +293,19 @@ export function JudgeTour() {
         >
           {voice ? <Volume2 className="size-4" aria-hidden="true" /> : <VolumeX className="size-4" aria-hidden="true" />}
         </button>
+        {document.fullscreenEnabled && (
+          <button
+            type="button"
+            className={btn}
+            onClick={toggleFull}
+            aria-pressed={full}
+            aria-label={t('tour.fullscreen')}
+            title={t('tour.fullscreen')}
+            data-tour-full
+          >
+            {full ? <Minimize2 className="size-4" aria-hidden="true" /> : <Maximize2 className="size-4" aria-hidden="true" />}
+          </button>
+        )}
         <button type="button" className={btn} onClick={stop} aria-label={t('tour.stop')} title={t('tour.stop')}>
           <X className="size-4" aria-hidden="true" />
         </button>

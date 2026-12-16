@@ -1436,7 +1436,7 @@
   "tour": {
     "label": "Judges' tour",
     "start": "Start the judges' tour",
-    "startSub": "About 3 minutes – Mansoor opens each page and explains it out loud.",
+    "startSub": "About 4 minutes – Mansoor opens each page and explains it out loud.",
     "step": "Stop {n} of {total}",
     "stop": "End the tour",
     "prev": "Previous stop",
@@ -1445,7 +1445,10 @@
     "play": "Continue",
     "voiceOn": "Turn the voice on",
     "voiceOff": "Turn the voice off",
-    "nextPage": "Next page"
+    "nextPage": "Next page",
+    "fullscreen": "Full screen",
+    "present": "Presentation mode",
+    "presentSub": "Full screen, Mansoor's voice, arrow keys to move"
   },
   "install": {
     "button": "Get the app",
