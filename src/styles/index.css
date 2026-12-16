@@ -545,3 +545,23 @@
     transform: none;
   }
 }
+
+@keyframes mansoor-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+.mansoor-eyes {
+  transform-origin: 24px 28px;
+  animation: mansoor-blink 4.5s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mansoor-eyes {
+    animation: none;
+  }
+}

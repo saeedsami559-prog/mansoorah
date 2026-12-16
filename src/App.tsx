@@ -23,6 +23,8 @@ const Signup = lazy(() => import('./pages/auth/Signup'));
 const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'));
 const Admin = lazy(() => import('./pages/Admin'));
+const Explore = lazy(() => import('./pages/Explore'));
+const Canvas = lazy(() => import('./pages/Canvas'));
 const Legal = lazy(() => import('./pages/Legal'));
 const Credits = lazy(() => import('./pages/Credits'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -52,6 +54,8 @@ export default function App() {
         <Route path="forgot-password" element={<ForgotPassword />} />
         <Route path="reset-password" element={<ResetPassword />} />
         <Route path="admin" element={<Admin />} />
+        <Route path="explore" element={<Explore />} />
+        <Route path="canvas" element={<Canvas />} />
         <Route path="privacy" element={<Legal doc="privacy" />} />
         <Route path="terms" element={<Legal doc="terms" />} />
         <Route path="cancellation-refund" element={<Legal doc="cancellation" />} />

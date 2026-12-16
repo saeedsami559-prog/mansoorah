@@ -34,6 +34,7 @@ import { HeroSearch } from '../components/home/HeroSearch';
 import { Accordion } from '../components/ui/Accordion';
 import { ServiceCard } from '../components/service/ServiceCard';
 import { PackageBanner } from '../components/service/PackageBanner';
+import { ServiceArt } from '../components/service/ServiceArt';
 import { TechCard } from '../components/technician/TechCard';
 import { Avatar } from '../components/technician/Avatar';
 import { getService, visibleServices } from '../data/services';
@@ -268,6 +269,29 @@ export default function Home() {
           <PackageBanner />
         </Reveal>
       </div>
+
+      <section className="container-x pt-16" aria-labelledby="explore-title">
+        <Reveal>
+          <Link
+            to="/explore"
+            className="card card-hover grid items-center gap-6 overflow-hidden p-6 text-ink no-underline md:grid-cols-[1fr_1.2fr] md:p-8"
+            data-home-explore
+          >
+            <div>
+              <p className="eyebrow mb-3">{t('home.explore.eyebrow')}</p>
+              <h2 id="explore-title" className="text-[1.75rem] font-extrabold">
+                {t('home.explore.title')}
+              </h2>
+              <p className="mt-2 text-muted">{t('home.explore.sub')}</p>
+              <span className="btn btn-primary mt-5">
+                {t('home.explore.cta')}
+                <ArrowRight className="flip-rtl size-4" aria-hidden="true" />
+              </span>
+            </div>
+            <ServiceArt slug="package" className="w-full rounded-2xl" />
+          </Link>
+        </Reveal>
+      </section>
 
       <section className="section" aria-labelledby="how-title">
         <div className="container-x">

@@ -14,6 +14,7 @@ const COLS: { title: TKey; links: { to: string; key: TKey }[] }[] = [
       { to: '/services', key: 'nav.services' },
       { to: '/technicians', key: 'nav.technicians' },
       { to: '/how-it-works', key: 'nav.howItWorks' },
+      { to: '/explore', key: 'nav.explore' },
       { to: '/bookings', key: 'nav.bookings' },
     ],
   },
@@ -21,6 +22,7 @@ const COLS: { title: TKey; links: { to: string; key: TKey }[] }[] = [
     title: 'footer.company',
     links: [
       { to: '/about', key: 'about.title' },
+      { to: '/canvas', key: 'nav.canvas' },
       { to: '/join', key: 'home.callouts.techCta' },
       { to: '/partners', key: 'home.callouts.partnerCta' },
       { to: '/contact', key: 'contact.title' },

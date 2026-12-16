@@ -1,3 +1,4 @@
+import { isNight, omanHour, skyAt, skyBody } from './sky';
 import { describe, expect, it } from 'vitest';
 import { formatOMR, formatOmaniPhone, formatNumber } from './format';
 import { bookingTotal, packageSaving } from './pricing';
@@ -171,5 +172,22 @@ describe('sample reviews', () => {
         expect(x.area?.en).toBeTruthy();
       }
     }
+  });
+});
+
+describe('sky (from Smart Plant Pot)', () => {
+  it('is dark at midnight and bright at noon', () => {
+    expect(skyAt(0).top[2]).toBeLessThan(60);
+    expect(skyAt(12).top[2]).toBeGreaterThan(200);
+    expect(isNight(23)).toBe(true);
+    expect(isNight(10)).toBe(false);
+  });
+  it('uses Oman time (UTC+4)', () => {
+    expect(omanHour(new Date(Date.UTC(2026, 11, 17, 6, 30)))).toBeCloseTo(10.5);
+    expect(omanHour(new Date(Date.UTC(2026, 11, 17, 22, 0)))).toBe(2);
+  });
+  it('puts the sun high at noon and low at sunrise', () => {
+    expect(skyBody(12.4).y).toBeLessThan(0.2);
+    expect(skyBody(6).y).toBeGreaterThan(0.9);
   });
 });

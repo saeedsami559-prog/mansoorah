@@ -233,3 +233,39 @@ test('assistant answers from site data and links to booking (EN + AR)', async ({
   await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
 });
+
+test('smart home explorer: plan, total and package tip; canvas presentation mode', async ({ page }) => {
+  await setLang(page, 'en');
+  await page.goto('./explore');
+  for (const slug of ['smart-door-lock', 'iot-hub']) {
+    await page.locator(`[data-device="${slug}"]`).click();
+    await page.locator('[data-toggle-basket]').click();
+  }
+  await expect(page.locator('[data-basket-total]')).toHaveText('45 OMR');
+  await expect(page.locator('[data-package-tip]')).toHaveCount(0);
+  await page.locator('[data-device="smart-lighting"]').click();
+  await page.locator('[data-toggle-basket]').click();
+  await expect(page.locator('[data-package-tip]')).toContainText('total 55 OMR');
+  await page.locator('#ex-hour').fill('22');
+  await expect(page.locator('#ex-hour')).toHaveValue('22');
+
+  await page.goto('./canvas');
+  await expect(page.locator('[data-canvas-box]')).toHaveCount(18); // desktop + mobile layouts
+  await page.locator('[data-present]').click();
+  const deck = page.locator('[data-presenting]');
+  await expect(deck).toContainText('Customer Segments');
+  await page.keyboard.press('ArrowRight');
+  await expect(deck).toContainText('Value Propositions');
+  await page.keyboard.press('Escape');
+  await expect(deck).toHaveCount(0);
+});
+
+test('home search suggests services in both languages', async ({ page }) => {
+  await setLang(page, 'ar');
+  await page.goto('./');
+  const box = page.locator('[data-hero-search] input');
+  await box.fill('مكيف');
+  await expect(page.getByRole('option').first()).toContainText('إعداد وحدة تحكم المكيّف الذكية');
+  await box.press('Enter');
+  await expect(page).toHaveURL(/\/services\/smart-ac-controller\/?$/);
+});

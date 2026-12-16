@@ -109,6 +109,14 @@
     "reset": {
       "title": "Set a New Password | Mansoorah",
       "description": "Choose a new password for your Mansoorah account."
+    },
+    "explore": {
+      "title": "Smart Home Explorer – Plan Your Smart Home | Mansoorah",
+      "description": "Explore an interactive Omani villa, add smart devices to your plan and see the fixed OMR total."
+    },
+    "canvas": {
+      "title": "Business Model Canvas | Mansoorah",
+      "description": "Mansoorah’s Business Model Canvas: customers, value, channels, revenue and costs (hypothetical estimates)."
     }
   },
   "nav": {
@@ -130,7 +138,9 @@
     "themeToDark": "Switch to dark theme",
     "themeToLight": "Switch to light theme",
     "breadcrumb": "Breadcrumb",
-    "admin": "Admin"
+    "admin": "Admin",
+    "explore": "Smart Home Explorer",
+    "canvas": "Business Model Canvas"
   },
   "banner": {
     "text": "Prototype – demo bookings only. No real payments are taken.",
@@ -341,6 +351,12 @@
       "go": "Search",
       "noMatch": "See all services for “{q}”",
       "from": "from {price}"
+    },
+    "explore": {
+      "eyebrow": "Try it",
+      "title": "Explore a smart Omani villa",
+      "sub": "Tap each device, build your plan and see the fixed total – by day or by night.",
+      "cta": "Open the Smart Home Explorer"
     }
   },
   "services": {
@@ -1143,5 +1159,33 @@
     },
     "waMessage": "Hello Mansoorah, I have a question: {q}",
     "aiError": "The AI is busy right now, so here is a quick answer instead."
+  },
+  "explore": {
+    "title": "Smart Home Explorer",
+    "sub": "Tap the devices in the villa to see what we install, add them to your plan and get the fixed total. The sky follows the time in Oman.",
+    "sceneLabel": "Illustrated Omani villa with smart devices to explore",
+    "time": "Time in the scene:",
+    "now": "Now in Oman",
+    "timeHint": "Drag to see the villa by day and night – smart lighting makes the house glow after Maghrib.",
+    "devices": "Devices",
+    "add": "Add to my plan",
+    "remove": "Remove from plan",
+    "basket": "My smart home plan",
+    "empty": "Nothing added yet – pick a device in the villa and add it.",
+    "packageTip": "Better value: the {name} covers your lock, hub and lighting – total {total} (you save {save}).",
+    "packageHint": "Add the lock, hub and lighting together to unlock the {name}.",
+    "oneAtATime": "Each service is booked as its own visit; the package covers three in one visit.",
+    "bookFirst": "Book {name}",
+    "sendPlan": "Send my plan on WhatsApp",
+    "waPlan": "Hello Mansoorah, here is my smart home plan:\n{items}\nTotal: {total}"
+  },
+  "canvas": {
+    "title": "Business Model Canvas",
+    "sub": "How Mansoorah works as a business – each box links to the part of the website that shows it in action.",
+    "present": "Present",
+    "prev": "Previous",
+    "next": "Next",
+    "estimates": "All figures are hypothetical planning estimates for Year 1 (2027). Mansoorah is a student prototype and is not yet registered.",
+    "footer": "UTAS · UNEP2109 Entrepreneurship, Creativity and Innovation · Group 20 – Mansoorah Team."
   }
 }
