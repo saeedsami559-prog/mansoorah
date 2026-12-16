@@ -451,7 +451,11 @@ export function siteFacts(lang: Lang): string {
  * could do with a click; nothing is sent anywhere.
  */
 export type PageCmd = 'explore' | 'technicians' | 'services' | 'bookings' | 'canvas' | 'howItWorks' | 'faq' | 'contact';
-export type Command = { kind: 'go'; page: PageCmd; to: string } | { kind: 'book'; slug: string } | { kind: 'plan'; slug: string };
+export type Command =
+  | { kind: 'go'; page: PageCmd; to: string }
+  | { kind: 'book'; slug: string }
+  | { kind: 'plan'; slug: string }
+  | { kind: 'tour' };
 
 const OPEN_WORDS = [
   'open',
@@ -486,6 +490,10 @@ export function parseCommand(text: string): Command | null {
   const t = normalize(text);
   if (!t) return null;
   const svc = matchServices(text);
+  if (
+    ['judges tour', 'judge tour', 'site tour', 'جوله الحكام', 'جوله الموقع', 'جوله الحكم'].some((w) => t.includes(normalize(w)))
+  )
+    return { kind: 'tour' };
   const has = (ws: string[]) => ws.some((w) => hasWord(t, w));
   if (svc.length === 1 && has(PLAN_WORDS) && !has(BOOK_WORDS)) return { kind: 'plan', slug: svc[0].slug };
   if (svc.length === 1 && has(BOOK_WORDS)) return { kind: 'book', slug: svc[0].slug };

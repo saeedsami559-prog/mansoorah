@@ -10,6 +10,7 @@ import { BottomTabs } from './BottomTabs';
 import { OfflineNotice } from './OfflineNotice';
 import { Announcement } from './Announcement';
 import { AssistantLauncher } from '../assistant/AssistantLauncher';
+import { JudgeTour } from '../tour/JudgeTour';
 import { Link } from 'react-router-dom';
 
 function PageFallback() {
@@ -64,6 +65,7 @@ export function Layout() {
       <Footer />
       <InstallPrompt />
       <AssistantLauncher />
+      <JudgeTour />
       <BottomTabs />
     </div>
   );

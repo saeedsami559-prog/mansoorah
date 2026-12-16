@@ -8,6 +8,8 @@ import { askOnline, onlineAvailable, type ChatTurn } from '../../lib/assistantAp
 import { getBookable, getService } from '../../data/services';
 import { whatsappLink } from '../../lib/whatsapp';
 import { track } from '../../lib/track';
+import { canSpeak, hush, speak } from '../../lib/voice';
+import { startTour } from '../../data/tour';
 
 interface Msg extends ChatTurn {
   id: number;
@@ -75,19 +77,6 @@ const PAGE_LABEL = {
 } as const;
 
 const VOICE_KEY = 'mansoorah.v1.assistantVoice';
-const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
-
-/** Read a reply aloud with the browser's own voice (nothing is sent anywhere). */
-function speak(text: string, lang: 'en' | 'ar') {
-  if (!canSpeak()) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text.replace(/[•*_#]/g, ' ').slice(0, 600));
-  u.lang = lang === 'ar' ? 'ar-SA' : 'en-GB';
-  const v = window.speechSynthesis.getVoices().find((x) => x.lang.toLowerCase().startsWith(lang));
-  if (v) u.voice = v;
-  u.rate = 1;
-  window.speechSynthesis.speak(u);
-}
 
 export default function AssistantPanel({ onClose }: { onClose: () => void }) {
   const { t, tl, lang, loc } = useI18n();
@@ -110,14 +99,14 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
   const toggleVoiceOut = () => {
     const on = !voiceOut;
     setVoiceOut(on);
-    if (!on && canSpeak()) window.speechSynthesis.cancel();
+    if (!on) hush();
     try {
       localStorage.setItem(VOICE_KEY, on ? 'on' : 'off');
     } catch {
       /* ignore */
     }
   };
-  useEffect(() => () => (canSpeak() ? window.speechSynthesis.cancel() : undefined), []);
+  useEffect(() => () => hush(), []);
 
   useEffect(() => {
     try {
@@ -146,10 +135,16 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
     const history = msgs.map(({ role, text: tx }) => ({ role, text: tx }));
     setMsgs((m) => [...m, { id: Date.now(), role: 'user', text: question }]);
     const cmd = parseCommand(question);
+    if (cmd?.kind === 'tour') {
+      track('tour_start', { from: 'assistant' });
+      onClose();
+      startTour();
+      return;
+    }
     if (cmd) {
       const say = commandText(cmd);
       setMsgs((m) => [...m, { id: Date.now() + 1, role: 'assistant', text: say }]);
-      if (voiceOut) speak(say, lang);
+      if (voiceOut) void speak(say, lang);
       track('assistant_command', { kind: cmd.kind });
       window.setTimeout(() => go(commandTarget(cmd)), 700);
       return;
@@ -168,7 +163,7 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
         note: online && !ai ? t('assistant.aiError') : undefined,
       },
     ]);
-    if (voiceOut) speak(reply.text, lang);
+    if (voiceOut) void speak(reply.text, lang);
     setBusy(false);
   };
 
@@ -198,8 +193,9 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
   };
 
   const commandTarget = (c: Command) =>
-    c.kind === 'go' ? c.to : c.kind === 'book' ? `/book/${c.slug}` : `/explore?add=${c.slug}`;
+    c.kind === 'go' ? c.to : c.kind === 'book' ? `/book/${c.slug}` : c.kind === 'plan' ? `/explore?add=${c.slug}` : '/';
   function commandText(c: Command) {
+    if (c.kind === 'tour') return t('tour.start');
     if (c.kind === 'go') return t('assistant.doing', { page: t(PAGE_LABEL[c.page]) });
     const name = loc(getService(c.slug)!.title);
     return c.kind === 'book' ? t('assistant.doingBook', { name }) : t('assistant.doingPlan', { name });

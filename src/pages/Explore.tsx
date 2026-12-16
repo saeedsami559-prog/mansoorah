@@ -412,7 +412,7 @@ export default function Explore() {
                     </span>
                     <span className="mt-1 block h-2 overflow-hidden rounded-full bg-surface-2" role="presentation">
                       <span
-                        className="block h-full rounded-full bg-brand-600 transition-all"
+                        className="block h-full rounded-full bg-brand-500 transition-all"
                         style={{ width: `${p.fill * 100}%` }}
                       />
                     </span>

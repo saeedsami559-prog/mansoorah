@@ -36,9 +36,9 @@ export function AssistantLauncher() {
  * "Mansoor", the assistant's mascot: a little house with a screen face – the same idea as the
  * Smart Plant Pot's OLED face and the VEX drone guide. It blinks now and then.
  */
-function MansoorFace() {
+export function MansoorFace({ className = 'size-9' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 48 48" className="size-9" aria-hidden="true">
+    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
       <path d="M6 22 L24 8 L42 22" fill="none" stroke="#D4A84B" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
       <rect x="11" y="20" width="26" height="20" rx="6" fill="#0E1A33" />
       <g className="mansoor-eyes">

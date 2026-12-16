@@ -1144,6 +1144,7 @@
     "hours": "We work Saturday to Thursday, {open}–{close}, with limited afternoon slots on Friday.",
     "unknown": "I'm not sure about that one. I can answer questions about services, prices, booking, areas and policies, or you can ask our team on WhatsApp.",
     "suggestions": [
+      "Start the judges' tour",
       "How much is a smart lock installation?",
       "Book security cameras",
       "My Wi-Fi is weak upstairs",
@@ -1211,5 +1212,18 @@
     "next": "Next",
     "estimates": "All figures are hypothetical planning estimates for Year 1 (2027). Mansoorah is a student prototype and is not yet registered.",
     "footer": "UTAS · UNEP2109 Entrepreneurship, Creativity and Innovation · Group 20 – Mansoorah Team."
+  },
+  "tour": {
+    "label": "Judges' tour",
+    "start": "Start the judges' tour",
+    "startSub": "About 3 minutes – Mansoor opens each page and explains it out loud.",
+    "step": "Stop {n} of {total}",
+    "stop": "End the tour",
+    "prev": "Previous stop",
+    "next": "Next",
+    "pause": "Pause",
+    "play": "Continue",
+    "voiceOn": "Turn the voice on",
+    "voiceOff": "Turn the voice off"
   }
 }

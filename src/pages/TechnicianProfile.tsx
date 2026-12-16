@@ -162,7 +162,7 @@ export default function TechnicianProfile() {
                 <ol className="m-0 mt-4 list-none space-y-3 border-s-2 border-line p-0 ps-4">
                   {tech.cv.map((c) => (
                     <li key={c.period} className="relative">
-                      <span className="absolute -start-[1.4rem] top-1.5 size-2.5 rounded-full bg-brand-600" aria-hidden="true" />
+                      <span className="absolute -start-[1.4rem] top-1.5 size-2.5 rounded-full bg-brand-500" aria-hidden="true" />
                       <span className="block text-sm text-muted" dir="ltr" style={{ textAlign: 'start' }}>
                         {c.period}
                       </span>

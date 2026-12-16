@@ -228,5 +228,16 @@ describe('assistant commands', () => {
     expect(parseCommand('أضف القفل الذكي إلى خطتي')).toEqual({ kind: 'plan', slug: 'smart-door-lock' });
     expect(parseCommand('كم سعر القفل الذكي؟')).toBeNull();
     expect(parseCommand('how do I book?')).toBeNull();
+    expect(parseCommand('ابدأ جولة الحكّام')).toEqual({ kind: 'tour' });
+    expect(parseCommand("Start the judges' tour")).toEqual({ kind: 'tour' });
+  });
+});
+
+describe('judges tour', () => {
+  it('visits only real pages and has text in both languages', async () => {
+    const { TOUR } = await import('../data/tour');
+    expect(TOUR.length).toBeGreaterThanOrEqual(6);
+    for (const st of TOUR) for (const l of st.lines) expect(l.en.trim() && l.ar.trim()).toBeTruthy();
+    expect(TOUR.map((s) => s.route)).toContain('/explore');
   });
 });
