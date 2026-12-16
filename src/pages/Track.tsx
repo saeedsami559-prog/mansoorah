@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Home as HomeIcon, MapPin, MessageCircle, Navigation, Play, RotateCcw } from 'lucide-react';
+import { Home as HomeIcon, Map as MapIcon, MapPin, MessageCircle, Navigation, PenLine, Play, RotateCcw } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { Seo } from '../components/layout/Seo';
 import { PageHero } from '../components/layout/PageHero';
@@ -15,6 +15,8 @@ import { formatDate, formatSlot } from '../lib/format';
 import { whatsappLink } from '../lib/whatsapp';
 import { notify } from '../lib/notify';
 import { track } from '../lib/track';
+
+const RealMap = lazy(() => import('../components/booking/RealMap'));
 
 /** A simulated trip: the whole route takes this long on screen, standing for an ~18 minute drive. */
 const SIM_MS = 40_000;
@@ -34,6 +36,9 @@ export default function Track() {
   const [running, setRunning] = useState(false);
   const pathRef = useRef<SVGPathElement>(null);
   const [dot, setDot] = useState({ x: 40, y: 214 });
+  const [mode, setMode] = useState<'real' | 'drawn'>(() =>
+    typeof navigator !== 'undefined' && navigator.onLine === false ? 'drawn' : 'real',
+  );
   const stage = booking ? stageOf(booking) : 'requested';
   const onWay = stage === 'on_the_way' || running || progress > 0;
 
@@ -68,10 +73,10 @@ export default function Track() {
 
   useEffect(() => {
     const el = pathRef.current;
-    if (!el) return;
+    if (!el || mode !== 'drawn') return;
     const pt = el.getPointAtLength(el.getTotalLength() * progress);
     setDot({ x: pt.x, y: pt.y });
-  }, [progress]);
+  }, [progress, mode]);
 
   const seo = <Seo title={t('meta.track.title')} description={t('meta.track.description')} noindex />;
   const item = booking && getBookable(booking.slug);
@@ -121,30 +126,61 @@ export default function Track() {
       />
       <section className="container-x grid gap-6 py-10 lg:grid-cols-[1.4fr_1fr]">
         <div className="card overflow-hidden" data-track-map>
-          <svg viewBox="0 0 400 260" className="track-map block h-auto w-full" role="img" aria-label={t('track.map')}>
-            <rect width="400" height="260" className="tm-land" />
-            <path d="M0 0 H400 V34 C330 52 270 22 200 40 C130 58 70 30 0 48 Z" className="tm-sea" />
-            {[70, 120, 170, 220].map((y) => (
-              <line key={`h${y}`} x1="0" x2="400" y1={y} y2={y} className="tm-street" />
-            ))}
-            {[40, 120, 205, 285, 352].map((x) => (
-              <line key={`v${x}`} x1={x} x2={x} y1="40" y2="260" className="tm-street" />
-            ))}
-            <rect x="140" y="182" width="48" height="30" rx="6" className="tm-block" />
-            <rect x="300" y="170" width="70" height="40" rx="6" className="tm-block" />
-            <rect x="60" y="80" width="44" height="28" rx="6" className="tm-block" />
-            <circle cx="245" cy="200" r="22" className="tm-park" />
-            <path ref={pathRef} d={ROUTE} className="tm-route" />
-            <path d={ROUTE} className="tm-route-done" pathLength={1} strokeDasharray={`${progress} 1`} />
-            <g transform="translate(352 60)">
-              <circle r="15" className="tm-home-ring" />
-              <circle r="10" className="tm-home" />
-            </g>
-            <g transform={`translate(${dot.x} ${dot.y})`} data-track-dot>
-              {running && <circle r="16" className="tm-pulse" />}
-              <circle r="9" className="tm-tech" />
-            </g>
-          </svg>
+          <div className="flex items-center justify-between gap-2 border-b border-line px-3 py-2">
+            <div className="flex gap-1" role="group" aria-label={t('track.mapMode')}>
+              <button
+                type="button"
+                className={`btn btn-sm ${mode === 'real' ? 'btn-primary' : 'btn-ghost'}`}
+                aria-pressed={mode === 'real'}
+                onClick={() => setMode('real')}
+                data-map-real
+              >
+                <MapIcon className="size-4" aria-hidden="true" />
+                {t('track.mapReal')}
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${mode === 'drawn' ? 'btn-primary' : 'btn-ghost'}`}
+                aria-pressed={mode === 'drawn'}
+                onClick={() => setMode('drawn')}
+                data-map-drawn
+              >
+                <PenLine className="size-4" aria-hidden="true" />
+                {t('track.mapDrawn')}
+              </button>
+            </div>
+            {mode === 'real' && <span className="text-xs text-muted">{t('track.mapArea')}</span>}
+          </div>
+          {mode === 'real' ? (
+            <Suspense fallback={<div className="h-[320px] bg-surface-2 sm:h-[380px]" />}>
+              <RealMap progress={progress} label={t('track.map')} onFail={() => setMode('drawn')} />
+            </Suspense>
+          ) : (
+            <svg viewBox="0 0 400 260" className="track-map block h-auto w-full" role="img" aria-label={t('track.map')}>
+              <rect width="400" height="260" className="tm-land" />
+              <path d="M0 0 H400 V34 C330 52 270 22 200 40 C130 58 70 30 0 48 Z" className="tm-sea" />
+              {[70, 120, 170, 220].map((y) => (
+                <line key={`h${y}`} x1="0" x2="400" y1={y} y2={y} className="tm-street" />
+              ))}
+              {[40, 120, 205, 285, 352].map((x) => (
+                <line key={`v${x}`} x1={x} x2={x} y1="40" y2="260" className="tm-street" />
+              ))}
+              <rect x="140" y="182" width="48" height="30" rx="6" className="tm-block" />
+              <rect x="300" y="170" width="70" height="40" rx="6" className="tm-block" />
+              <rect x="60" y="80" width="44" height="28" rx="6" className="tm-block" />
+              <circle cx="245" cy="200" r="22" className="tm-park" />
+              <path ref={pathRef} d={ROUTE} className="tm-route" />
+              <path d={ROUTE} className="tm-route-done" pathLength={1} strokeDasharray={`${progress} 1`} />
+              <g transform="translate(352 60)">
+                <circle r="15" className="tm-home-ring" />
+                <circle r="10" className="tm-home" />
+              </g>
+              <g transform={`translate(${dot.x} ${dot.y})`} data-track-dot>
+                {running && <circle r="16" className="tm-pulse" />}
+                <circle r="9" className="tm-tech" />
+              </g>
+            </svg>
+          )}
           <div className="flex flex-wrap items-center gap-4 border-t border-line px-4 py-3 text-xs text-muted">
             <span className="flex items-center gap-1.5">
               <span className="size-3 rounded-full bg-brand-500" aria-hidden="true" /> {t('track.tech')}

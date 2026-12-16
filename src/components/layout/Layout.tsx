@@ -13,11 +13,12 @@ import { Announcement } from './Announcement';
 import { AssistantLauncher } from '../assistant/AssistantLauncher';
 import { JudgeTour } from '../tour/JudgeTour';
 import { Link } from 'react-router-dom';
+import { PageTransitions } from './PageTransitions';
 
 function PageFallback() {
   const { t } = useI18n();
   return (
-    <div className="container-x min-h-[100dvh] py-24 text-center text-muted" role="status">
+    <div className="container-x min-h-[100dvh] py-24 text-center text-muted" role="status" data-page-fallback>
       {t('common.loading')}
     </div>
   );
@@ -44,6 +45,7 @@ export function Layout() {
       >
         {t('common.skip')}
       </a>
+      <PageTransitions />
       <OfflineNotice />
       {!app && <Announcement />}
       <Header />

@@ -1548,7 +1548,11 @@
     "tech": "Technician",
     "home": "Your home",
     "support": "Message support",
-    "map": "Map of the technician's route to your home"
+    "map": "Map of the technician's route to your home",
+    "mapMode": "Map style",
+    "mapReal": "Real map",
+    "mapDrawn": "Drawn map",
+    "mapArea": "Muscat · approximate route"
   },
   "invoice": {
     "title": "Invoice",
