@@ -3,10 +3,10 @@
 // 2. generates sitemap.xml and robots.txt.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import routes from './routes.json' with { type: 'json' };
 
 const DIST = 'dist';
 import { BASE, GH_SITE as GH, SITE } from './host.mjs';
+const routes = JSON.parse(await readFile(new URL('./routes.json', import.meta.url), 'utf8'));
 const today = new Date().toISOString().slice(0, 10);
 
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

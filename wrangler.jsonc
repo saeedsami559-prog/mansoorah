@@ -1,0 +1,9 @@
+// Used only if Cloudflare deploys this repo as a Worker (static assets, no server code).
+{
+  "name": "mansoorah",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
