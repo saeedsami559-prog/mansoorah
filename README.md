@@ -18,10 +18,16 @@ Mansoorah is a smart digital directory and service platform that connects homeow
 All 144 screenshots (24 pages × 390/768/1440 px × EN/AR) are in [`docs/screenshots/`](docs/screenshots).
 
 ## Features
+- **Mansoorah Assistant** (chat, EN/AR, voice input): answers about services, prices, areas and policies from the site's own data, with buttons to book or ask on WhatsApp; optional online AI (Gemini or Claude) via a Supabase Edge Function. Its button is **Mansoor**, a little house mascot with a screen face (an idea from the team's Smart Plant Pot and VEX projects).
+- **Smart Home Explorer** (`/explore`): an interactive Omani villa under a sky that follows the time in Oman; tap devices, build a plan, see the fixed total and when the Starter package is cheaper.
+- **Business Model Canvas** (`/canvas`) with a presentation mode for the competition; every box links to the feature that proves it; figures are marked as hypothetical estimates.
+- **Admin dashboard** (`/admin`): bookings with stage tracking, accounts, requests, and a **Site editor** for prices, service texts, technician availability/bios and an announcement bar.
+- **Marketplace touches** inspired by delivery and classifieds apps: next free slot on every technician card, favourite technicians, sort by rating/experience/soonest, instant search on the home page, booking tracker and *Book again*.
+- **Phone app feel** (from Smart Plant Pot): bottom tab bar, offline notice, support reference numbers.
 - **Full booking journey**: service → technician (filters, “Recommended” best match) → 14-day date picker (Friday limited) & time slots → address, Omani mobile validation, governorate → wilayat → payment method → confirmation with booking ID `MNS-YYYY-XXXX`, `.ics` calendar file and WhatsApp hand-off.
 - **My Bookings**: upcoming / completed / cancelled, reschedule, cancel (3-hour free-cancellation rule), demo “mark as completed”, **rating flow** with stars, tags and feedback.
 - **8 services + New Home Smart Starter package (55 OMR)**, each with a bilingual SEO landing page, what’s included/not included, preparation tips, FAQ and JSON-LD.
-- **10 fictional technicians** with illustrated avatars, verification checklist, rating breakdown and sample reviews.
+- **Technician profiles of the six team members** (demo profiles with illustrated avatars, sample ratings and reviews), verification checklist and rating breakdown.
 - **Supply & B2B**: Join as a technician (Free vs Pro 5 OMR/month, earnings explainer), Partners (retailers with a real scannable “Install with Mansoorah” QR card, landlords & property managers).
 - **Trust layer**: How It Works & Trust and Safety, privacy notice aligned with Oman’s PDPL, terms, cancellation & refund policy, honest “Commercial registration: in progress”.
 - **Bilingual EN / AR** with full RTL, persisted language choice (first visit follows the browser), Western digits for prices, natural customer-facing Arabic.

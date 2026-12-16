@@ -11,7 +11,7 @@ Everything here is on Supabase's **free plan** — no card needed.
 1. In the project: **SQL Editor** → **New query**.
 2. Paste the whole content of [`supabase/schema.sql`](../supabase/schema.sql) → **Run**. You should see “Success. No rows returned”.
 
-This creates `profiles`, `bookings` and `requests` with row-level security:
+This creates `profiles`, `bookings`, `requests`, `catalog` (prices) and `site_content` (admin edits) with row-level security:
 customers only see their own bookings; only the admin sees everything.
 **`saeedsami559@gmail.com` automatically becomes the admin** when it signs up on the site.
 
@@ -46,3 +46,22 @@ To make another e-mail admin later, run in the SQL Editor:
 ```sql
 update public.profiles set role = 'admin' where email = 'someone@example.com';
 ```
+
+## 6. What the admin can do
+- **Bookings:** every booking with the customer's name, WhatsApp and address; move it through the stages *Requested → Confirmed → On the way → Completed* (the customer sees the tracker in My Bookings), cancel or reopen it.
+- **Accounts** and **Requests** (technician applications, partner requests, contact messages with their reference number).
+- **Site editor:** change a service's **price** (applied everywhere, and the database refuses any booking whose total doesn't match), its name and short description in English and Arabic, hide a service, pause a technician who is on leave, edit technician bios, and switch on an **announcement bar** (e.g. an offer).
+
+## 7. Optional: the online AI for the Mansoorah Assistant
+The chat already answers from the site's own data with no setup. To let it answer free-form questions with AI:
+1. Get a free **Gemini API key** (Google AI Studio) – or an Anthropic API key if you prefer Claude.
+2. Install the Supabase CLI, then from the repo folder:
+```
+supabase login
+supabase link --project-ref <your-project-ref>
+supabase secrets set GEMINI_API_KEY=<your key>
+supabase functions deploy ask --no-verify-jwt
+```
+The key stays in Supabase secrets – never in the website code. The function only answers from the facts in `supabase/functions/ask/facts.json` (generated from the site data on every build) and the site validates every button it suggests. If the AI is busy or not set up, the chat falls back to its built-in answers automatically.
+
+> If you already ran `schema.sql` before December 2026, run it again – it is safe to re-run and adds the new tables and checks.

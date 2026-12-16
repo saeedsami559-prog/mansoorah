@@ -169,7 +169,7 @@ function FeaturedTechs() {
     el.scrollBy({ left: dir * rtl * (el.clientWidth * 0.8), behavior: 'smooth' });
   };
   return (
-    <section className="section" aria-labelledby="techs-title">
+    <section className="cv-auto section" aria-labelledby="techs-title">
       <div className="container-x">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <SectionHeading
@@ -293,7 +293,7 @@ export default function Home() {
         </Reveal>
       </section>
 
-      <section className="section" aria-labelledby="how-title">
+      <section className="cv-auto section" aria-labelledby="how-title">
         <div className="container-x">
           <SectionHeading id="how-title" center eyebrow={t('home.how.eyebrow')} title={t('home.how.title')} />
           <ol className="relative grid list-none gap-8 p-0 md:grid-cols-4 md:gap-6">
@@ -322,7 +322,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section bg-surface" aria-labelledby="why-title">
+      <section className="cv-auto section bg-surface" aria-labelledby="why-title">
         <div className="container-x">
           <SectionHeading id="why-title" eyebrow={t('home.pillars.eyebrow')} title={t('home.pillars.title')} />
           <ul className="grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-4">
@@ -348,7 +348,7 @@ export default function Home() {
 
       <FeaturedTechs />
 
-      <section className="section bg-surface" aria-labelledby="cov-title">
+      <section className="cv-auto section bg-surface" aria-labelledby="cov-title">
         <div className="container-x">
           <SectionHeading
             id="cov-title"
@@ -394,7 +394,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section" aria-labelledby="rev-title">
+      <section className="cv-auto section" aria-labelledby="rev-title">
         <div className="container-x">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <SectionHeading id="rev-title" eyebrow={t('home.reviews.eyebrow')} title={t('home.reviews.title')} />
@@ -460,7 +460,7 @@ export default function Home() {
         </Reveal>
       </section>
 
-      <section className="section" aria-labelledby="faq-title">
+      <section className="cv-auto section" aria-labelledby="faq-title">
         <div className="container-x grid gap-10 lg:grid-cols-[1fr_1.6fr]">
           <div>
             <SectionHeading id="faq-title" eyebrow={t('home.faq.eyebrow')} title={t('home.faq.title')} />

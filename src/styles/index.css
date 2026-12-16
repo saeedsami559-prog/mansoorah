@@ -565,3 +565,9 @@
     animation: none;
   }
 }
+
+/* Below-the-fold home sections are rendered only when scrolled near (faster first load on phones). */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}

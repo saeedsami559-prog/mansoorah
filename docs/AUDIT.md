@@ -51,3 +51,34 @@ Bugs found and fixed during the audit:
 | Visual QA (24 pages × 3 widths × 2 languages, no horizontal overflow) | ✅ |
 | Content QA (one price per service, demo labels, no lorem ipsum, no broken links) | ✅ |
 | **Deployment** | ⚠️ Blocked on the owner creating the empty `mansoorah` repository on GitHub — this session cannot create repositories. Workflow, Pages config and README are ready. |
+
+---
+
+# Review — v1.1 (16 Dec 2026)
+
+**Result: PASS** (one gate slightly under target, noted below)
+
+## What changed since v1
+Real accounts and admin (Supabase), team members as technician profiles, Mansoorah Assistant (built-in answers + optional AI), Smart Home Explorer, Business Model Canvas with presentation mode, admin Site editor (prices, texts, technician availability, announcement), booking stages tracker, database price check, marketplace features (next free slot, favourites, sort, home search, book again), phone tab bar, offline notice, support reference numbers.
+
+## Problems found and fixed in this review
+1. **Price trust gap:** the booking total came from the browser. Now the database rejects any booking whose total differs from the `catalog` price (trigger `check_booking_price`).
+2. **Assistant word matching:** short words matched inside other words («نت» in «انت», "ac" in "contact"), and the Arabic prefix «ال» broke short words – fixed with whole-word matching that allows Arabic prefixes; unit-tested in both languages.
+3. **Chat button covered the chat window on phones** – hidden while open.
+4. **Admin test race:** a status label appeared before the save finished – the test now waits for the database.
+5. **Home performance experiment:** a static first screen made the first paint faster but lowered the Lighthouse score (blocking time counts after first paint), so it was reverted; below-the-fold home sections now use `content-visibility: auto` instead.
+
+## Gates
+| Gate | Result |
+|---|---|
+| Typecheck, ESLint, Prettier | ✅ 0 errors |
+| Vitest | ✅ 61/61 (incl. assistant EN/AR, sky model, prices, phone, slots, i18n parity) |
+| Playwright – demo mode | ✅ 10/10 (booking EN+AR, keyboard, auth, language toggle, crawl with page-error check, assistant, explorer, canvas, home search) |
+| Playwright – live accounts (simulated Supabase) | ✅ 3/3 (sign-up, login-gated booking, re-login, admin bookings/stages, price edit, announcement, tampered total rejected, contact saved) |
+| Visual QA | ✅ 27 pages × 390/768/1440 × EN/AR, no horizontal overflow |
+| Lighthouse mobile | Services 91 · Service details 91 · Booking 89 · **Home 86–89 (median 88)** performance; Accessibility, Best Practices, SEO 100 on all four |
+
+## Still open (needs the owner)
+- Supabase project not created yet → live site runs in demo mode (no shared accounts/admin until the URL + anon key are added).
+- Optional AI for the assistant needs a Gemini (free) or Anthropic key set as a Supabase secret.
+- Open business question: how the commission is collected on cash payments.
