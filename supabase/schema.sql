@@ -235,3 +235,6 @@ grant select, update on public.requests to authenticated;
 grant select on public.catalog, public.site_content to anon, authenticated;
 grant insert, update, delete on public.catalog, public.site_content to authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
+
+-- Make the Data API see the new tables right away.
+notify pgrst, 'reload schema';
