@@ -40,6 +40,7 @@ interface AuthState {
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<Result>;
   updatePassword: (password: string) => Promise<Result>;
+  resendConfirmation: (email: string) => Promise<Result>;
 }
 
 const Ctx = createContext<AuthState | null>(null);
@@ -203,9 +204,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return error ? { ok: false, error: mapError(error.message) } : { ok: true };
   }, []);
 
+  const resendConfirmation = useCallback<AuthState['resendConfirmation']>(async (email) => {
+    const sb = await getSupabase();
+    if (!sb) return { ok: true };
+    const { error } = await sb.auth.resend({
+      type: 'signup',
+      email: email.trim(),
+      options: { emailRedirectTo: `${HERE_URL()}/login` },
+    });
+    return error ? { ok: false, error: mapError(error.message), detail: error.message } : { ok: true };
+  }, []);
+
   const value = useMemo(
-    () => ({ live: BACKEND_ENABLED, loading, user, signIn, signUp, signOut, resetPassword, updatePassword }),
-    [loading, user, signIn, signUp, signOut, resetPassword, updatePassword],
+    () => ({ live: BACKEND_ENABLED, loading, user, signIn, signUp, signOut, resetPassword, updatePassword, resendConfirmation }),
+    [loading, user, signIn, signUp, signOut, resetPassword, updatePassword, resendConfirmation],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

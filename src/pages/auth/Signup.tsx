@@ -11,6 +11,7 @@ import { useToast } from '../../components/ui/Toast';
 import { AuthLayout } from './AuthLayout';
 import { PasswordInput } from './PasswordInput';
 import { useAuth } from '../../components/auth/AuthContext';
+import { ResendConfirm } from './ResendConfirm';
 import { authErrorText, safeNext } from './shared';
 import { isValidOmaniMobile, normalizeOmaniMobile } from '../../lib/phone';
 import { track } from '../../lib/track';
@@ -96,6 +97,7 @@ export default function Signup() {
               <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
               {t('auth.checkEmail', { email: checkEmail })}
             </p>
+            <ResendConfirm email={checkEmail} />
             <Link to="/login" className="btn btn-primary mt-4">
               {t('auth.loginLink')}
             </Link>

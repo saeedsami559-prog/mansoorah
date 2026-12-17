@@ -11,6 +11,7 @@ import { Field, describedBy } from '../../components/ui/Field';
 import { useToast } from '../../components/ui/Toast';
 import { AuthLayout } from './AuthLayout';
 import { ROLE_HOME, useAuth } from '../../components/auth/AuthContext';
+import { ResendConfirm } from './ResendConfirm';
 import { authErrorText, safeNext } from './shared';
 import { PasswordInput } from './PasswordInput';
 import { track } from '../../lib/track';
@@ -31,6 +32,7 @@ export default function Login() {
   const explicitNext = params.get('next');
   const next = safeNext(explicitNext, params.get('welcome') ? '/' : '/bookings');
   const [formError, setFormError] = useState<string | null>(null);
+  const [unconfirmed, setUnconfirmed] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
@@ -40,9 +42,11 @@ export default function Login() {
 
   const onSubmit = async (v: Values) => {
     setFormError(null);
+    setUnconfirmed(null);
     const res = await signIn(v.email, v.password);
     if (!res.ok) {
       setFormError(authErrorText(t, res));
+      if (res.error === 'notConfirmed') setUnconfirmed(v.email.trim());
       return;
     }
     track('login', { live });
@@ -92,6 +96,7 @@ export default function Login() {
               {formError}
             </p>
           )}
+          {unconfirmed && <ResendConfirm email={unconfirmed} />}
         </div>
         <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
           <Field id="l-email" label={t('auth.email')} error={err(errors.email?.message)}>
