@@ -316,7 +316,7 @@ export default function BookTechnician() {
                   {t('book.date')}
                 </legend>
                 <div
-                  className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 pb-1"
+                  className="scrollbar-none -mx-4 flex gap-2 relative overflow-x-auto px-4 pb-1"
                   role="radiogroup"
                   aria-label={t('book.date')}
                 >

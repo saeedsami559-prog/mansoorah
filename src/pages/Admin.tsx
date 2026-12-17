@@ -288,7 +288,7 @@ export default function Admin() {
           </p>
         )}
 
-        <div id="adm-panel" role="tabpanel" aria-labelledby={`adm-tab-${tab}`} className="card min-w-0 overflow-x-auto">
+        <div id="adm-panel" role="tabpanel" aria-labelledby={`adm-tab-${tab}`} className="card min-w-0 relative overflow-x-auto">
           {tab === 'bookings' &&
             (fb.length === 0 ? (
               <EmptyState icon={<LayoutDashboard className="size-7" />} title={t('admin.empty')} />
@@ -539,13 +539,13 @@ export default function Admin() {
                     <tr key={r.id} className="border-t border-line">
                       <td className={`${td} font-semibold`}>{t(KIND_KEY[r.kind])}</td>
                       <td className={td}>
-                        <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
+                        <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5">
                           {Object.entries(r.payload)
                             .filter(([, v]) => v !== '' && v !== null && v !== undefined && v !== true)
                             .map(([k, v]) => (
                               <div key={k} className="contents">
                                 <dt className="text-muted">{k}</dt>
-                                <dd className="m-0 break-words">{Array.isArray(v) ? v.join(', ') : String(v)}</dd>
+                                <dd className="m-0 [overflow-wrap:anywhere]">{Array.isArray(v) ? v.join(', ') : String(v)}</dd>
                               </div>
                             ))}
                         </dl>

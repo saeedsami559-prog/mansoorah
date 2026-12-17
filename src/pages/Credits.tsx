@@ -30,7 +30,7 @@ const SOFTWARE = [
 function Table({ rows, head }: { rows: { name: string; by?: string; licence: string; url: string }[]; head: [string, string] }) {
   const { t } = useI18n();
   return (
-    <div className="overflow-x-auto rounded-2xl border border-line">
+    <div className="relative overflow-x-auto rounded-2xl border border-line">
       <table className="w-full border-collapse bg-surface text-start text-sm">
         <thead className="bg-surface-2">
           <tr>

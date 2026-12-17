@@ -134,7 +134,7 @@ export default function Designer() {
     <>
       <Seo title={t('meta.designer.title')} description={t('meta.designer.description')} />
       <PageHero title={t('designer.title')} sub={t('designer.sub')} crumbs={[{ label: t('designer.title') }]} compact />
-      <section className="container-x grid gap-6 py-10 lg:grid-cols-[1.5fr_1fr]">
+      <section className="container-x grid gap-6 overflow-x-clip py-10 lg:grid-cols-[1.5fr_1fr]">
         <div className="card min-w-0">
           <div
             ref={wrap}

@@ -234,7 +234,7 @@ function FeaturedTechs() {
         </div>
         <ul
           ref={ref}
-          className="scrollbar-none -mx-4 flex list-none snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4"
+          className="scrollbar-none -mx-4 flex list-none snap-x snap-mandatory gap-5 relative overflow-x-auto px-4 pb-4"
           aria-label={t('home.techs.title')}
         >
           {featured.map((tech) => (

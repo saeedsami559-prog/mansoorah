@@ -52,7 +52,7 @@ const schema = z.object({
   notes: z.string().trim().max(500).optional(),
   device: z.enum(['own', 'help']),
   payment: z.enum(['omannet', 'card', 'thawani', 'cash']),
-  terms: z.literal(true, { errorMap: () => ({ message: 'confirm.errors.terms' }) }),
+  terms: z.literal(true, { error: 'confirm.errors.terms' }),
 });
 type FormValues = z.infer<typeof schema>;
 

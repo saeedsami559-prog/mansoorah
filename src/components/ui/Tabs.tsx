@@ -38,7 +38,7 @@ export function Tabs<T extends string>({
     <div
       role="tablist"
       aria-label={label}
-      className="scrollbar-none inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl border border-line bg-surface p-1"
+      className="scrollbar-none inline-flex max-w-full gap-1 relative overflow-x-auto rounded-2xl border border-line bg-surface p-1"
     >
       {tabs.map((tab, i) => {
         const selected = tab.id === value;

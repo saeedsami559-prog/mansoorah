@@ -88,7 +88,7 @@ export function TopicTabs({
       <div
         role="tablist"
         onKeyDown={onKey}
-        className="how-tabs -mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:flex-col lg:overflow-visible lg:pb-0"
+        className="how-tabs -mx-1 flex gap-1 relative overflow-x-auto px-1 pb-1 lg:flex-col lg:overflow-visible lg:pb-0"
         data-topic-tabs
       >
         {items.map((x) => {

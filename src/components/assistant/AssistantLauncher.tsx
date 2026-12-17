@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { X } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { useI18n } from '../../i18n';
 import { Mansoor, useMansoorMood, type MansoorPoint } from './Mansoor';
 import { guideState, reducedMotion, subscribeGuide } from '../../lib/guide';
@@ -62,6 +63,21 @@ function spotFor(el: Element | null, home: { x: number; y: number }): Spot {
 export function AssistantLauncher() {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const { pathname } = useLocation();
+  // On phones and iPads Mansoor steps aside on the sign-in pages and while someone types, so he never covers a field.
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const isField = (e: Event) => (e.target as Element | null)?.matches?.('input, textarea, select') ?? false;
+    const onIn = (e: FocusEvent) => isField(e) && setTyping(true);
+    const onOut = (e: FocusEvent) => isField(e) && setTyping(false);
+    document.addEventListener('focusin', onIn);
+    document.addEventListener('focusout', onOut);
+    return () => {
+      document.removeEventListener('focusin', onIn);
+      document.removeEventListener('focusout', onOut);
+    };
+  }, []);
+  const stepAside = typing || /^\/(login|signup|forgot-password|reset-password)(\/|$)/.test(pathname);
   const guide = useSyncExternalStore(subscribeGuide, guideState, guideState);
   const [mood, poke] = useMansoorMood();
   const btn = useRef<HTMLButtonElement>(null);
@@ -227,7 +243,7 @@ export function AssistantLauncher() {
         }}
         aria-expanded={open}
         aria-label={open ? t('assistant.close') : t('assistant.open')}
-        className={`mansoor-launcher fixed end-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] ${guiding ? 'z-[62]' : 'z-[56]'} ${open ? 'max-xl:hidden' : ''} grid size-14 cursor-pointer place-items-center rounded-full bg-gradient-to-br from-[#1C5AA6] to-[#0B2C6E] text-white shadow-[var(--shadow-lg)] ring-4 ring-white/70 xl:bottom-6 [:root[data-theme=dark]_&]:ring-[#0f1d36] ${flying ? 'is-flying' : ''} ${guiding ? 'is-guiding' : ''}`}
+        className={`mansoor-launcher fixed end-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] ${guiding ? 'z-[62]' : 'z-[56]'} ${open || (stepAside && !guiding) ? 'max-xl:hidden' : ''} grid size-14 cursor-pointer place-items-center rounded-full bg-gradient-to-br from-[#1C5AA6] to-[#0B2C6E] text-white shadow-[var(--shadow-lg)] ring-4 ring-white/70 xl:bottom-6 [:root[data-theme=dark]_&]:ring-[#0f1d36] ${flying ? 'is-flying' : ''} ${guiding ? 'is-guiding' : ''}`}
         data-testid="assistant-launcher"
         data-guiding={guiding ? 'true' : undefined}
         data-point={guiding && !flying ? (spot?.dir ?? undefined) : undefined}

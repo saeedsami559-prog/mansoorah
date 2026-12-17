@@ -7,7 +7,7 @@ export function Stepper({ current }: { current: number }) {
   const steps = tl('book.steps');
   return (
     <nav aria-label={t('book.stepsLabel')}>
-      <ol className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
+      <ol className="flex items-center gap-2 relative overflow-x-auto pb-1 scrollbar-none">
         {steps.map((label, i) => {
           const n = i + 1;
           const done = n < current;

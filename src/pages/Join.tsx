@@ -41,13 +41,9 @@ const schema = z.object({
   phone: z.string().refine(isValidOmaniMobile, 'confirm.errors.phone'),
   region: z.string().min(1, 'confirm.errors.governorate'),
   skills: z.array(z.string()).min(1, 'join.errSkills'),
-  years: z.coerce
-    .number({ invalid_type_error: 'join.errYears' })
-    .int('join.errYears')
-    .min(0, 'join.errYears')
-    .max(50, 'join.errYears'),
+  years: z.coerce.number({ error: 'join.errYears' }).int('join.errYears').min(0, 'join.errYears').max(50, 'join.errYears'),
   cert: z.string().trim().max(400).optional(),
-  omani: z.literal(true, { errorMap: () => ({ message: 'join.errOmani' }) }),
+  omani: z.literal(true, { error: 'join.errOmani' }),
 });
 type Values = z.infer<typeof schema>;
 
@@ -64,9 +60,9 @@ export default function Join() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<Values>({
+  } = useForm<z.input<typeof schema>, unknown, Values>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', phone: '', skills: [], region: '', cert: '' } as Partial<Values>,
+    defaultValues: { name: '', phone: '', skills: [], region: '', cert: '' },
   });
   const err = (k?: string) => (k ? t(k as TKey) : undefined);
 
