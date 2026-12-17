@@ -14,6 +14,7 @@ import { AssistantLauncher } from '../assistant/AssistantLauncher';
 import { JudgeTour } from '../tour/JudgeTour';
 import { Link } from 'react-router-dom';
 import { EntryGate } from './EntryGate';
+import { PerfMeter } from './PerfMeter';
 
 function PageFallback() {
   const { t } = useI18n();
@@ -46,16 +47,11 @@ export function Layout() {
         {t('common.skip')}
       </a>
       <EntryGate />
+      <PerfMeter />
       <OfflineNotice />
       {!app && <Announcement />}
       <Header />
-      <main
-        id="main"
-        tabIndex={-1}
-        className="flex-1 outline-none"
-        key={app ? pathname : undefined}
-        data-app-page={app || undefined}
-      >
+      <main id="main" tabIndex={-1} className="flex-1 outline-none" data-app-page={app || undefined}>
         <ErrorBoundary
           resetKey={pathname}
           fallback={

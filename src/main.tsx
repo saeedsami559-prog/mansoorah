@@ -29,25 +29,6 @@ try {
   /* ignore */
 }
 
-// After a new deploy, an open tab can ask for page files that no longer exist. Reload once to get the new ones.
-window.addEventListener('vite:preloadError', (e) => {
-  try {
-    if (sessionStorage.getItem('mansoorah.reloaded')) return;
-    sessionStorage.setItem('mansoorah.reloaded', '1');
-  } catch {
-    return;
-  }
-  e.preventDefault();
-  window.location.reload();
-});
-window.setTimeout(() => {
-  try {
-    sessionStorage.removeItem('mansoorah.reloaded');
-  } catch {
-    /* ignore */
-  }
-}, 10000);
-
 // After the first page has loaded, fetch the other pages quietly so moving between them is instant.
 window.addEventListener('load', () => {
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;

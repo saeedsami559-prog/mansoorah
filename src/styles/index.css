@@ -1268,17 +1268,7 @@
   padding-inline: 2px;
 }
 /* each page slides in, like an app screen */
-.is-app [data-app-page] {
-  animation: app-page 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-@keyframes app-page {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .is-app [data-app-page],
   .mock-phone {
     animation: none;
   }

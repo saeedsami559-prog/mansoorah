@@ -61,7 +61,7 @@ export function Header() {
   return (
     <header
       data-site-header
-      className={`sticky top-0 z-40 border-b transition-shadow ${scrolled ? 'border-line shadow-[var(--shadow-md)]' : 'border-transparent'} bg-surface/90 backdrop-blur-md`}
+      className={`sticky top-0 z-40 border-b transition-shadow ${scrolled ? 'border-line shadow-[var(--shadow-md)]' : 'border-transparent'} bg-surface`}
     >
       <div className="container-x app-bar flex h-[72px] items-center gap-3">
         <Logo />
