@@ -11,7 +11,7 @@ import { useToast } from '../../components/ui/Toast';
 import { AuthLayout } from './AuthLayout';
 import { PasswordInput } from './PasswordInput';
 import { useAuth } from '../../components/auth/AuthContext';
-import { AUTH_ERROR_KEY, safeNext } from './shared';
+import { authErrorText, safeNext } from './shared';
 import { isValidOmaniMobile, normalizeOmaniMobile } from '../../lib/phone';
 import { track } from '../../lib/track';
 
@@ -57,7 +57,7 @@ export default function Signup() {
       role: v.role,
     });
     if (!res.ok) {
-      setFormError(t(AUTH_ERROR_KEY[res.error]));
+      setFormError(authErrorText(t, res));
       return;
     }
     track('signup', { role: v.role, live });

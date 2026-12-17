@@ -1226,7 +1226,10 @@
       "s3": "same price in every region",
       "demo": "This is a student project demo: example technicians and shops are clearly marked as examples."
     },
-    "guest": "Continue without signing in"
+    "guest": "Continue without signing in",
+    "errRateLimit": "Too many sign-up attempts in a short time. Wait a few minutes, then try again.",
+    "errEmailSend": "We could not send the confirmation email. Please try again later or contact us on WhatsApp.",
+    "errDatabase": "Your account could not be saved. Please try again later or contact us on WhatsApp."
   },
   "legal": {
     "privacyTitle": "Privacy Notice",

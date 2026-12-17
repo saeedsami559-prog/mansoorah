@@ -11,7 +11,7 @@ import { Field, describedBy } from '../../components/ui/Field';
 import { useToast } from '../../components/ui/Toast';
 import { AuthLayout } from './AuthLayout';
 import { useAuth } from '../../components/auth/AuthContext';
-import { AUTH_ERROR_KEY, safeNext } from './shared';
+import { authErrorText, safeNext } from './shared';
 import { PasswordInput } from './PasswordInput';
 import { track } from '../../lib/track';
 
@@ -41,7 +41,7 @@ export default function Login() {
     setFormError(null);
     const res = await signIn(v.email, v.password);
     if (!res.ok) {
-      setFormError(t(AUTH_ERROR_KEY[res.error]));
+      setFormError(authErrorText(t, res));
       return;
     }
     track('login', { live });

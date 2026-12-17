@@ -17,8 +17,8 @@ export interface Account {
 }
 
 /** Error codes mapped to translated messages in the UI. */
-export type AuthError = 'invalid' | 'exists' | 'notConfirmed' | 'weak' | 'generic';
-type Result = { ok: true; needsConfirmation?: boolean } | { ok: false; error: AuthError };
+export type AuthError = 'invalid' | 'exists' | 'notConfirmed' | 'weak' | 'rateLimit' | 'emailSend' | 'database' | 'generic';
+type Result = { ok: true; needsConfirmation?: boolean } | { ok: false; error: AuthError; detail?: string };
 
 interface AuthState {
   live: boolean;
@@ -45,6 +45,9 @@ function mapError(message: string | undefined): AuthError {
   if (m.includes('invalid login')) return 'invalid';
   if (m.includes('already registered') || m.includes('already exists')) return 'exists';
   if (m.includes('not confirmed')) return 'notConfirmed';
+  if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) return 'rateLimit';
+  if (m.includes('sending') && m.includes('email')) return 'emailSend';
+  if (m.includes('database error')) return 'database';
   if (m.includes('password')) return 'weak';
   return 'generic';
 }
@@ -98,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { ok: true };
       }
       const { data, error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
-      if (error || !data.user) return { ok: false, error: mapError(error?.message) };
+      if (error || !data.user) return { ok: false, error: mapError(error?.message), detail: error?.message };
       await loadProfile(data.user.id, data.user.email ?? '', data.user.user_metadata ?? {});
       return { ok: true };
     },
@@ -121,7 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         password,
         options: { data: { full_name: name, phone, role }, emailRedirectTo: `${HERE_URL()}/login` },
       });
-      if (error) return { ok: false, error: mapError(error.message) };
+      if (error) return { ok: false, error: mapError(error.message), detail: error.message };
       // Supabase returns a user with no identities when the e-mail is already registered.
       if (data.user && data.user.identities && data.user.identities.length === 0) return { ok: false, error: 'exists' };
       if (!data.session) return { ok: true, needsConfirmation: true };
