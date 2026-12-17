@@ -96,7 +96,9 @@ create policy "profiles: read own or admin" on public.profiles
 -- Self-heal: a user whose profile row is missing may create it, but never as admin.
 drop policy if exists "profiles: insert own" on public.profiles;
 create policy "profiles: insert own" on public.profiles
-  for insert with check (id = auth.uid() and role in ('customer', 'technician'));
+  for insert with check (
+    id = auth.uid() and role in ('customer', 'technician') and lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
 
 drop policy if exists "profiles: update own" on public.profiles;
 create policy "profiles: update own" on public.profiles
@@ -142,7 +144,9 @@ create trigger bookings_guard before update on public.bookings
 
 drop policy if exists "requests: anyone can submit" on public.requests;
 create policy "requests: anyone can submit" on public.requests
-  for insert to anon, authenticated with check (status = 'new' and (user_id is null or user_id = auth.uid()));
+  for insert to anon, authenticated with check (
+    status = 'new' and (user_id is null or user_id = auth.uid()) and pg_column_size(payload) < 8000
+  );
 
 drop policy if exists "requests: admin reads" on public.requests;
 create policy "requests: admin reads" on public.requests
@@ -252,6 +256,29 @@ grant insert, update, delete on public.catalog, public.site_content to authentic
 grant execute on function public.is_admin() to anon, authenticated;
 
 -- Make the Data API see the new tables right away.
+-- ---------- Account consistency (safe to re-run) ----------
+-- Every sign-in account gets exactly one profile; admins come only from is_admin_email().
+insert into public.profiles (id, email, full_name, phone, role)
+select u.id, u.email,
+       coalesce(u.raw_user_meta_data ->> 'full_name', ''),
+       coalesce(u.raw_user_meta_data ->> 'phone', ''),
+       case
+         when public.is_admin_email(u.email) then 'admin'
+         when u.raw_user_meta_data ->> 'role' = 'technician' then 'technician'
+         else 'customer'
+       end
+from auth.users u
+where not exists (select 1 from public.profiles p where p.id = u.id);
+
+-- Keep the profile e-mail in step with the sign-in e-mail.
+update public.profiles p set email = u.email
+from auth.users u
+where u.id = p.id and p.email is distinct from u.email;
+
+-- Nobody keeps the admin role unless their e-mail is on the admin list.
+update public.profiles set role = 'customer'
+where role = 'admin' and not public.is_admin_email(email);
+
 notify pgrst, 'reload schema';
 
 -- =====================================================================
@@ -416,5 +443,28 @@ create policy "admin files update" on storage.objects
 drop policy if exists "admin files delete" on storage.objects;
 create policy "admin files delete" on storage.objects
   for delete to authenticated using (bucket_id = 'admin-files' and public.is_admin());
+
+-- ---------- Account consistency (safe to re-run) ----------
+-- Every sign-in account gets exactly one profile; admins come only from is_admin_email().
+insert into public.profiles (id, email, full_name, phone, role)
+select u.id, u.email,
+       coalesce(u.raw_user_meta_data ->> 'full_name', ''),
+       coalesce(u.raw_user_meta_data ->> 'phone', ''),
+       case
+         when public.is_admin_email(u.email) then 'admin'
+         when u.raw_user_meta_data ->> 'role' = 'technician' then 'technician'
+         else 'customer'
+       end
+from auth.users u
+where not exists (select 1 from public.profiles p where p.id = u.id);
+
+-- Keep the profile e-mail in step with the sign-in e-mail.
+update public.profiles p set email = u.email
+from auth.users u
+where u.id = p.id and p.email is distinct from u.email;
+
+-- Nobody keeps the admin role unless their e-mail is on the admin list.
+update public.profiles set role = 'customer'
+where role = 'admin' and not public.is_admin_email(email);
 
 notify pgrst, 'reload schema';

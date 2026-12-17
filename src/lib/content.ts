@@ -85,7 +85,7 @@ export const getAnnouncement = () => announcement;
 const CACHE = 'siteContent';
 
 /** Fetch the admin's edits (with a short timeout) and apply them. Safe to call in demo mode (does nothing). */
-export async function loadContent(timeoutMs = 2500): Promise<void> {
+export async function loadContent(timeoutMs = 1200): Promise<void> {
   const cached = readJSON<SiteContent | null>(CACHE, null);
   if (cached) applyContent(cached);
   const sb = await getSupabase();
@@ -105,7 +105,12 @@ export async function loadContent(timeoutMs = 2500): Promise<void> {
     applyContent(content);
     writeJSON(CACHE, content);
   })();
-  await Promise.race([fetchAll, new Promise((r) => setTimeout(r, timeoutMs))]);
+  // A returning visitor already has the content: show the site now and refresh it in the background.
+  if (cached) {
+    void fetchAll.catch(() => undefined);
+    return;
+  }
+  await Promise.race([fetchAll.catch(() => undefined), new Promise((r) => setTimeout(r, timeoutMs))]);
 }
 
 /** Current values, as the admin editor shows them. */

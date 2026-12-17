@@ -67,6 +67,20 @@ window.addEventListener('load', () => {
   );
 });
 
+// After a new deploy, an open tab may ask for page files that no longer exist: reload once to get the new version.
+window.addEventListener('vite:preloadError', (e) => {
+  try {
+    const k = 'mansoorah.v1.reloaded';
+    const last = Number(sessionStorage.getItem(k) || 0);
+    if (Date.now() - last < 30_000) return;
+    sessionStorage.setItem(k, String(Date.now()));
+    e.preventDefault();
+    location.reload();
+  } catch {
+    /* storage blocked: let the error page show */
+  }
+});
+
 const initialLang = detectLang();
 Promise.all([loadLang(initialLang), loadContent().catch(() => undefined)]).finally(() =>
   createRoot(document.getElementById('root')!).render(

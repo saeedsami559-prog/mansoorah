@@ -18,5 +18,8 @@ export const authErrorText = (t: (k: TKey) => string, res: { error: AuthError; d
 
 /** Only allow same-site paths as a post-login destination. */
 export function safeNext(raw: string | null, fallback: string): string {
-  return raw && raw.startsWith('/') && !raw.startsWith('//') ? raw : fallback;
+  // Same-site paths only: no "//host", no backslashes or control characters that browsers turn into "//".
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return fallback;
+  if (raw.includes('\\') || [...raw].some((c) => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127)) return fallback;
+  return raw;
 }

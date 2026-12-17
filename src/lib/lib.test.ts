@@ -273,3 +273,15 @@ describe('assistant small talk', () => {
     expect(detectIntent('كم سعر القفل الذكي')).toBe('service');
   });
 });
+
+import { safeNext } from '../pages/auth/shared';
+describe('safeNext', () => {
+  it('keeps same-site paths and rejects redirects to other sites', () => {
+    expect(safeNext('/bookings', '/')).toBe('/bookings');
+    expect(safeNext('//evil.example', '/')).toBe('/');
+    expect(safeNext('/\\evil.example', '/')).toBe('/');
+    expect(safeNext('/\tevil', '/')).toBe('/');
+    expect(safeNext('https://evil.example', '/')).toBe('/');
+    expect(safeNext(null, '/x')).toBe('/x');
+  });
+});
