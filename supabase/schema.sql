@@ -41,6 +41,10 @@ begin
   )
   on conflict (id) do nothing;
   return new;
+exception when others then
+  -- Never block a sign-up because of the profile row; the app creates it on first login if missing.
+  raise warning 'handle_new_user failed for %: %', new.email, sqlerrm;
+  return new;
 end $$;
 
 drop trigger if exists on_auth_user_created on auth.users;
@@ -88,6 +92,11 @@ alter table public.requests enable row level security;
 drop policy if exists "profiles: read own or admin" on public.profiles;
 create policy "profiles: read own or admin" on public.profiles
   for select using (id = auth.uid() or public.is_admin());
+
+-- Self-heal: a user whose profile row is missing may create it, but never as admin.
+drop policy if exists "profiles: insert own" on public.profiles;
+create policy "profiles: insert own" on public.profiles
+  for insert with check (id = auth.uid() and role in ('customer', 'technician'));
 
 drop policy if exists "profiles: update own" on public.profiles;
 create policy "profiles: update own" on public.profiles

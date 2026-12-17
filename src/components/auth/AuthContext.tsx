@@ -59,7 +59,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loadProfile = useCallback(async (id: string, email: string, meta: Record<string, unknown>) => {
     const sb = await getSupabase();
     if (!sb) return;
-    const { data } = await sb.from('profiles').select('*').eq('id', id).maybeSingle();
+    let { data } = await sb.from('profiles').select('*').eq('id', id).maybeSingle();
+    if (!data) {
+      // The sign-up trigger did not create the profile: create it now (never as admin).
+      const row = {
+        id,
+        email,
+        full_name: (meta.full_name as string) || '',
+        phone: (meta.phone as string) || '',
+        role: meta.role === 'technician' ? 'technician' : 'customer',
+      };
+      const ins = await sb.from('profiles').insert(row).select('*').maybeSingle();
+      data = ins.data ?? row;
+    }
     setUser({
       id,
       email,
