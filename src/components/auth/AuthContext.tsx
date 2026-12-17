@@ -4,7 +4,10 @@ import { getSupabase } from '../../lib/supabase';
 import { readJSON, removeKey, writeJSON } from '../../lib/storage';
 import { sha256 } from '../../lib/auth';
 
-export type Role = 'customer' | 'technician' | 'admin';
+export type Role = 'customer' | 'technician' | 'shop' | 'admin';
+
+/** Where each kind of account starts: every role has its own home. */
+export const ROLE_HOME: Record<Role, string> = { customer: '/', technician: '/tech', shop: '/shop', admin: '/admin' };
 
 export interface Account {
   id: string;
@@ -14,11 +17,13 @@ export interface Account {
   role: Role;
   /** Technician profile this account is linked to by the admin (technicians only). */
   techId?: string;
+  /** Technician profiles that work for this shop (shops only). */
+  shopTechs?: string[];
 }
 
 /** Error codes mapped to translated messages in the UI. */
 export type AuthError = 'invalid' | 'exists' | 'notConfirmed' | 'weak' | 'rateLimit' | 'emailSend' | 'database' | 'generic';
-type Result = { ok: true; needsConfirmation?: boolean } | { ok: false; error: AuthError; detail?: string };
+type Result = { ok: true; needsConfirmation?: boolean; role?: Role } | { ok: false; error: AuthError; detail?: string };
 
 interface AuthState {
   live: boolean;
@@ -30,7 +35,7 @@ interface AuthState {
     password: string;
     name: string;
     phone: string;
-    role: 'customer' | 'technician';
+    role: 'customer' | 'technician' | 'shop';
   }) => Promise<Result>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<Result>;
@@ -67,19 +72,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email,
         full_name: (meta.full_name as string) || '',
         phone: (meta.phone as string) || '',
-        role: meta.role === 'technician' ? 'technician' : 'customer',
+        role: meta.role === 'technician' || meta.role === 'shop' ? meta.role : 'customer',
       };
       const ins = await sb.from('profiles').insert(row).select('*').maybeSingle();
       data = ins.data ?? row;
     }
-    setUser({
+    const acc: Account = {
       id,
       email,
       name: (data?.full_name as string) || (meta.full_name as string) || email.split('@')[0],
       phone: (data?.phone as string) || (meta.phone as string) || '',
       role: ((data?.role as Role) ?? 'customer') as Role,
       techId: (data?.tech_id as string | null) ?? undefined,
-    });
+      shopTechs: (data?.shop_techs as string[] | null) ?? undefined,
+    };
+    setUser(acc);
+    return acc;
   }, []);
 
   useEffect(() => {
@@ -110,12 +118,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const acc: Account = prev ?? { id, email: '', name: email.split('@')[0], phone: '', role: 'customer' };
         writeJSON(DEMO_KEY, acc);
         setUser(acc);
-        return { ok: true };
+        return { ok: true, role: acc.role };
       }
       const { data, error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
       if (error || !data.user) return { ok: false, error: mapError(error?.message), detail: error?.message };
-      await loadProfile(data.user.id, data.user.email ?? '', data.user.user_metadata ?? {});
-      return { ok: true };
+      const acc = await loadProfile(data.user.id, data.user.email ?? '', data.user.user_metadata ?? {});
+      return { ok: true, role: acc?.role };
     },
     [loadProfile],
   );

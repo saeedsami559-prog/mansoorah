@@ -50,6 +50,7 @@ import { relativeISO } from '../lib/dates';
 import { track } from '../lib/track';
 import { install, useInstall } from '../lib/install';
 import { AppHome } from '../components/home/AppHome';
+import { RoleStrip } from '../components/home/RoleStrip';
 
 const STEP_ICONS: LucideIcon[] = [MousePointerClick, UserCheck, ReceiptText, CalendarClock];
 const PILLAR_ICONS: LucideIcon[] = [ShieldCheck, Star, ReceiptText, Zap];
@@ -257,6 +258,7 @@ export default function Home() {
     return (
       <>
         <Seo title={t('meta.home.title')} description={t('meta.home.description')} />
+        <RoleStrip />
         <AppHome />
       </>
     );
@@ -274,6 +276,7 @@ export default function Home() {
           inLanguage: ['en', 'ar'],
         }}
       />
+      <RoleStrip />
       <Hero />
 
       <section className="section" aria-labelledby="svc-title">

@@ -45,6 +45,7 @@ interface Profile {
   phone: string;
   role: Role;
   tech_id?: string | null;
+  shop_techs?: string[] | null;
   created_at: string;
 }
 interface Req {
@@ -66,6 +67,7 @@ const KIND_KEY: Record<Req['kind'], TKey> = {
 const ROLE_KEY: Record<Role, TKey> = {
   customer: 'admin.roleCustomer',
   technician: 'admin.roleTechnician',
+  shop: 'admin.roleShop',
   admin: 'admin.roleAdmin',
 };
 const STATUS_TONE = { upcoming: 'brand', completed: 'success', cancelled: 'danger' } as const;
@@ -143,6 +145,20 @@ export default function Admin() {
     if (error) return toast(t('bookings.updateError'), 'info');
     setProfiles((l) => l.map((p) => (p.id === id ? { ...p, tech_id: techId || null } : p)));
     toast(t('adminCharts.linked'));
+  };
+
+  const updateProfile = async (id: string, patch: Partial<Profile>, msg: TKey) => {
+    const sb = await getSupabase();
+    if (!sb) return;
+    const { error } = await sb.from('profiles').update(patch).eq('id', id);
+    if (error) return toast(t('bookings.updateError'), 'info');
+    setProfiles((l) => l.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+    toast(t(msg));
+  };
+  const toggleShopTech = (p: Profile, techId: string) => {
+    const cur = p.shop_techs ?? [];
+    const next = cur.includes(techId) ? cur.filter((x) => x !== techId) : [...cur, techId];
+    void updateProfile(p.id, { shop_techs: next }, 'roles.linked');
   };
 
   const markDone = async (id: number) => {
@@ -426,9 +442,46 @@ export default function Admin() {
                         {p.phone ? formatOmaniPhone(p.phone) : '—'}
                       </td>
                       <td className={td}>
-                        <Badge tone={p.role === 'admin' ? 'gold' : p.role === 'technician' ? 'success' : 'brand'}>
-                          {t(ROLE_KEY[p.role])}
-                        </Badge>
+                        {p.role === 'admin' ? (
+                          <Badge tone="gold">{t(ROLE_KEY[p.role])}</Badge>
+                        ) : (
+                          <label className="block text-xs">
+                            <span className="sr-only">{t('roles.change')}</span>
+                            <select
+                              className="input !min-h-9 !py-1 text-xs"
+                              value={p.role}
+                              onChange={(e) => void updateProfile(p.id, { role: e.target.value as Role }, 'roles.changed')}
+                              data-role-select
+                            >
+                              {(['customer', 'technician', 'shop'] as const).map((r) => (
+                                <option key={r} value={r}>
+                                  {t(ROLE_KEY[r])}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
+                        {p.role === 'shop' && (
+                          <details className="mt-2 text-xs" data-shop-techs>
+                            <summary className="cursor-pointer font-semibold">
+                              {t('roles.shopTechs')} ({(p.shop_techs ?? []).length})
+                            </summary>
+                            <ul className="m-0 mt-1 max-h-48 list-none space-y-1 overflow-auto p-0">
+                              {TECHNICIANS.map((x) => (
+                                <li key={x.id}>
+                                  <label className="flex items-center gap-2">
+                                    <input
+                                      type="checkbox"
+                                      checked={(p.shop_techs ?? []).includes(x.id)}
+                                      onChange={() => toggleShopTech(p, x.id)}
+                                    />
+                                    {loc(x.name)}
+                                  </label>
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
                         {p.role === 'technician' && (
                           <label className="mt-2 block text-xs">
                             <span className="sr-only">{t('adminCharts.linkTech')}</span>

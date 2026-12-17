@@ -130,6 +130,12 @@ export function Header() {
                   {t('techDash.nav')}
                 </Link>
               )}
+              {user.role === 'shop' && (
+                <Link to="/shop" className="btn btn-secondary btn-sm">
+                  <LayoutDashboard className="size-4" aria-hidden="true" />
+                  {t('roles.myShop')}
+                </Link>
+              )}
               {user.role === 'admin' && (
                 <Link to="/admin" className="btn btn-secondary btn-sm" data-testid="admin-link">
                   <LayoutDashboard className="size-4" aria-hidden="true" />
@@ -210,6 +216,12 @@ export function Header() {
                 <Link to="/tech" className="btn btn-secondary col-span-2">
                   <LayoutDashboard className="size-4" aria-hidden="true" />
                   {t('techDash.nav')}
+                </Link>
+              )}
+              {user?.role === 'shop' && (
+                <Link to="/shop" className="btn btn-secondary col-span-2">
+                  <LayoutDashboard className="size-4" aria-hidden="true" />
+                  {t('roles.myShop')}
                 </Link>
               )}
               {user?.role === 'admin' && (

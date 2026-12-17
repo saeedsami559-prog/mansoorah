@@ -1229,7 +1229,8 @@
     "guest": "Continue without signing in",
     "errRateLimit": "Too many sign-up attempts in a short time. Wait a few minutes, then try again.",
     "errEmailSend": "We could not send the confirmation email. Please try again later or contact us on WhatsApp.",
-    "errDatabase": "Your account could not be saved. Please try again later or contact us on WhatsApp."
+    "errDatabase": "Your account could not be saved. Please try again later or contact us on WhatsApp.",
+    "shop": "Shop"
   },
   "legal": {
     "privacyTitle": "Privacy Notice",
@@ -1323,7 +1324,8 @@
     "editorTakingJobs": "Taking bookings",
     "editorSaveTechs": "Save technicians",
     "editorBadPrice": "Enter a price between 0 and 1000 OMR.",
-    "tabFiles": "Presentation"
+    "tabFiles": "Presentation",
+    "roleShop": "Shop"
   },
   "assistant": {
     "title": "Mansoorah Assistant",
@@ -2014,5 +2016,47 @@
     "applied": "Join request",
     "noEmail": "No email (applied without an account)",
     "empty": "No technicians yet. Technician accounts and join requests appear here."
+  },
+  "roles": {
+    "myJobs": "My jobs",
+    "myShop": "My shop",
+    "adminDash": "Admin",
+    "live": "Live",
+    "change": "Change role",
+    "changed": "Role updated",
+    "shopTechs": "Shop technicians",
+    "linked": "Shop technicians updated",
+    "welcome": {
+      "technician": "You are signed in as a technician.",
+      "shop": "You are signed in as a partner shop.",
+      "admin": "You are signed in as the admin."
+    },
+    "open": {
+      "technician": "Open my jobs",
+      "shop": "Open my shop",
+      "admin": "Open the admin dashboard"
+    }
+  },
+  "shop": {
+    "title": "My shop",
+    "sub": "Jobs Mansoorah sends to your technicians, in one place.",
+    "statTechs": "Technicians",
+    "statUpcoming": "Upcoming jobs",
+    "statDone": "Completed jobs",
+    "statValue": "Value of completed jobs",
+    "techs": "Your technicians",
+    "skills": "services",
+    "howTitle": "How it works",
+    "how1": "Customers book on Mansoorah at the fixed price.",
+    "how2": "Your technician gets the job, goes and completes it.",
+    "how3": "Mansoorah's fee is settled weekly, as agreed with you.",
+    "contact": "Message the Mansoorah team",
+    "waMessage": "Hello Mansoorah, this is {name} (partner shop). I have a question about my shop account.",
+    "jobs": "Jobs",
+    "empty": "No jobs yet.",
+    "sample": "sample",
+    "noTechs": "The Mansoorah team has not linked technicians to your shop yet. These are sample jobs (fictional). Send us your technicians’ names on WhatsApp.",
+    "previewNote": "Preview with sample jobs (fictional). Partner shops see their real jobs here after signing up as a shop.",
+    "signupLink": "Sign up as a shop"
   }
 }

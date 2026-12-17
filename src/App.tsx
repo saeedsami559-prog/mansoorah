@@ -4,6 +4,7 @@ import { Layout } from './components/layout/Layout';
 import Home from './pages/Home';
 
 const Services = lazy(() => import('./pages/Services'));
+const ShopDashboard = lazy(() => import('./pages/ShopDashboard'));
 const ServiceDetail = lazy(() => import('./pages/ServiceDetail'));
 const BookTechnician = lazy(() => import('./pages/BookTechnician'));
 const BookConfirm = lazy(() => import('./pages/BookConfirm'));
@@ -82,6 +83,7 @@ export default function App() {
         <Route path="live" element={<Live />} />
         <Route path="more" element={<More />} />
         <Route path="tech" element={<TechDashboard />} />
+        <Route path="shop" element={<ShopDashboard />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

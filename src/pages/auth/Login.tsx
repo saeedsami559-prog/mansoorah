@@ -10,7 +10,7 @@ import { Seo } from '../../components/layout/Seo';
 import { Field, describedBy } from '../../components/ui/Field';
 import { useToast } from '../../components/ui/Toast';
 import { AuthLayout } from './AuthLayout';
-import { useAuth } from '../../components/auth/AuthContext';
+import { ROLE_HOME, useAuth } from '../../components/auth/AuthContext';
 import { authErrorText, safeNext } from './shared';
 import { PasswordInput } from './PasswordInput';
 import { track } from '../../lib/track';
@@ -28,7 +28,8 @@ export default function Login() {
   const toast = useToast();
   const { signIn, live } = useAuth();
   const [params] = useSearchParams();
-  const next = safeNext(params.get('next'), params.get('welcome') ? '/' : '/bookings');
+  const explicitNext = params.get('next');
+  const next = safeNext(explicitNext, params.get('welcome') ? '/' : '/bookings');
   const [formError, setFormError] = useState<string | null>(null);
   const {
     register,
@@ -46,7 +47,9 @@ export default function Login() {
     }
     track('login', { live });
     toast(t('auth.welcomeBackName', { name: v.email.split('@')[0] }));
-    navigate(next);
+    // Technicians, shops and the admin start on their own dashboards.
+    const home = res.role && res.role !== 'customer' ? ROLE_HOME[res.role] : null;
+    navigate(home && (!explicitNext || next === '/') ? home : next);
   };
 
   return (

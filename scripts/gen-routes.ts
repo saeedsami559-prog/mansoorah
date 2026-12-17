@@ -40,6 +40,7 @@ const routes = [
   { path: '/live', ...m.live },
   { path: '/more', ...m.more },
   { path: '/tech', ...m.tech, noindex: true },
+  { path: '/shop', ...m.tech, noindex: true },
   { path: '/track/sample', ...m.track, noindex: true },
   { path: '/invoice/sample', ...m.invoice, noindex: true },
   { path: '/join', ...m.join },

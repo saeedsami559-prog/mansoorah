@@ -1,15 +1,45 @@
 import { NavLink } from 'react-router-dom';
-import { CalendarCheck, Compass, Ellipsis, Home, LayoutGrid, UsersRound, type LucideIcon } from 'lucide-react';
+import {
+  Activity,
+  Briefcase,
+  CalendarCheck,
+  Compass,
+  Ellipsis,
+  Home,
+  LayoutGrid,
+  ShieldCheck,
+  Store,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react';
+import { useAuth, type Role } from '../auth/AuthContext';
 import { useInstall } from '../../lib/install';
 import { useI18n, type TKey } from '../../i18n';
 
-const TABS: { to: string; key: TKey; icon: LucideIcon; end?: boolean }[] = [
+type Tab = { to: string; key: TKey; icon: LucideIcon; end?: boolean };
+const TABS: Tab[] = [
   { to: '/', key: 'nav.home', icon: Home, end: true },
   { to: '/services', key: 'nav.services', icon: LayoutGrid },
   { to: '/technicians', key: 'nav.technicians', icon: UsersRound },
   { to: '/bookings', key: 'nav.bookings', icon: CalendarCheck },
   { to: '/more', key: 'more.nav', icon: Ellipsis },
 ];
+/** Each kind of account gets the tabs it needs most; customers keep the shopping tabs. */
+const HOME: Tab = { to: '/', key: 'nav.home', icon: Home, end: true };
+const SERVICES: Tab = { to: '/services', key: 'nav.services', icon: LayoutGrid };
+const TECHS: Tab = { to: '/technicians', key: 'nav.technicians', icon: UsersRound };
+const MORE: Tab = { to: '/more', key: 'more.nav', icon: Ellipsis };
+const ROLE_TABS: Partial<Record<Role, Tab[]>> = {
+  technician: [HOME, { to: '/tech', key: 'roles.myJobs', icon: Briefcase }, SERVICES, TECHS, MORE],
+  shop: [HOME, { to: '/shop', key: 'roles.myShop', icon: Store }, SERVICES, TECHS, MORE],
+  admin: [
+    HOME,
+    { to: '/admin', key: 'roles.adminDash', icon: ShieldCheck },
+    { to: '/live', key: 'roles.live', icon: Activity },
+    SERVICES,
+    MORE,
+  ],
+};
 /** In the installed app the Explorer joins the bar. */
 const APP_TABS = [...TABS.slice(0, 2), { to: '/explore', key: 'nav.exploreShort' as TKey, icon: Compass }, ...TABS.slice(2)];
 
@@ -17,14 +47,16 @@ const APP_TABS = [...TABS.slice(0, 2), { to: '/explore', key: 'nav.exploreShort'
 export function BottomTabs() {
   const { t } = useI18n();
   const { app } = useInstall();
-  const tabs = app ? APP_TABS : TABS;
+  const { user } = useAuth();
+  const roleTabs = user ? ROLE_TABS[user.role] : undefined;
+  const tabs = roleTabs ?? (app ? APP_TABS : TABS);
   return (
     <nav
       aria-label={t('nav.main')}
       className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md xl:hidden"
       data-bottom-tabs
     >
-      <ul className={`mx-auto m-0 grid max-w-3xl list-none p-0 ${app ? 'grid-cols-6' : 'grid-cols-5'}`}>
+      <ul className={`mx-auto m-0 grid max-w-3xl list-none p-0 ${tabs.length === 6 ? 'grid-cols-6' : 'grid-cols-5'}`}>
         {tabs.map(({ to, key, icon: Icon, end }) => (
           <li key={to}>
             <NavLink

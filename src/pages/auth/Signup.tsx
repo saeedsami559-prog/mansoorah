@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { AlertCircle, CheckCircle2, HardHat, Home as HomeIcon, Mail, Phone, User, UserPlus } from 'lucide-react';
+import { AlertCircle, CheckCircle2, HardHat, Store, Home as HomeIcon, Mail, Phone, User, UserPlus } from 'lucide-react';
 import { useI18n, type TKey } from '../../i18n';
 import { Seo } from '../../components/layout/Seo';
 import { Field, describedBy } from '../../components/ui/Field';
@@ -22,7 +22,7 @@ const schema = z
     phone: z.string().refine(isValidOmaniMobile, 'confirm.errors.phone'),
     password: z.string().min(8, 'auth.errPassword'),
     confirm: z.string(),
-    role: z.enum(['customer', 'technician']),
+    role: z.enum(['customer', 'technician', 'shop']),
     consent: z.boolean().refine((v) => v, 'auth.errConsent'),
   })
   .refine((v) => v.password === v.confirm, { path: ['confirm'], message: 'auth.errMatch' });
@@ -66,7 +66,7 @@ export default function Signup() {
       return;
     }
     toast(t(live ? 'auth.signedUpLive' : 'auth.signedUp', { name: name.split(' ')[0] }));
-    navigate(safeNext(params.get('next'), v.role === 'technician' ? '/join' : '/services'));
+    navigate(safeNext(params.get('next'), v.role === 'technician' ? '/join' : v.role === 'shop' ? '/shop' : '/services'));
   };
 
   const iconInput = (Icon: typeof Mail) => (
@@ -104,8 +104,8 @@ export default function Signup() {
           <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
             <fieldset className="m-0 border-0 p-0">
               <legend className="field-label">{t('auth.role')}</legend>
-              <div className="grid grid-cols-2 gap-2">
-                {(['customer', 'technician'] as const).map((r) => (
+              <div className="grid grid-cols-3 gap-2">
+                {(['customer', 'technician', 'shop'] as const).map((r) => (
                   <label
                     key={r}
                     className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-[1.5px] border-line p-3 font-semibold has-[:checked]:border-brand-700 has-[:checked]:bg-brand-100/60 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-brand-500"
@@ -113,10 +113,12 @@ export default function Signup() {
                     <input type="radio" value={r} className="sr-only" {...register('role')} />
                     {r === 'customer' ? (
                       <HomeIcon className="size-5" aria-hidden="true" />
-                    ) : (
+                    ) : r === 'technician' ? (
                       <HardHat className="size-5" aria-hidden="true" />
+                    ) : (
+                      <Store className="size-5" aria-hidden="true" />
                     )}
-                    {t(r === 'customer' ? 'auth.customer' : 'auth.technician')}
+                    {t(r === 'customer' ? 'auth.customer' : r === 'technician' ? 'auth.technician' : 'auth.shop')}
                   </label>
                 ))}
               </div>

@@ -35,7 +35,7 @@ begin
     coalesce(new.raw_user_meta_data ->> 'phone', ''),
     case
       when public.is_admin_email(new.email) then 'admin'
-      when requested = 'technician' then 'technician'
+      when requested in ('technician', 'shop') then requested
       else 'customer'
     end
   )
@@ -97,7 +97,7 @@ create policy "profiles: read own or admin" on public.profiles
 drop policy if exists "profiles: insert own" on public.profiles;
 create policy "profiles: insert own" on public.profiles
   for insert with check (
-    id = auth.uid() and role in ('customer', 'technician') and lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+    id = auth.uid() and role in ('customer', 'technician', 'shop') and lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
   );
 
 drop policy if exists "profiles: update own" on public.profiles;
@@ -256,29 +256,6 @@ grant insert, update, delete on public.catalog, public.site_content to authentic
 grant execute on function public.is_admin() to anon, authenticated;
 
 -- Make the Data API see the new tables right away.
--- ---------- Account consistency (safe to re-run) ----------
--- Every sign-in account gets exactly one profile; admins come only from is_admin_email().
-insert into public.profiles (id, email, full_name, phone, role)
-select u.id, u.email,
-       coalesce(u.raw_user_meta_data ->> 'full_name', ''),
-       coalesce(u.raw_user_meta_data ->> 'phone', ''),
-       case
-         when public.is_admin_email(u.email) then 'admin'
-         when u.raw_user_meta_data ->> 'role' = 'technician' then 'technician'
-         else 'customer'
-       end
-from auth.users u
-where not exists (select 1 from public.profiles p where p.id = u.id);
-
--- Keep the profile e-mail in step with the sign-in e-mail.
-update public.profiles p set email = u.email
-from auth.users u
-where u.id = p.id and p.email is distinct from u.email;
-
--- Nobody keeps the admin role unless their e-mail is on the admin list.
-update public.profiles set role = 'customer'
-where role = 'admin' and not public.is_admin_email(email);
-
 notify pgrst, 'reload schema';
 
 -- =====================================================================
@@ -444,6 +421,44 @@ drop policy if exists "admin files delete" on storage.objects;
 create policy "admin files delete" on storage.objects
   for delete to authenticated using (bucket_id = 'admin-files' and public.is_admin());
 
+-- =====================================================================
+-- v1.4 – Shop accounts (partner repair shops) and roles set by the admin
+-- =====================================================================
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check
+  check (role in ('customer', 'technician', 'shop', 'admin'));
+-- Technician profiles that work for this shop (set by the admin).
+alter table public.profiles add column if not exists shop_techs text[] not null default '{}';
+grant update (role, shop_techs) on public.profiles to authenticated;
+
+create or replace function public.guard_profile_update() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() and (
+    new.tech_id is distinct from old.tech_id
+    or new.role is distinct from old.role
+    or new.shop_techs is distinct from old.shop_techs
+  ) then
+    raise exception 'Only the admin can change roles and links';
+  end if;
+  -- The admin role comes only from the admin e-mail list.
+  if new.role = 'admin' and not public.is_admin_email(new.email) then
+    raise exception 'This account cannot be an admin';
+  end if;
+  return new;
+end $$;
+
+create or replace function public.my_shop_techs() returns text[]
+language sql stable security definer set search_path = public as $$
+  select coalesce(shop_techs, '{}') from public.profiles where id = auth.uid() and role = 'shop'
+$$;
+grant execute on function public.my_shop_techs() to authenticated;
+
+-- A shop sees the jobs of its own technicians (read only).
+drop policy if exists "bookings: shop reads its technicians' jobs" on public.bookings;
+create policy "bookings: shop reads its technicians' jobs" on public.bookings
+  for select using (tech_id = any (public.my_shop_techs()));
+
 -- ---------- Account consistency (safe to re-run) ----------
 -- Every sign-in account gets exactly one profile; admins come only from is_admin_email().
 insert into public.profiles (id, email, full_name, phone, role)
@@ -452,7 +467,7 @@ select u.id, u.email,
        coalesce(u.raw_user_meta_data ->> 'phone', ''),
        case
          when public.is_admin_email(u.email) then 'admin'
-         when u.raw_user_meta_data ->> 'role' = 'technician' then 'technician'
+         when u.raw_user_meta_data ->> 'role' in ('technician', 'shop') then u.raw_user_meta_data ->> 'role'
          else 'customer'
        end
 from auth.users u
