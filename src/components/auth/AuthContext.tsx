@@ -86,7 +86,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       techId: (data?.tech_id as string | null) ?? undefined,
       shopTechs: (data?.shop_techs as string[] | null) ?? undefined,
     };
-    setUser(acc);
+    // Keep the same object when nothing changed, so a token refresh does not re-render the whole app.
+    setUser((prev) => (prev && JSON.stringify(prev) === JSON.stringify(acc) ? prev : acc));
     return acc;
   }, []);
 
@@ -99,9 +100,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const s = data.session;
       if (s) await loadProfile(s.user.id, s.user.email ?? '', s.user.user_metadata ?? {});
       setLoading(false);
-      const { data: sub } = sb.auth.onAuthStateChange((_event, session) => {
-        if (session) void loadProfile(session.user.id, session.user.email ?? '', session.user.user_metadata ?? {});
-        else setUser(null);
+      let lastId = s?.user.id;
+      const { data: sub } = sb.auth.onAuthStateChange((event, session) => {
+        if (!session) {
+          lastId = undefined;
+          setUser(null);
+          return;
+        }
+        // Token refreshes and tab focus fire this too: only reload the profile for a new sign-in or a profile change.
+        if (session.user.id === lastId && event !== 'USER_UPDATED') return;
+        lastId = session.user.id;
+        // Run outside the auth callback: Supabase calls made inside it can stall other requests.
+        const u = session.user;
+        window.setTimeout(() => void loadProfile(u.id, u.email ?? '', u.user_metadata ?? {}), 0);
       });
       unsub = () => sub.subscription.unsubscribe();
     });
