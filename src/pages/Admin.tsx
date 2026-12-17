@@ -26,6 +26,7 @@ import { useAuth, type Role } from '../components/auth/AuthContext';
 import { fromRow } from '../components/booking/BookingContext';
 import { getSupabase } from '../lib/supabase';
 import { getBookable } from '../data/services';
+import { AdminTechs } from './AdminTechs';
 import { getTechnician, TECHNICIANS } from '../data/technicians';
 import { getRegion, getWilayat } from '../data/regions';
 import { formatDate, formatOmaniPhone, formatSlot } from '../lib/format';
@@ -50,10 +51,11 @@ interface Req {
   id: number;
   kind: 'technician' | 'partner-retail' | 'partner-landlord' | 'contact';
   payload: Record<string, unknown>;
+  user_id?: string | null;
   status: 'new' | 'done';
   created_at: string;
 }
-type Tab = 'bookings' | 'insights' | 'accounts' | 'requests' | 'editor' | 'files';
+type Tab = 'bookings' | 'insights' | 'accounts' | 'techs' | 'requests' | 'editor' | 'files';
 
 const KIND_KEY: Record<Req['kind'], TKey> = {
   technician: 'admin.kindTechnician',
@@ -210,6 +212,11 @@ export default function Admin() {
     { id: 'bookings' as Tab, label: t('admin.tabBookings'), count: bookings.length },
     { id: 'insights' as Tab, label: t('adminCharts.tab') },
     { id: 'accounts' as Tab, label: t('admin.tabAccounts'), count: profiles.length },
+    {
+      id: 'techs' as Tab,
+      label: t('adminTechs.tab'),
+      count: profiles.filter((p) => p.role === 'technician').length,
+    },
     { id: 'requests' as Tab, label: t('admin.tabRequests'), count: requests.length },
     { id: 'editor' as Tab, label: t('admin.tabEditor') },
     { id: 'files' as Tab, label: t('admin.tabFiles') },
@@ -456,6 +463,8 @@ export default function Admin() {
           )}
 
           {tab === 'files' && <AdminFiles />}
+
+          {tab === 'techs' && <AdminTechs profiles={profiles} requests={requests} needle={needle} />}
 
           {tab === 'insights' && <AdminInsights bookings={bookings} />}
 
