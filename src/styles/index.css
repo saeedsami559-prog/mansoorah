@@ -566,6 +566,16 @@
   }
 }
 
+/* Phones and iPads: taps act at once (no wait for a possible double-tap zoom). */
+a,
+button,
+label,
+summary,
+[role='button'],
+[role='tab'] {
+  touch-action: manipulation;
+}
+
 /* Below-the-fold home sections are rendered only when scrolled near (faster first load on phones). */
 .cv-auto {
   content-visibility: auto;

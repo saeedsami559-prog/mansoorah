@@ -49,7 +49,7 @@ export function Footer() {
   const { t } = useI18n();
   const year = new Date().getFullYear();
   return (
-    <footer className="relative mt-auto overflow-hidden bg-[#0B2C6E] text-white/85 [:root[data-theme=dark]_&]:bg-[#071228]">
+    <footer className="cv-auto relative mt-auto overflow-hidden bg-[#0B2C6E] text-white/85 [:root[data-theme=dark]_&]:bg-[#071228]">
       <ArchesMotif className="pointer-events-none absolute inset-x-0 top-0 h-32 w-full rotate-180" opacity={0.08} />
       <div className="container-x relative grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
