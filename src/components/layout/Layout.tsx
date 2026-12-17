@@ -13,7 +13,6 @@ import { Announcement } from './Announcement';
 import { AssistantLauncher } from '../assistant/AssistantLauncher';
 import { JudgeTour } from '../tour/JudgeTour';
 import { Link } from 'react-router-dom';
-import { PageTransitions } from './PageTransitions';
 import { EntryGate } from './EntryGate';
 
 function PageFallback() {
@@ -46,7 +45,6 @@ export function Layout() {
       >
         {t('common.skip')}
       </a>
-      <PageTransitions />
       <EntryGate />
       <OfflineNotice />
       {!app && <Announcement />}

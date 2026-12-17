@@ -85,7 +85,10 @@ const initialLang = detectLang();
 Promise.all([loadLang(initialLang), loadContent().catch(() => undefined)]).finally(() =>
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+      <BrowserRouter
+        basename={import.meta.env.BASE_URL.replace(/\/$/, '')}
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
         <ThemeProvider>
           <I18nProvider initial={initialLang}>
             <ToastProvider>
