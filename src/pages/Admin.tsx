@@ -179,6 +179,22 @@ export default function Admin() {
     () => profiles.filter((p) => !needle || `${p.full_name} ${p.email} ${p.phone}`.toLowerCase().includes(needle)),
     [profiles, needle],
   );
+  // Possible duplicate people: the same phone (last 8 digits) or the same name on more than one account.
+  const dups = useMemo(() => {
+    const phoneKey = (x: string) => x.replace(/\D/g, '').slice(-8);
+    const nameKey = (x: string) => x.trim().toLowerCase().replace(/\s+/g, ' ');
+    const count = (keys: string[]) => {
+      const m = new Map<string, number>();
+      for (const k of keys) if (k) m.set(k, (m.get(k) ?? 0) + 1);
+      return m;
+    };
+    const phones = count(profiles.map((p) => phoneKey(p.phone ?? '')));
+    const names = count(profiles.map((p) => nameKey(p.full_name ?? '')));
+    return (p: Profile) => ({
+      phone: (phones.get(phoneKey(p.phone ?? '')) ?? 0) > 1,
+      name: (names.get(nameKey(p.full_name ?? '')) ?? 0) > 1,
+    });
+  }, [profiles]);
   const fr = useMemo(
     () => requests.filter((r) => !needle || JSON.stringify(r.payload).toLowerCase().includes(needle)),
     [requests, needle],
@@ -434,12 +450,24 @@ export default function Admin() {
                 <tbody>
                   {fp.map((p) => (
                     <tr key={p.id} className="border-t border-line">
-                      <td className={`${td} font-semibold`}>{p.full_name || '—'}</td>
+                      <td className={`${td} font-semibold`}>
+                        {p.full_name || '—'}
+                        {dups(p).name && (
+                          <span className="ms-1 align-middle" data-dup="name">
+                            <Badge tone="gold">{t('admin.dupName')}</Badge>
+                          </span>
+                        )}
+                      </td>
                       <td className={td} dir="ltr">
                         <a href={`mailto:${p.email}`}>{p.email}</a>
                       </td>
                       <td className={td} dir="ltr">
                         {p.phone ? formatOmaniPhone(p.phone) : '—'}
+                        {p.phone && dups(p).phone && (
+                          <span className="ms-1 align-middle" data-dup="phone">
+                            <Badge tone="gold">{t('admin.dupPhone')}</Badge>
+                          </span>
+                        )}
                       </td>
                       <td className={td}>
                         {p.role === 'admin' ? (

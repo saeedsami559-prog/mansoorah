@@ -4,6 +4,7 @@ import type { AuthError } from '../../components/auth/AuthContext';
 export const AUTH_ERROR_KEY: Record<AuthError, TKey> = {
   invalid: 'auth.errInvalid',
   exists: 'auth.errExists',
+  phoneTaken: 'auth.errPhoneTaken',
   notConfirmed: 'auth.errNotConfirmed',
   weak: 'auth.errWeak',
   rateLimit: 'auth.errRateLimit',

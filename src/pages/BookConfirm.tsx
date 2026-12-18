@@ -147,6 +147,10 @@ export default function BookConfirm() {
   }
 
   const onSubmit = async (v: FormValues) => {
+    if (user?.role === 'technician' && user.techId && user.techId === tech.id) {
+      toast(t('confirm.errSelfBooking'), 'info');
+      return;
+    }
     if (!isSlotBookable(tech.id, draft.date!, draft.slot!)) {
       toast(t('book.slotTaken'), 'info');
       navigate(`/book/${item.slug}`);
@@ -197,6 +201,7 @@ export default function BookConfirm() {
       navigate(`/login?next=${encodeURIComponent(`/book/${item.slug}/confirm`)}`);
       return;
     }
+    if (why === 'selfBooking') return toast(t('confirm.errSelfBooking'), 'info');
     if (why === 'price') return toast(t('confirm.errPrice'), 'info');
     if (why === 'service') return toast(t('confirm.errService'), 'info');
     if (why === 'offline' || why === 'duplicate') return toast(t('confirm.saveError'), 'info');

@@ -22,11 +22,25 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 
+-- The last 8 digits identify an Omani mobile, whatever the format (+968 9xxx xxxx, 9xxxxxxx …).
+create or replace function public.phone_key(p text) returns text
+language sql immutable as $$
+  select nullif(right(regexp_replace(coalesce(p, ''), '\D', '', 'g'), 8), '')
+$$;
+
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 declare
   requested text := coalesce(new.raw_user_meta_data ->> 'role', 'customer');
 begin
+  -- One phone number per account (checked before the safety net below, so the sign-up is refused).
+  if public.phone_key(new.raw_user_meta_data ->> 'phone') is not null
+     and not public.is_admin_email(new.email)
+     and exists (select 1 from public.profiles
+                 where public.phone_key(phone) = public.phone_key(new.raw_user_meta_data ->> 'phone')) then
+    raise exception 'phone_taken';
+  end if;
+  begin
   insert into public.profiles (id, email, full_name, phone, role)
   values (
     new.id,
@@ -40,10 +54,10 @@ begin
     end
   )
   on conflict (id) do nothing;
-  return new;
-exception when others then
-  -- Never block a sign-up because of the profile row; the app creates it on first login if missing.
-  raise warning 'handle_new_user failed for %: %', new.email, sqlerrm;
+  exception when others then
+    -- Never block a sign-up because of the profile row; the app creates it on first login if missing.
+    raise warning 'handle_new_user failed for %: %', new.email, sqlerrm;
+  end;
   return new;
 end $$;
 
@@ -459,12 +473,70 @@ drop policy if exists "bookings: shop reads its technicians' jobs" on public.boo
 create policy "bookings: shop reads its technicians' jobs" on public.bookings
   for select using (tech_id = any (public.my_shop_techs()));
 
+-- ---------- v1.5 One phone number per account; technicians cannot book themselves (safe to re-run) ----------
+-- (phone_key is defined at the top of this file.)
+
+-- Sign-up asks this first, to show a clear message. It answers only yes or no.
+create or replace function public.phone_available(p text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select public.phone_key(p) is null or not exists (
+    select 1 from public.profiles
+    where public.phone_key(phone) = public.phone_key(p) and id is distinct from auth.uid()
+  )
+$$;
+revoke all on function public.phone_available(text) from public;
+grant execute on function public.phone_available(text) to anon, authenticated;
+
+-- New or changed numbers must be free. Accounts that already share a number keep working.
+create or replace function public.guard_profile_phone() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if public.phone_key(new.phone) is not null
+     and not public.is_admin_email(new.email)
+     and (tg_op = 'INSERT' or public.phone_key(new.phone) is distinct from public.phone_key(old.phone))
+     and exists (select 1 from public.profiles
+                 where id <> new.id and public.phone_key(phone) = public.phone_key(new.phone)) then
+    raise exception 'phone_taken';
+  end if;
+  return new;
+end $$;
+drop trigger if exists profiles_phone_unique on public.profiles;
+create trigger profiles_phone_unique before insert or update of phone on public.profiles
+  for each row execute function public.guard_profile_phone();
+
+-- A technician cannot book himself: not from his own account, not with his own number,
+-- and not from a second account that carries his number.
+create or replace function public.guard_self_booking() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists (
+    select 1 from public.profiles t
+    where t.tech_id = new.tech_id
+      and (
+        t.id = new.user_id
+        or (public.phone_key(t.phone) is not null and (
+              public.phone_key(t.phone) = public.phone_key(new.customer ->> 'phone')
+              or public.phone_key(t.phone) = (select public.phone_key(c.phone) from public.profiles c where c.id = new.user_id)
+            ))
+      )
+  ) then
+    raise exception 'self_booking';
+  end if;
+  return new;
+end $$;
+drop trigger if exists bookings_no_self on public.bookings;
+create trigger bookings_no_self before insert on public.bookings
+  for each row execute function public.guard_self_booking();
+
 -- ---------- Account consistency (safe to re-run) ----------
 -- Every sign-in account gets exactly one profile; admins come only from is_admin_email().
 insert into public.profiles (id, email, full_name, phone, role)
 select u.id, u.email,
        coalesce(u.raw_user_meta_data ->> 'full_name', ''),
-       coalesce(u.raw_user_meta_data ->> 'phone', ''),
+       -- A number another account already uses is left empty (one phone number per account).
+       case when exists (select 1 from public.profiles x
+                         where public.phone_key(x.phone) = public.phone_key(u.raw_user_meta_data ->> 'phone'))
+            then '' else coalesce(u.raw_user_meta_data ->> 'phone', '') end,
        case
          when public.is_admin_email(u.email) then 'admin'
          when u.raw_user_meta_data ->> 'role' in ('technician', 'shop') then u.raw_user_meta_data ->> 'role'

@@ -549,7 +549,8 @@
     "errSignedOut": "Your session ended. Please sign in again, then confirm the booking.",
     "errPrice": "This service’s price was just updated. Please reload the page and check the new price.",
     "errService": "This service is not taking bookings right now. Please pick another one.",
-    "errOther": "We couldn't save the booking ({reason}). Please try again, or book on WhatsApp."
+    "errOther": "We couldn't save the booking ({reason}). Please try again, or book on WhatsApp.",
+    "errSelfBooking": "Technicians can't book their own service."
   },
   "success": {
     "title": "Booking confirmed!",
@@ -1234,7 +1235,8 @@
     "resend": "Resend the confirmation e-mail",
     "resent": "Sent again. Check your inbox and the spam folder.",
     "resendWait": "You can resend in {s} s",
-    "checkSpam": "Not in your inbox? Check the spam (junk) folder."
+    "checkSpam": "Not in your inbox? Check the spam (junk) folder.",
+    "errPhoneTaken": "This phone number is already used by another account."
   },
   "legal": {
     "privacyTitle": "Privacy Notice",
@@ -1329,7 +1331,9 @@
     "editorSaveTechs": "Save technicians",
     "editorBadPrice": "Enter a price between 0 and 1000 OMR.",
     "tabFiles": "Presentation",
-    "roleShop": "Shop"
+    "roleShop": "Shop",
+    "dupPhone": "Same phone as another account",
+    "dupName": "Same name as another account"
   },
   "assistant": {
     "title": "Mansoorah Assistant",

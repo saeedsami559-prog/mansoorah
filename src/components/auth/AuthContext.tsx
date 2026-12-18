@@ -22,7 +22,16 @@ export interface Account {
 }
 
 /** Error codes mapped to translated messages in the UI. */
-export type AuthError = 'invalid' | 'exists' | 'notConfirmed' | 'weak' | 'rateLimit' | 'emailSend' | 'database' | 'generic';
+export type AuthError =
+  | 'invalid'
+  | 'exists'
+  | 'phoneTaken'
+  | 'notConfirmed'
+  | 'weak'
+  | 'rateLimit'
+  | 'emailSend'
+  | 'database'
+  | 'generic';
 type Result = { ok: true; needsConfirmation?: boolean; role?: Role } | { ok: false; error: AuthError; detail?: string };
 
 interface AuthState {
@@ -50,6 +59,7 @@ function mapError(message: string | undefined): AuthError {
   const m = (message ?? '').toLowerCase();
   if (m.includes('invalid login')) return 'invalid';
   if (m.includes('already registered') || m.includes('already exists')) return 'exists';
+  if (m.includes('phone_taken')) return 'phoneTaken';
   if (m.includes('not confirmed')) return 'notConfirmed';
   if (m.includes('rate limit') || m.includes('too many') || m.includes('security purposes')) return 'rateLimit';
   if (m.includes('sending') && m.includes('email')) return 'emailSend';
@@ -151,6 +161,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(acc);
         return { ok: true };
       }
+      // One phone number per account: ask the database first (it also refuses on its own).
+      const free = await sb.rpc('phone_available', { p: phone });
+      if (!free.error && free.data === false) return { ok: false, error: 'phoneTaken' };
       const { data, error } = await sb.auth.signUp({
         email: email.trim(),
         password,

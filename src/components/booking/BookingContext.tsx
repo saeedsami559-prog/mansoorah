@@ -14,7 +14,7 @@ interface BookingState {
   bookings: Booking[];
   /** True while bookings are being fetched from the server. */
   syncing: boolean;
-  /** true when saved; otherwise why it failed ('signedOut', 'duplicate', 'price', 'service', or the database message). */
+  /** true when saved; otherwise why it failed ('signedOut', 'duplicate', 'price', 'service', 'selfBooking', or the database message). */
   addBooking: (b: Booking) => Promise<true | string>;
   updateBooking: (id: string, patch: Partial<Booking>) => Promise<boolean>;
   getBooking: (id: string | undefined) => Booking | undefined;
@@ -180,6 +180,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
       if (error) {
         console.warn('[booking] insert failed', error);
         if (error.code === '23505') return 'duplicate';
+        if (/self_booking/i.test(error.message)) return 'selfBooking';
         if (/Price mismatch/i.test(error.message)) return 'price';
         if (/Unknown or inactive service/i.test(error.message)) return 'service';
         if (error.code === '42501' || /row-level security|JWT/i.test(error.message)) return 'signedOut';
