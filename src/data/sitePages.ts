@@ -34,7 +34,7 @@ export interface SitePage {
   to: string;
   label: TKey;
   icon: LucideIcon;
-  role?: 'admin';
+  role?: 'admin' | 'technician';
 }
 
 /** Every page a visitor can open, grouped. Used by the "All pages" page so nothing is hidden in the footer. */
@@ -59,7 +59,7 @@ export const SITE_PAGES: { group: 'book' | 'mine' | 'learn' | 'company'; pages: 
       { id: 'bookings', to: '/bookings', label: 'nav.bookings', icon: CalendarCheck },
       { id: 'track', to: '/track/sample', label: 'track.title', icon: MapPin },
       { id: 'invoice', to: '/invoice/sample', label: 'invoice.title', icon: ReceiptText },
-      { id: 'tech', to: '/tech', label: 'techDash.nav', icon: Wrench },
+      { id: 'tech', to: '/tech', label: 'techDash.nav', icon: Wrench, role: 'technician' },
       { id: 'admin', to: '/admin', label: 'nav.admin', icon: LayoutDashboard, role: 'admin' },
     ],
   },

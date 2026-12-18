@@ -9,26 +9,11 @@ import { whatsappLink } from '../../lib/whatsapp';
 
 const COLS: { title: TKey; links: { to: string; key: TKey }[] }[] = [
   {
-    title: 'footer.explore',
-    links: [
-      { to: '/services', key: 'nav.services' },
-      { to: '/technicians', key: 'nav.technicians' },
-      { to: '/how-it-works', key: 'nav.howItWorks' },
-      { to: '/explore', key: 'nav.explore' },
-      { to: '/bookings', key: 'nav.bookings' },
-      { to: '/app', key: 'install.button' },
-      { to: '/share', key: 'share.title' },
-      { to: '/quiz', key: 'quiz.nav' },
-      { to: '/more', key: 'more.title' },
-    ],
-  },
-  {
     title: 'footer.company',
     links: [
       { to: '/about', key: 'about.title' },
       { to: '/canvas', key: 'nav.canvas' },
       { to: '/join', key: 'home.callouts.techCta' },
-      { to: '/tech', key: 'techDash.nav' },
       { to: '/partners', key: 'home.callouts.partnerCta' },
       { to: '/contact', key: 'contact.title' },
     ],
@@ -51,7 +36,7 @@ export function Footer() {
   return (
     <footer className="cv-auto relative mt-auto overflow-hidden bg-[#0B2C6E] text-white/85 [:root[data-theme=dark]_&]:bg-[#071228]">
       <ArchesMotif className="pointer-events-none absolute inset-x-0 top-0 h-32 w-full rotate-180" opacity={0.08} />
-      <div className="container-x relative grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="container-x relative grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Logo inverted />
           <p className="mt-4 max-w-sm text-[0.95rem] text-white/75">{t('footer.about')}</p>

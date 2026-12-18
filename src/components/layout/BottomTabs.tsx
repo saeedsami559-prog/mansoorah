@@ -43,6 +43,12 @@ const ROLE_TABS: Partial<Record<Role, Tab[]>> = {
 /** In the installed app the Explorer joins the bar. */
 const APP_TABS = [...TABS.slice(0, 2), { to: '/explore', key: 'nav.exploreShort' as TKey, icon: Compass }, ...TABS.slice(2)];
 
+/** The pages already in the phone tab bar for this visitor; other menus leave them out. */
+export function tabPaths(role: Role | undefined, app: boolean): Set<string> {
+  const tabs = (role && ROLE_TABS[role]) ?? (app ? APP_TABS : TABS);
+  return new Set(tabs.map((x) => x.to));
+}
+
 /** App-style tab bar on phones (as in the team's Smart Plant Pot app); respects the iPhone home indicator. */
 export function BottomTabs() {
   const { t } = useI18n();

@@ -48,9 +48,8 @@ for (const lang of ['en', 'ar'] as const) {
     await page.goto('./');
     await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
 
-    // Home → Services (via mobile menu)
-    await page.getByRole('button', { name: s.menu }).click();
-    await page.locator('#mobile-menu').getByRole('link', { name: s.services, exact: true }).click();
+    // Home → Services (via the phone tab bar)
+    await page.locator('[data-bottom-tabs]').getByRole('link', { name: s.services, exact: true }).click();
     await expect(page).toHaveURL(/\/services$/);
 
     // Services → Smart Door Lock (price consistent: 25 everywhere)

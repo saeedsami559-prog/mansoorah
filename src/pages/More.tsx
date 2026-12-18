@@ -7,10 +7,14 @@ import { PageHero } from '../components/layout/PageHero';
 import { EmptyState } from '../components/ui/primitives';
 import { useAuth } from '../components/auth/AuthContext';
 import { SITE_PAGES } from '../data/sitePages';
+import { tabPaths } from '../components/layout/BottomTabs';
+import { useInstall } from '../lib/install';
 
 export default function More() {
   const { t } = useI18n();
   const { user } = useAuth();
+  const { app } = useInstall();
+  const inTabs = tabPaths(user?.role, app);
   const [q, setQ] = useState('');
   const needle = q.trim().toLowerCase();
   const groups = SITE_PAGES.map((g) => ({
@@ -18,6 +22,7 @@ export default function More() {
     pages: g.pages.filter(
       (p) =>
         (!p.role || user?.role === p.role) &&
+        !inTabs.has(p.to) &&
         (!needle || `${t(p.label)} ${t(`more.d.${p.id}` as TKey)}`.toLowerCase().includes(needle)),
     ),
   })).filter((g) => g.pages.length);

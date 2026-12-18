@@ -9,7 +9,7 @@ import { useToast } from '../ui/Toast';
 import { useTheme } from './theme';
 import { install, useInstall } from '../../lib/install';
 import { track } from '../../lib/track';
-import { MoreMenu, MoreMenuMobile } from './MoreMenu';
+import { MoreMenu } from './MoreMenu';
 
 const NAV: { to: string; key: TKey; end?: boolean }[] = [
   { to: '/', key: 'nav.home', end: true },
@@ -186,48 +186,12 @@ export function Header() {
 
       {open && (
         <div id="mobile-menu" className="border-t border-line bg-surface xl:hidden">
-          <nav aria-label={t('nav.main')} className="container-x py-3">
-            <ul className="m-0 flex list-none flex-col gap-1 p-0">
-              {NAV.map((n) => (
-                <li key={n.to}>
-                  <NavLink
-                    to={n.to}
-                    end={n.end}
-                    className={({ isActive }) =>
-                      `block rounded-xl px-4 py-3 font-semibold no-underline ${isActive ? 'bg-brand-100 text-brand-700 [:root[data-theme=dark]_&]:text-brand-900' : 'text-ink hover:bg-surface-2'}`
-                    }
-                  >
-                    {t(n.key)}
-                  </NavLink>
-                </li>
-              ))}
-              <li>
-                <MoreMenuMobile />
-              </li>
-            </ul>
-            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3">
+          <div className="container-x py-3">
+            <div className="grid grid-cols-2 gap-2">
               {!installed && (
                 <Link to="/app" className="btn btn-secondary install-btn col-span-2">
                   <Download className="size-4" aria-hidden="true" />
                   {t('install.button')}
-                </Link>
-              )}
-              {user?.role === 'technician' && (
-                <Link to="/tech" className="btn btn-secondary col-span-2">
-                  <LayoutDashboard className="size-4" aria-hidden="true" />
-                  {t('techDash.nav')}
-                </Link>
-              )}
-              {user?.role === 'shop' && (
-                <Link to="/shop" className="btn btn-secondary col-span-2">
-                  <LayoutDashboard className="size-4" aria-hidden="true" />
-                  {t('roles.myShop')}
-                </Link>
-              )}
-              {user?.role === 'admin' && (
-                <Link to="/admin" className="btn btn-secondary col-span-2">
-                  <LayoutDashboard className="size-4" aria-hidden="true" />
-                  {t('nav.admin')}
                 </Link>
               )}
               {user ? (
@@ -245,12 +209,8 @@ export function Header() {
                 <ThemeIcon className="size-4" aria-hidden="true" />
                 {t(theme === 'dark' ? 'nav.themeToLight' : 'nav.themeToDark')}
               </button>
-              <Link to="/services" className="btn btn-primary col-span-2">
-                <CalendarPlus className="size-4" aria-hidden="true" />
-                {t('nav.book')}
-              </Link>
             </div>
-          </nav>
+          </div>
         </div>
       )}
     </header>
