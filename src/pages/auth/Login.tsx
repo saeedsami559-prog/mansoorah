@@ -1,5 +1,5 @@
 import { startTour } from '../../data/tour';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,7 +10,7 @@ import { Seo } from '../../components/layout/Seo';
 import { Field, describedBy } from '../../components/ui/Field';
 import { useToast } from '../../components/ui/Toast';
 import { AuthLayout } from './AuthLayout';
-import { ROLE_HOME, useAuth } from '../../components/auth/AuthContext';
+import { ROLE_HOME, useAuth, type Role } from '../../components/auth/AuthContext';
 import { ResendConfirm } from './ResendConfirm';
 import { authErrorText, safeNext } from './shared';
 import { PasswordInput } from './PasswordInput';
@@ -27,7 +27,7 @@ export default function Login() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const toast = useToast();
-  const { signIn, live } = useAuth();
+  const { signIn, live, user, loading } = useAuth();
   const [params] = useSearchParams();
   const explicitNext = params.get('next');
   const next = safeNext(explicitNext, params.get('welcome') ? '/' : '/bookings');
@@ -40,6 +40,16 @@ export default function Login() {
   } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: '', password: '' } });
   const err = (k?: string) => (k ? t(k as TKey) : undefined);
 
+  // Where a signed-in person belongs: technicians, shops and the admin start on their own dashboards.
+  const target = (role?: Role) => {
+    const home = role && role !== 'customer' ? ROLE_HOME[role] : null;
+    return home && (!explicitNext || next === '/') ? home : next;
+  };
+  // Already signed in (old link, back button, a new tab): never show the form again.
+  useEffect(() => {
+    if (!loading && user) navigate(target(user.role), { replace: true });
+  }, [loading, user]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const onSubmit = async (v: Values) => {
     setFormError(null);
     setUnconfirmed(null);
@@ -51,9 +61,7 @@ export default function Login() {
     }
     track('login', { live });
     toast(t('auth.welcomeBackName', { name: v.email.split('@')[0] }));
-    // Technicians, shops and the admin start on their own dashboards.
-    const home = res.role && res.role !== 'customer' ? ROLE_HOME[res.role] : null;
-    navigate(home && (!explicitNext || next === '/') ? home : next);
+    navigate(target(res.role), { replace: true });
   };
 
   return (

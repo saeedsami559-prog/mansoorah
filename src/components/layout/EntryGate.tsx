@@ -19,6 +19,8 @@ export function EntryGate() {
     if (loading) return;
     let seen = false;
     try {
+      // A saved sign-in on this device counts as signed in, even while the session is still being refreshed.
+      if (localStorage.getItem('mansoorah.v1.session')) return;
       seen = sessionStorage.getItem(SEEN) === '1';
       sessionStorage.setItem(SEEN, '1');
     } catch {
