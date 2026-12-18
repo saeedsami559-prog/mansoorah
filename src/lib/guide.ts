@@ -38,14 +38,19 @@ const visible = (n: Element) => n.getClientRects().length > 0;
  * The first visible match for `sel`, waiting a little for the page to render it. A list "a, b" is tried in order of
  * preference (a first), not in page order.
  */
-export async function findTarget(sel: string | undefined, tries = 20): Promise<Element | null> {
+export async function findTarget(sel: string | undefined, tries = 20, fallback?: string): Promise<Element | null> {
   if (!sel) return null;
-  const parts = sel
-    .split(',')
-    .map((p) => p.trim())
-    .filter(Boolean);
+  const split = (s: string) =>
+    s
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean);
+  const parts = split(sel);
+  const backup = fallback ? split(fallback) : [];
   for (let i = 0; i < tries; i++) {
-    for (const p of parts) {
+    // After a short wait (~0.6 s), a missing part (e.g. no bookings on this account) gives way to the page's own
+    // fallback, so Mansoor never stands silent searching for it.
+    for (const p of i >= 4 ? [...parts, ...backup] : parts) {
       const el = [...document.querySelectorAll(p)].find(visible);
       if (el) return el;
     }
@@ -99,7 +104,9 @@ export async function flyAndSay(
   voice: boolean,
   alive: () => boolean,
 ): Promise<void> {
-  const landed = untilLanded();
+  // No flight (no part, or the same part as the last line): nothing to wait for before speaking.
+  const flies = !!el && el !== state.target;
+  const landed = flies ? untilLanded() : Promise.resolve();
   const ready = voice ? preloadVoice(text, lang) : Promise.resolve();
   guideTo(el, '…');
   await landed;

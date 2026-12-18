@@ -12,13 +12,16 @@ export interface TourStep {
   lines: L10n[];
   /** CSS selector Mansoor flies to for each line (first visible match; '' = he speaks from his corner). */
   targets: string[];
+  /** Where Mansoor goes when a line's part is not on the page (e.g. an account with no bookings yet). */
+  fallback?: string;
 }
 
 // One page at a time, top to bottom: the first line names the page, then each line points at one part of it.
 // Between pages a short card says where we go next (JudgeTour), then Mansoor appears there.
 type Part = [target: string, en: string, ar: string];
-const step = (id: string, route: string, title: L10n, parts: Part[]): TourStep => ({
+const step = (id: string, route: string, title: L10n, parts: Part[], fallback?: string): TourStep => ({
   id,
+  fallback,
   route,
   title,
   targets: parts.map((p) => p[0]),
@@ -167,29 +170,35 @@ export const TOUR: TourStep[] = [
       'والملخص يُبقي المجموع الثابت أمامك. تضيف العنوان، وتدفع بالبطاقة أو ثواني أو نقدًا، ثم تؤكد.',
     ],
   ]),
-  step('bookings', '/bookings', { en: 'Track every visit', ar: 'متابعة كل زيارة' }, [
-    ['main h1', 'After booking, everything is in My Bookings.', 'بعد الحجز، كل شيء في صفحة حجوزاتي.'],
+  step(
+    'bookings',
+    '/bookings',
+    { en: 'Track every visit', ar: 'متابعة كل زيارة' },
     [
-      '[data-stage]',
-      'Like a delivery app, each visit shows its stage: requested, confirmed, on the way and done.',
-      'مثل تطبيقات التوصيل، تظهر مرحلة كل زيارة: تم الطلب، تم التأكيد، في الطريق، تم الإنجاز.',
+      ['main h1', 'After booking, everything is in My Bookings.', 'بعد الحجز، كل شيء في صفحة حجوزاتي.'],
+      [
+        '[data-stage]',
+        'Like a delivery app, each visit shows its stage: requested, confirmed, on the way and done.',
+        'مثل تطبيقات التوصيل، تظهر مرحلة كل زيارة: تم الطلب، تم التأكيد، في الطريق، تم الإنجاز.',
+      ],
+      [
+        '[data-booking]',
+        'From here the customer reschedules or cancels free up to 3 hours before, and rates the technician afterwards.',
+        'ومن هنا يغيّر العميل الموعد أو يلغي مجانًا حتى 3 ساعات قبل الزيارة، ثم يقيّم الفني بعدها.',
+      ],
+      [
+        '[data-invoice-link]',
+        'Each booking also has a PDF invoice and an add-to-calendar button with a reminder the day before.',
+        'ولكل حجز فاتورة PDF، وزر يضيف الموعد للتقويم مع تذكير قبلها بيوم.',
+      ],
+      [
+        '[data-alerts]',
+        'And the customer can turn on alerts, so the phone tells them when the technician confirms, sets off and finishes.',
+        'ويستطيع العميل تفعيل التنبيهات، فيخبره هاتفه عندما يؤكد الفني ويتحرك وينهي العمل.',
+      ],
     ],
-    [
-      '[data-booking]',
-      'From here the customer reschedules or cancels free up to 3 hours before, and rates the technician afterwards.',
-      'ومن هنا يغيّر العميل الموعد أو يلغي مجانًا حتى 3 ساعات قبل الزيارة، ثم يقيّم الفني بعدها.',
-    ],
-    [
-      '[data-invoice-link]',
-      'Each booking also has a PDF invoice and an add-to-calendar button with a reminder the day before.',
-      'ولكل حجز فاتورة PDF، وزر يضيف الموعد للتقويم مع تذكير قبلها بيوم.',
-    ],
-    [
-      '[data-alerts]',
-      'And the customer can turn on alerts, so the phone tells them when the technician confirms, sets off and finishes.',
-      'ويستطيع العميل تفعيل التنبيهات، فيخبره هاتفه عندما يؤكد الفني ويتحرك وينهي العمل.',
-    ],
-  ]),
+    '[data-alerts], main [role=tablist], main h1',
+  ),
   step('track', '/track/sample', { en: 'Live tracking', ar: 'التتبّع المباشر' }, [
     [
       '[data-track-map]',

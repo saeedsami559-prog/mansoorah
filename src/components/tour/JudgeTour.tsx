@@ -152,8 +152,10 @@ export function JudgeTour() {
     let gone = false;
     void (async () => {
       cancelPresent(false); // a chat presentation never overlaps the tour (Mansoor stays out between lines)
+      // start the voice now, while Mansoor looks for the part, so he speaks the moment he lands
+      if (voice) void preloadVoice(text, lang);
       await wait(line === 0 ? 350 : 150);
-      const el = await findTarget(sel);
+      const el = await findTarget(sel, 20, cur.fallback ?? 'main h1');
       if (gone) return;
       if (el) await bringIntoView(el);
       if (gone) return;
