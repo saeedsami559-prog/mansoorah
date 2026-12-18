@@ -22,7 +22,6 @@ import { ButtonLink, ExternalButton, RatingStars, SectionHeading } from '../comp
 import { Reveal } from '../components/ui/Reveal';
 import { HeroSearch } from '../components/home/HeroSearch';
 import { ServiceCard } from '../components/service/ServiceCard';
-import { PackageBanner } from '../components/service/PackageBanner';
 import { Avatar } from '../components/technician/Avatar';
 import { getService, visibleServices } from '../data/services';
 import { TECHNICIANS, activeTechnicians } from '../data/technicians';
@@ -220,12 +219,6 @@ export default function Home() {
           </ul>
         </div>
       </section>
-
-      <div className="container-x">
-        <Reveal>
-          <PackageBanner />
-        </Reveal>
-      </div>
 
       <section className="cv-auto section bg-surface" aria-labelledby="cov-title">
         <div className="container-x">

@@ -14,11 +14,14 @@ export function AuthLayout({
   text,
   crumb,
   children,
+  extras,
 }: {
   title: string;
   text: string;
   crumb: string;
   children: ReactNode;
+  /** The "see Mansoorah first" section: only on the login page, where every visit starts. */
+  extras?: boolean;
 }) {
   const { t, tl } = useI18n();
   const slides = tl('auth.slides');
@@ -64,7 +67,7 @@ export function AuthLayout({
         </div>
         <div className="p-6 sm:p-10">{children}</div>
       </div>
-      <AuthExtras />
+      {extras && <AuthExtras />}
     </div>
   );
 }

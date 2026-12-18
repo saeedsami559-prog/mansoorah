@@ -67,7 +67,7 @@ export default function Login() {
   return (
     <>
       <Seo title={t('meta.login.title')} description={t('meta.login.description')} noindex />
-      <AuthLayout title={t('auth.welcomeBack')} text={t('auth.welcomeText')} crumb={t('auth.loginTitle')}>
+      <AuthLayout title={t('auth.welcomeBack')} text={t('auth.welcomeText')} crumb={t('auth.loginTitle')} extras>
         <h1 className="text-[1.75rem] font-extrabold">{t('auth.loginTitle')}</h1>
         <p className="mt-1 text-muted">{t('auth.welcomeText')}</p>
         {/* judges and visitors can see the whole site without an account (like the Smart Plant Pot's landing) */}

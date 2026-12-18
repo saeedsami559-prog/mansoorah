@@ -1,10 +1,8 @@
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Clapperboard, Home, MessageCircle } from 'lucide-react';
+import { CheckCircle2, Home, MessageCircle } from 'lucide-react';
 import { useI18n } from '../../i18n';
-import { startTour } from '../../data/tour';
 import { visibleServices } from '../../data/services';
 import { REGIONS } from '../../data/regions';
-import { track } from '../../lib/track';
 
 /**
  * Under the sign-in card (like the Smart Plant Pot's landing): what a visitor can try without an account, why an
@@ -28,23 +26,7 @@ export function AuthExtras() {
       </h2>
       <p className="mt-1 max-w-2xl text-muted">{t('auth.extra.sub')}</p>
 
-      <div className="mt-6 grid gap-4 md:grid-cols-3">
-        <button
-          type="button"
-          className={tile}
-          onClick={() => {
-            track('tour_start', { from: 'login-extras' });
-            startTour();
-          }}
-        >
-          <span className={icon} aria-hidden="true">
-            <Clapperboard className="size-6" />
-          </span>
-          <span>
-            <span className="block font-bold">🎬 {t('auth.extra.tourT')}</span>
-            <span className="mt-1 block text-sm text-muted">{t('auth.extra.tourD')}</span>
-          </span>
-        </button>
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
         <Link to="/explore" className={tile}>
           <span className={icon} aria-hidden="true">
             <Home className="size-6" />
