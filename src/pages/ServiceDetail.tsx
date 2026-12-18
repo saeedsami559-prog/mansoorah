@@ -15,8 +15,10 @@ import { whatsappLink } from '../lib/whatsapp';
 import { track } from '../lib/track';
 import { SITE_URL } from '../config/site';
 import NotFound from './NotFound';
+import { canBook, useViewer } from '../lib/access';
 
 export default function ServiceDetail() {
+  const viewer = useViewer();
   const { slug } = useParams();
   const { t, loc, omr, lang } = useI18n();
   const service = getService(slug);
@@ -112,15 +114,17 @@ export default function ServiceDetail() {
                 </div>
               ))}
             </dl>
-            <ButtonLink
-              to={`/book/${service.slug}`}
-              size="lg"
-              className="mt-5 w-full"
-              onClick={() => track('book_start', { slug: service.slug })}
-            >
-              <CalendarPlus className="size-5" aria-hidden="true" />
-              {t('service.book')}
-            </ButtonLink>
+            {canBook(viewer) && (
+              <ButtonLink
+                to={`/book/${service.slug}`}
+                size="lg"
+                className="mt-5 w-full"
+                onClick={() => track('book_start', { slug: service.slug })}
+              >
+                <CalendarPlus className="size-5" aria-hidden="true" />
+                {t('service.book')}
+              </ButtonLink>
+            )}
             <ExternalButton
               href={whatsappLink(t('service.waMessage', { service: title }))}
               variant="secondary"

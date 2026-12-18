@@ -7,6 +7,7 @@ import {
   Ellipsis,
   Home,
   LayoutGrid,
+  IdCard,
   ShieldCheck,
   Store,
   UsersRound,
@@ -29,9 +30,11 @@ const HOME: Tab = { to: '/', key: 'nav.home', icon: Home, end: true };
 const SERVICES: Tab = { to: '/services', key: 'nav.services', icon: LayoutGrid };
 const TECHS: Tab = { to: '/technicians', key: 'nav.technicians', icon: UsersRound };
 const MORE: Tab = { to: '/more', key: 'more.nav', icon: Ellipsis };
+/** Replaced by the technician's own profile link when the account is linked to one. */
+const PROFILE: Tab = { to: '/technicians', key: 'roles.myProfile', icon: IdCard };
 const ROLE_TABS: Partial<Record<Role, Tab[]>> = {
-  technician: [HOME, { to: '/tech', key: 'roles.myJobs', icon: Briefcase }, SERVICES, TECHS, MORE],
-  shop: [HOME, { to: '/shop', key: 'roles.myShop', icon: Store }, SERVICES, TECHS, MORE],
+  technician: [{ to: '/tech', key: 'roles.myJobs', icon: Briefcase }, PROFILE, { ...SERVICES, key: 'roles.prices' }, TECHS, MORE],
+  shop: [{ to: '/shop', key: 'roles.myShop', icon: Store }, TECHS, { ...SERVICES, key: 'roles.prices' }, MORE],
   admin: [
     HOME,
     { to: '/admin', key: 'roles.adminDash', icon: ShieldCheck },
@@ -54,7 +57,9 @@ export function BottomTabs() {
   const { t } = useI18n();
   const { app } = useInstall();
   const { user } = useAuth();
-  const roleTabs = user ? ROLE_TABS[user.role] : undefined;
+  const roleTabs = user
+    ? ROLE_TABS[user.role]?.map((x) => (x === PROFILE && user.techId ? { ...x, to: `/technicians/${user.techId}` } : x))
+    : undefined;
   const tabs = roleTabs ?? (app ? APP_TABS : TABS);
   return (
     <nav

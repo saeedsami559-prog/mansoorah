@@ -509,6 +509,10 @@ create trigger profiles_phone_unique before insert or update of phone on public.
 create or replace function public.guard_self_booking() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
+  -- Technician and shop accounts receive work; only customer (and admin) accounts book.
+  if exists (select 1 from public.profiles b where b.id = new.user_id and b.role in ('technician', 'shop')) then
+    raise exception 'role_cannot_book';
+  end if;
   if exists (
     select 1 from public.profiles t
     where t.tech_id = new.tech_id

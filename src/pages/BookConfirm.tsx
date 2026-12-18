@@ -202,6 +202,7 @@ export default function BookConfirm() {
       return;
     }
     if (why === 'selfBooking') return toast(t('confirm.errSelfBooking'), 'info');
+    if (why === 'roleCannotBook') return toast(t('confirm.errRoleBook'), 'info');
     if (why === 'price') return toast(t('confirm.errPrice'), 'info');
     if (why === 'service') return toast(t('confirm.errService'), 'info');
     if (why === 'offline' || why === 'duplicate') return toast(t('confirm.saveError'), 'info');

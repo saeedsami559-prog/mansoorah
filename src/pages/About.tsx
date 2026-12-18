@@ -17,10 +17,12 @@ import { InitialsAvatar } from '../components/technician/Avatar';
 import { ButtonLink, SectionHeading } from '../components/ui/primitives';
 import { TEAM } from '../data/team';
 import { initials } from '../lib/format';
+import { canBook, useViewer } from '../lib/access';
 
 const PILLAR_ICONS: LucideIcon[] = [ShieldCheck, Star, ReceiptText, Zap];
 
 export default function About() {
+  const viewer = useViewer();
   const { t, ta, loc } = useI18n();
   return (
     <>
@@ -117,7 +119,7 @@ export default function About() {
             ))}
           </ol>
           <div className="mt-10 flex flex-wrap gap-3">
-            <ButtonLink to="/services">{t('nav.book')}</ButtonLink>
+            {canBook(viewer) && <ButtonLink to="/services">{t('nav.book')}</ButtonLink>}
             <ButtonLink to="/join" variant="secondary">
               {t('home.callouts.techCta')}
             </ButtonLink>

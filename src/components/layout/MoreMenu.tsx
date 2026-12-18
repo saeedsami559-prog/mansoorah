@@ -4,6 +4,7 @@ import { ChevronDown, LayoutGrid } from 'lucide-react';
 import { useI18n, type TKey } from '../../i18n';
 import { useAuth } from '../auth/AuthContext';
 import { SITE_PAGES } from '../../data/sitePages';
+import { canOpen } from '../../lib/access';
 
 /** Pages already in the main bar are left out of the menu. */
 const IN_BAR = new Set(['/services', '/technicians', '/how-it-works', '/bookings', '/explore']);
@@ -12,7 +13,7 @@ function usePages() {
   const { user } = useAuth();
   return SITE_PAGES.map((g) => ({
     ...g,
-    pages: g.pages.filter((p) => !IN_BAR.has(p.to) && (!p.role || user?.role === p.role)),
+    pages: g.pages.filter((p) => !IN_BAR.has(p.to) && (!p.role || user?.role === p.role) && canOpen(p.to, user?.role ?? 'guest')),
   })).filter((g) => g.pages.length);
 }
 

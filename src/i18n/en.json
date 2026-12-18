@@ -550,7 +550,8 @@
     "errPrice": "This service’s price was just updated. Please reload the page and check the new price.",
     "errService": "This service is not taking bookings right now. Please pick another one.",
     "errOther": "We couldn't save the booking ({reason}). Please try again, or book on WhatsApp.",
-    "errSelfBooking": "Technicians can't book their own service."
+    "errSelfBooking": "Technicians can't book their own service.",
+    "errRoleBook": "Technician and shop accounts cannot book. Please use a customer account."
   },
   "success": {
     "title": "Booking confirmed!",
@@ -2043,6 +2044,13 @@
       "technician": "Open my jobs",
       "shop": "Open my shop",
       "admin": "Open the admin dashboard"
+    },
+    "myProfile": "My profile",
+    "prices": "Prices",
+    "blocked": {
+      "customer": "That page belongs to technician and shop accounts.",
+      "technician": "That page is for customers. Your technician account works from your jobs.",
+      "shop": "That page is for customers. Your shop account works from your shop page."
     }
   },
   "shop": {

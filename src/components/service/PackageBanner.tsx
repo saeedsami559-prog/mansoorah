@@ -3,8 +3,10 @@ import { STARTER_PACKAGE } from '../../data/services';
 import { useI18n } from '../../i18n';
 import { ButtonLink } from '../ui/primitives';
 import { ServiceArt } from './ServiceArt';
+import { canBook, useViewer } from '../../lib/access';
 
 export function PackageBanner({ compact = false }: { compact?: boolean }) {
+  const viewer = useViewer();
   const { t, tl, loc, omr } = useI18n();
   const saving = STARTER_PACKAGE.separatePrice - STARTER_PACKAGE.price;
   return (
@@ -47,9 +49,11 @@ export function PackageBanner({ compact = false }: { compact?: boolean }) {
               {t('home.package.save', { amount: omr(saving) })}
             </span>
           </div>
-          <ButtonLink to="/book/new-home-smart-starter" variant="white" size="lg" className="mt-6">
-            {t('home.package.cta')}
-          </ButtonLink>
+          {canBook(viewer) && (
+            <ButtonLink to="/book/new-home-smart-starter" variant="white" size="lg" className="mt-6">
+              {t('home.package.cta')}
+            </ButtonLink>
+          )}
         </div>
         <div className="hidden overflow-hidden rounded-2xl ring-1 ring-white/20 md:block">
           <ServiceArt slug="package" className="h-full w-full" />

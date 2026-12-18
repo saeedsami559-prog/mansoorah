@@ -8,6 +8,7 @@ import { EmptyState } from '../components/ui/primitives';
 import { useAuth } from '../components/auth/AuthContext';
 import { SITE_PAGES } from '../data/sitePages';
 import { tabPaths } from '../components/layout/BottomTabs';
+import { canOpen } from '../lib/access';
 import { useInstall } from '../lib/install';
 
 export default function More() {
@@ -23,6 +24,7 @@ export default function More() {
       (p) =>
         (!p.role || user?.role === p.role) &&
         !inTabs.has(p.to) &&
+        canOpen(p.to, user?.role ?? 'guest') &&
         (!needle || `${t(p.label)} ${t(`more.d.${p.id}` as TKey)}`.toLowerCase().includes(needle)),
     ),
   })).filter((g) => g.pages.length);

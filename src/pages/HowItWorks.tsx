@@ -24,6 +24,7 @@ import { Seo } from '../components/layout/Seo';
 import { PageHero } from '../components/layout/PageHero';
 import { ButtonLink } from '../components/ui/primitives';
 import { SITE_URL } from '../config/site';
+import { canBook, useViewer } from '../lib/access';
 
 const C_ICONS: LucideIcon[] = [MousePointerClick, UserCheck, ReceiptText, CalendarClock];
 const T_ICONS: LucideIcon[] = [BadgeCheck, CalendarClock, Wrench, HandCoins];
@@ -88,6 +89,7 @@ function Verify() {
 }
 
 export default function HowItWorks() {
+  const viewer = useViewer();
   const { t, tl, ta } = useI18n();
   const { tab: chosen, choose: pick, panel } = useHashTab(TABS.map((x) => x.id));
   const tab = chosen as TabId;
@@ -220,9 +222,11 @@ export default function HowItWorks() {
 
           <div className="card flex flex-col items-start gap-4 bg-gradient-to-br from-brand-100 to-surface p-7 md:flex-row md:items-center">
             <p className="flex-1 font-heading text-xl font-bold text-heading">{t('home.cta.title')}</p>
-            <ButtonLink to="/services" size="lg">
-              {t('nav.book')}
-            </ButtonLink>
+            {canBook(viewer) && (
+              <ButtonLink to="/services" size="lg">
+                {t('nav.book')}
+              </ButtonLink>
+            )}
           </div>
         </div>
       </div>

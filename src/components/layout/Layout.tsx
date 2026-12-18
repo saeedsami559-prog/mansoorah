@@ -14,6 +14,7 @@ import { AssistantLauncher } from '../assistant/AssistantLauncher';
 import { JudgeTour } from '../tour/JudgeTour';
 import { Link } from 'react-router-dom';
 import { EntryGate } from './EntryGate';
+import { RoleGate } from './RoleGate';
 import { PerfMeter } from './PerfMeter';
 
 function PageFallback() {
@@ -47,6 +48,7 @@ export function Layout() {
         {t('common.skip')}
       </a>
       <EntryGate />
+      <RoleGate />
       <PerfMeter />
       <OfflineNotice />
       {!app && <Announcement />}

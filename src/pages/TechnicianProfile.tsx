@@ -14,8 +14,10 @@ import { getService } from '../data/services';
 import { reviewsFor } from '../data/reviews';
 import { LiveReviews } from '../components/technician/LiveReviews';
 import NotFound from './NotFound';
+import { canBook, useViewer } from '../lib/access';
 
 export default function TechnicianProfile() {
+  const viewer = useViewer();
   const { id } = useParams();
   const navigate = useNavigate();
   const { t, tl, loc, lang } = useI18n();
@@ -73,28 +75,30 @@ export default function TechnicianProfile() {
               <div className="mt-3">
                 <AvailabilityLabel techId={tech.id} />
               </div>
-              <form
-                className="mt-5 space-y-2 border-t border-line pt-5"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  navigate(`/book/${svc}?tech=${tech.id}`);
-                }}
-              >
-                <label htmlFor="pf-svc" className="field-label">
-                  {t('techs.chooseService', { name })}
-                </label>
-                <select id="pf-svc" className="input" value={svc} onChange={(e) => setSvc(e.target.value)}>
-                  {tech.skills.map((s) => (
-                    <option key={s} value={s}>
-                      {loc(getService(s)!.title)}
-                    </option>
-                  ))}
-                </select>
-                <button type="submit" className="btn btn-primary btn-lg w-full">
-                  <CalendarPlus className="size-5" aria-hidden="true" />
-                  {t('techs.bookWith', { name: name.split(' ')[0] })}
-                </button>
-              </form>
+              {canBook(viewer) && (
+                <form
+                  className="mt-5 space-y-2 border-t border-line pt-5"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    navigate(`/book/${svc}?tech=${tech.id}`);
+                  }}
+                >
+                  <label htmlFor="pf-svc" className="field-label">
+                    {t('techs.chooseService', { name })}
+                  </label>
+                  <select id="pf-svc" className="input" value={svc} onChange={(e) => setSvc(e.target.value)}>
+                    {tech.skills.map((s) => (
+                      <option key={s} value={s}>
+                        {loc(getService(s)!.title)}
+                      </option>
+                    ))}
+                  </select>
+                  <button type="submit" className="btn btn-primary btn-lg w-full">
+                    <CalendarPlus className="size-5" aria-hidden="true" />
+                    {t('techs.bookWith', { name: name.split(' ')[0] })}
+                  </button>
+                </form>
+              )}
             </div>
           </section>
 

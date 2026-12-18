@@ -10,6 +10,7 @@ import { useTheme } from './theme';
 import { install, useInstall } from '../../lib/install';
 import { track } from '../../lib/track';
 import { MoreMenu } from './MoreMenu';
+import { canBook, canOpen, useViewer } from '../../lib/access';
 
 const NAV: { to: string; key: TKey; end?: boolean }[] = [
   { to: '/', key: 'nav.home', end: true },
@@ -26,6 +27,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { user, signOut } = useAuth();
+  const viewer = useViewer();
   const location = useLocation();
   const navigate = useNavigate();
   const toast = useToast();
@@ -67,7 +69,7 @@ export function Header() {
         <Logo />
         <nav aria-label={t('nav.main')} className="ms-4 hidden xl:block">
           <ul className="m-0 flex list-none items-center gap-0.5 p-0">
-            {NAV.map((n) => (
+            {NAV.filter((n) => canOpen(n.to, viewer)).map((n) => (
               <li key={n.to}>
                 <NavLink to={n.to} end={n.end} className={navLinkClass}>
                   {({ isActive }) => (
@@ -167,10 +169,12 @@ export function Header() {
               {t('nav.login')}
             </Link>
           )}
-          <Link to="/services" className={`btn btn-primary btn-sm hidden ${app ? '' : 'sm:inline-flex'}`}>
-            <CalendarPlus className="size-4" aria-hidden="true" />
-            {t('nav.book')}
-          </Link>
+          {canBook(viewer) && (
+            <Link to="/services" className={`btn btn-primary btn-sm hidden ${app ? '' : 'sm:inline-flex'}`}>
+              <CalendarPlus className="size-4" aria-hidden="true" />
+              {t('nav.book')}
+            </Link>
+          )}
           <button
             type="button"
             className="btn btn-ghost btn-sm !px-2 xl:hidden"

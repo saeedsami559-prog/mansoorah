@@ -6,6 +6,7 @@ import { ArchesMotif } from './OmaniMotif';
 import { PHONE_NUMBER, SOCIAL, SUPPORT_EMAIL, WHATSAPP_NUMBER } from '../../config/site';
 import { formatOmaniPhone } from '../../lib/format';
 import { whatsappLink } from '../../lib/whatsapp';
+import { canOpen, useViewer } from '../../lib/access';
 
 const COLS: { title: TKey; links: { to: string; key: TKey }[] }[] = [
   {
@@ -32,6 +33,7 @@ const COLS: { title: TKey; links: { to: string; key: TKey }[] }[] = [
 
 export function Footer() {
   const { t } = useI18n();
+  const viewer = useViewer();
   const year = new Date().getFullYear();
   return (
     <footer className="cv-auto relative mt-auto overflow-hidden bg-[#0B2C6E] text-white/85 [:root[data-theme=dark]_&]:bg-[#071228]">
@@ -81,13 +83,15 @@ export function Footer() {
               {t(col.title)}
             </h2>
             <ul className="m-0 list-none space-y-2.5 p-0">
-              {col.links.map((l) => (
-                <li key={l.to}>
-                  <Link to={l.to} className="text-white/80 no-underline hover:text-white hover:underline">
-                    {t(l.key)}
-                  </Link>
-                </li>
-              ))}
+              {col.links
+                .filter((l) => canOpen(l.to, viewer))
+                .map((l) => (
+                  <li key={l.to}>
+                    <Link to={l.to} className="text-white/80 no-underline hover:text-white hover:underline">
+                      {t(l.key)}
+                    </Link>
+                  </li>
+                ))}
             </ul>
           </div>
         ))}
