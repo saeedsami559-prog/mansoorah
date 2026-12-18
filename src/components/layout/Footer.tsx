@@ -7,6 +7,7 @@ import { PHONE_NUMBER, SOCIAL, SUPPORT_EMAIL, WHATSAPP_NUMBER } from '../../conf
 import { formatOmaniPhone } from '../../lib/format';
 import { whatsappLink } from '../../lib/whatsapp';
 import { canOpen, useViewer } from '../../lib/access';
+import { ROLE_HOME, useAuth } from '../auth/AuthContext';
 
 const COLS: { title: TKey; links: { to: string; key: TKey }[] }[] = [
   {
@@ -34,13 +35,14 @@ const COLS: { title: TKey; links: { to: string; key: TKey }[] }[] = [
 export function Footer() {
   const { t } = useI18n();
   const viewer = useViewer();
+  const { user } = useAuth();
   const year = new Date().getFullYear();
   return (
     <footer className="cv-auto relative mt-auto overflow-hidden bg-[#0B2C6E] text-white/85 [:root[data-theme=dark]_&]:bg-[#071228]">
       <ArchesMotif className="pointer-events-none absolute inset-x-0 top-0 h-32 w-full rotate-180" opacity={0.08} />
       <div className="container-x relative grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <Logo inverted />
+          <Logo inverted to={user ? ROLE_HOME[user.role] : '/'} />
           <p className="mt-4 max-w-sm text-[0.95rem] text-white/75">{t('footer.about')}</p>
           <ul className="mt-5 list-none space-y-2 p-0 text-[0.95rem]">
             <li className="flex items-center gap-2">

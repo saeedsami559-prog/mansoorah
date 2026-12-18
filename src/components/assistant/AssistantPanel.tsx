@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CalendarPlus, Mic, MessageCircle, RotateCcw, Send, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import { canBook, useViewer } from '../../lib/access';
 import { useI18n } from '../../i18n';
 import { Mansoor, useMansoorMood } from './Mansoor';
 import { answer, parseCommand, type Action, type Command, type Strings } from '../../lib/assistant';
@@ -86,6 +87,8 @@ const PAGE_LABEL = {
 const VOICE_KEY = 'mansoorah.v1.assistantVoice';
 
 export default function AssistantPanel({ onClose }: { onClose: () => void }) {
+  // Technician and shop accounts do not book: Mansoor shows them the service page instead.
+  const booker = canBook(useViewer());
   const { t, tl, lang, loc } = useI18n();
   const navigate = useNavigate();
   const [msgs, setMsgs] = useState<Msg[]>(load);
@@ -215,13 +218,22 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
   };
 
   const commandTarget = (c: Command) =>
-    c.kind === 'go' ? c.to : c.kind === 'book' ? `/book/${c.slug}` : c.kind === 'plan' ? `/explore?add=${c.slug}` : '/';
+    c.kind === 'go'
+      ? c.to
+      : c.kind === 'book' || c.kind === 'plan'
+        ? booker
+          ? c.kind === 'book'
+            ? `/book/${c.slug}`
+            : `/explore?add=${c.slug}`
+          : `/services/${c.slug}`
+        : '/';
   const commandFocus = (c: Command) =>
     c.kind === 'book' ? '[data-tech-option], main h1' : c.kind === 'plan' ? '[data-score-card], [data-villa]' : 'main h1';
   function commandText(c: Command) {
     if (c.kind === 'tour') return t('tour.start');
     if (c.kind === 'go') return t('assistant.doing', { page: t(PAGE_LABEL[c.page]) });
     const name = loc(getService(c.slug)!.title);
+    if (!booker) return t('assistant.doing', { page: name });
     return c.kind === 'book' ? t('assistant.doingBook', { name }) : t('assistant.doingPlan', { name });
   }
 
@@ -246,7 +258,7 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
         </a>
       );
     }
-    if (a.kind === 'book') {
+    if (a.kind === 'book' && booker) {
       const item = getBookable(a.slug);
       return (
         <button key={i} type="button" className={cls} onClick={() => go(`/book/${a.slug}`)}>
@@ -256,7 +268,7 @@ export default function AssistantPanel({ onClose }: { onClose: () => void }) {
         </button>
       );
     }
-    if (a.kind === 'service') {
+    if (a.kind === 'service' || a.kind === 'book') {
       return (
         <button key={i} type="button" className={cls} onClick={() => go(`/services/${a.slug}`)}>
           {t('assistant.aNav.service')}

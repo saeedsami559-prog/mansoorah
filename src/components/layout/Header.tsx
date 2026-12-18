@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { CalendarPlus, Download, LayoutDashboard, LogIn, LogOut, Menu, Moon, Sun, X, Languages } from 'lucide-react';
 import { useI18n, type TKey } from '../../i18n';
 import { Logo } from '../ui/Logo';
-import { useAuth } from '../auth/AuthContext';
+import { ROLE_HOME, useAuth } from '../auth/AuthContext';
 import { initials } from '../../lib/format';
 import { useToast } from '../ui/Toast';
 import { useTheme } from './theme';
@@ -66,7 +66,7 @@ export function Header() {
       className={`sticky top-0 z-40 border-b transition-shadow ${scrolled ? 'border-line shadow-[var(--shadow-md)]' : 'border-transparent'} bg-surface`}
     >
       <div className="container-x app-bar flex h-[72px] items-center gap-3">
-        <Logo />
+        <Logo to={user ? ROLE_HOME[user.role] : '/'} />
         <nav aria-label={t('nav.main')} className="ms-4 hidden xl:block">
           <ul className="m-0 flex list-none items-center gap-0.5 p-0">
             {NAV.filter((n) => canOpen(n.to, viewer)).map((n) => (
