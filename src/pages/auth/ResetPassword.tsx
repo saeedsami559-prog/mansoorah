@@ -58,7 +58,7 @@ export default function ResetPassword() {
   return (
     <>
       <Seo title={t('meta.reset.title')} description={t('meta.reset.description')} noindex />
-      <AuthLayout title={t('auth.newPasswordTitle')} text={t('auth.newPasswordText')} crumb={t('auth.newPasswordTitle')}>
+      <AuthLayout>
         <h1 className="text-[1.75rem] font-extrabold">{t('auth.newPasswordTitle')}</h1>
         <p className="mt-1 text-muted">{t('auth.newPasswordText')}</p>
         {ready === null && <p className="mt-6 text-muted">{t('common.loading')}</p>}

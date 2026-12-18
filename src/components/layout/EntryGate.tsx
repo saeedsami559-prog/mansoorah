@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import { useAuthModal } from '../auth/AuthModal';
 import { useAuth } from '../auth/AuthContext';
 import { tourStep } from '../../data/tour';
 
@@ -8,13 +9,13 @@ const SEEN = 'mansoorah.v1.entry';
 const OPEN = /^\/(login|signup|forgot-password|reset-password|privacy|terms|cancellation-refund|credits)(\/|$)/;
 
 /**
- * Each visit (website, phone or iPad app) starts on the sign-in page, with a button to continue without an account.
+ * Each visit (website, phone or iPad app) opens the sign-in window over the page, with a button to continue without an account.
  * Shown once per visit; signed-in people, the judges' tour and automated checks go straight in.
  */
 export function EntryGate() {
   const { user, loading } = useAuth();
-  const { pathname, search, hash } = useLocation();
-  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { open } = useAuthModal();
   useEffect(() => {
     if (loading) return;
     let seen = false;
@@ -27,8 +28,8 @@ export function EntryGate() {
       return;
     }
     if (seen || user || navigator.webdriver || tourStep() != null || OPEN.test(pathname)) return;
-    const next = pathname + search + hash;
-    navigate(`/login?welcome=1${next !== '/' ? `&next=${encodeURIComponent(next)}` : ''}`, { replace: true });
+    // The sign-in window opens over the page the visitor came to; closing it keeps them there.
+    open('login');
   }, [loading]); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
 }

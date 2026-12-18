@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { Layout } from './components/layout/Layout';
 import Home from './pages/Home';
+import { AuthEntry } from './components/auth/AuthModal';
 
 const Services = lazy(() => import('./pages/Services'));
 const ShopDashboard = lazy(() => import('./pages/ShopDashboard'));
@@ -19,9 +20,6 @@ const HowItWorks = lazy(() => import('./pages/HowItWorks'));
 const About = lazy(() => import('./pages/About'));
 const Faq = lazy(() => import('./pages/Faq'));
 const Contact = lazy(() => import('./pages/Contact'));
-const Login = lazy(() => import('./pages/auth/Login'));
-const Signup = lazy(() => import('./pages/auth/Signup'));
-const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
 const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'));
 const Admin = lazy(() => import('./pages/Admin'));
 const Explore = lazy(() => import('./pages/Explore'));
@@ -61,9 +59,9 @@ export default function App() {
         <Route path="about" element={<About />} />
         <Route path="faq" element={<Faq />} />
         <Route path="contact" element={<Contact />} />
-        <Route path="login" element={<Login />} />
-        <Route path="signup" element={<Signup />} />
-        <Route path="forgot-password" element={<ForgotPassword />} />
+        <Route path="login" element={<AuthEntry mode="login" />} />
+        <Route path="signup" element={<AuthEntry mode="signup" />} />
+        <Route path="forgot-password" element={<AuthEntry mode="forgot" />} />
         <Route path="reset-password" element={<ResetPassword />} />
         <Route path="admin" element={<Admin />} />
         <Route path="explore" element={<Explore />} />

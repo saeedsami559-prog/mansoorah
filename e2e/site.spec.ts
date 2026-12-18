@@ -147,7 +147,9 @@ test('login validation and demo sign-in', async ({ page }) => {
   await page.getByRole('button', { name: 'Show password' }).click();
   await expect(page.locator('#l-password')).toHaveAttribute('type', 'text');
   await page.getByRole('button', { name: 'Log in', exact: true }).click();
-  await expect(page).toHaveURL(/\/bookings$/);
+  // The sign-in window closes and the customer stays on the page they were on.
+  await expect(page.locator('[data-auth-window]')).toHaveCount(0);
+  await expect(page.getByTestId('user-initials')).toHaveCount(1);
   const stored = await page.evaluate(() => localStorage.getItem('mansoorah.v1.auth') ?? '');
   expect(stored).not.toContain('secret-pass');
   expect(stored).not.toContain('aisha.harthy@example.com');

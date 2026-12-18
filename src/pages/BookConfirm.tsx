@@ -27,6 +27,7 @@ import { ServiceArt } from '../components/service/ServiceArt';
 import { useBooking } from '../components/booking/BookingContext';
 import { useToast } from '../components/ui/Toast';
 import { useAuth } from '../components/auth/AuthContext';
+import { useAuthModal } from '../components/auth/AuthModal';
 import { PriceLines, TrustStrip } from './BookTechnician';
 import { getBookable } from '../data/services';
 import { getTechnician } from '../data/technicians';
@@ -66,6 +67,7 @@ export const PAYMENT_METHODS: { id: PaymentMethod; key: TKey; icon: LucideIcon; 
 export default function BookConfirm() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const { open: openAuth } = useAuthModal();
   const toast = useToast();
   const { t, tl, loc, lang } = useI18n();
   const { draft, setDraft, addBooking, bookings } = useBooking();
@@ -198,7 +200,7 @@ export default function BookConfirm() {
     track('booking_failed', { slug: item.slug, reason: why.slice(0, 80) });
     if (why === 'signedOut') {
       toast(t('confirm.errSignedOut'), 'info');
-      navigate(`/login?next=${encodeURIComponent(`/book/${item.slug}/confirm`)}`);
+      openAuth('login');
       return;
     }
     if (why === 'selfBooking') return toast(t('confirm.errSelfBooking'), 'info');

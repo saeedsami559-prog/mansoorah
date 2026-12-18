@@ -11,6 +11,7 @@ import { install, useInstall } from '../../lib/install';
 import { track } from '../../lib/track';
 import { MoreMenu } from './MoreMenu';
 import { canBook, canOpen, useViewer } from '../../lib/access';
+import { useAuthModal } from '../auth/AuthModal';
 
 const NAV: { to: string; key: TKey; end?: boolean }[] = [
   { to: '/', key: 'nav.home', end: true },
@@ -21,7 +22,8 @@ const NAV: { to: string; key: TKey; end?: boolean }[] = [
   { to: '/explore', key: 'nav.exploreShort' },
 ];
 
-export function Header() {
+/** `minimal`: logo, language and theme only (the focused set-a-new-password page). */
+export function Header({ minimal = false }: { minimal?: boolean }) {
   const { t, toggle, lang } = useI18n();
   const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
@@ -32,6 +34,7 @@ export function Header() {
   const navigate = useNavigate();
   const toast = useToast();
   const { app, installed } = useInstall();
+  const auth = useAuthModal();
 
   useEffect(() => setOpen(false), [location.pathname]);
   useEffect(() => {
@@ -67,30 +70,32 @@ export function Header() {
     >
       <div className="container-x app-bar flex h-[72px] items-center gap-3">
         <Logo to={user ? ROLE_HOME[user.role] : '/'} />
-        <nav aria-label={t('nav.main')} className="ms-4 hidden xl:block">
-          <ul className="m-0 flex list-none items-center gap-0.5 p-0">
-            {NAV.filter((n) => canOpen(n.to, viewer)).map((n) => (
-              <li key={n.to}>
-                <NavLink to={n.to} end={n.end} className={navLinkClass}>
-                  {({ isActive }) => (
-                    <>
-                      {t(n.key)}
-                      {isActive && (
-                        <span className="absolute inset-x-3 -bottom-[3px] h-[3px] rounded-full bg-gold" aria-hidden="true" />
-                      )}
-                    </>
-                  )}
-                </NavLink>
+        {!minimal && (
+          <nav aria-label={t('nav.main')} className="ms-4 hidden xl:block">
+            <ul className="m-0 flex list-none items-center gap-0.5 p-0">
+              {NAV.filter((n) => canOpen(n.to, viewer)).map((n) => (
+                <li key={n.to}>
+                  <NavLink to={n.to} end={n.end} className={navLinkClass}>
+                    {({ isActive }) => (
+                      <>
+                        {t(n.key)}
+                        {isActive && (
+                          <span className="absolute inset-x-3 -bottom-[3px] h-[3px] rounded-full bg-gold" aria-hidden="true" />
+                        )}
+                      </>
+                    )}
+                  </NavLink>
+                </li>
+              ))}
+              <li>
+                <MoreMenu />
               </li>
-            ))}
-            <li>
-              <MoreMenu />
-            </li>
-          </ul>
-        </nav>
+            </ul>
+          </nav>
+        )}
 
         <div className="ms-auto flex items-center gap-1.5">
-          {!installed && (
+          {!installed && !minimal && (
             <button
               type="button"
               className="btn btn-sm install-btn !size-9 shrink-0 !rounded-full !p-0"
@@ -118,13 +123,13 @@ export function Header() {
           <button
             type="button"
             onClick={toggleTheme}
-            className="btn btn-ghost btn-sm hidden !px-2.5 sm:inline-flex"
+            className={`btn btn-ghost btn-sm !px-2.5 ${minimal ? '' : 'hidden sm:inline-flex'}`}
             aria-label={t(theme === 'dark' ? 'nav.themeToLight' : 'nav.themeToDark')}
             title={t(theme === 'dark' ? 'nav.themeToLight' : 'nav.themeToDark')}
           >
             <ThemeIcon className="size-[18px]" aria-hidden="true" />
           </button>
-          {user ? (
+          {minimal ? null : user ? (
             <div className="hidden items-center gap-1 md:flex">
               {user.role === 'technician' && (
                 <Link to="/tech" className="btn btn-secondary btn-sm">
@@ -164,31 +169,38 @@ export function Header() {
               </button>
             </div>
           ) : (
-            <Link to="/login" className="btn btn-secondary btn-sm hidden md:inline-flex">
+            <button
+              type="button"
+              onClick={() => auth.open('login')}
+              className="btn btn-secondary btn-sm hidden md:inline-flex"
+              data-open-auth
+            >
               <LogIn className="flip-rtl size-4" aria-hidden="true" />
               {t('nav.login')}
-            </Link>
+            </button>
           )}
-          {canBook(viewer) && (
+          {!minimal && canBook(viewer) && (
             <Link to="/services" className={`btn btn-primary btn-sm hidden ${app ? '' : 'sm:inline-flex'}`}>
               <CalendarPlus className="size-4" aria-hidden="true" />
               {t('nav.book')}
             </Link>
           )}
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm !px-2 xl:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? t('nav.closeMenu') : t('nav.openMenu')}
-            onClick={() => setOpen((o) => !o)}
-          >
-            {open ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
-          </button>
+          {!minimal && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm !px-2 xl:hidden"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              aria-label={open ? t('nav.closeMenu') : t('nav.openMenu')}
+              onClick={() => setOpen((o) => !o)}
+            >
+              {open ? <X className="size-6" aria-hidden="true" /> : <Menu className="size-6" aria-hidden="true" />}
+            </button>
+          )}
         </div>
       </div>
 
-      {open && (
+      {open && !minimal && (
         <div id="mobile-menu" className="border-t border-line bg-surface xl:hidden">
           <div className="container-x py-3">
             <div className="grid grid-cols-2 gap-2">
@@ -204,10 +216,18 @@ export function Header() {
                   {t('nav.logout')}
                 </button>
               ) : (
-                <Link to="/login" className="btn btn-secondary">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    auth.open('login');
+                  }}
+                  className="btn btn-secondary"
+                  data-open-auth
+                >
                   <LogIn className="flip-rtl size-4" aria-hidden="true" />
                   {t('nav.login')}
-                </Link>
+                </button>
               )}
               <button type="button" onClick={toggleTheme} className="btn btn-secondary">
                 <ThemeIcon className="size-4" aria-hidden="true" />

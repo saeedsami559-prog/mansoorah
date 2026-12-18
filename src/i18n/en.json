@@ -1237,7 +1237,8 @@
     "resent": "Sent again. Check your inbox and the spam folder.",
     "resendWait": "You can resend in {s} s",
     "checkSpam": "Not in your inbox? Check the spam (junk) folder.",
-    "errPhoneTaken": "This phone number is already used by another account."
+    "errPhoneTaken": "This phone number is already used by another account.",
+    "tabSignup": "Sign up"
   },
   "legal": {
     "privacyTitle": "Privacy Notice",

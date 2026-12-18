@@ -1962,3 +1962,28 @@ body.tour-moving .mansoor-say {
     animation: none;
   }
 }
+
+/* Sign-in window: a soft fade and lift as it opens. */
+@keyframes auth-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+.auth-backdrop {
+  animation: auth-fade 0.18s ease-out;
+}
+.auth-card {
+  animation: auth-rise 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-backdrop,
+  .auth-card {
+    animation: none;
+  }
+}
