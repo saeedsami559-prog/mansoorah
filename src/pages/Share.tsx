@@ -8,6 +8,7 @@ import { useToast } from '../components/ui/Toast';
 import { HERE_URL } from '../config/site';
 import { qrCardPng } from '../lib/qr';
 import { track } from '../lib/track';
+import { whatsappLink } from '../lib/whatsapp';
 
 /** Share the site: the link this copy is opened on, a QR code with the logo, and a printable card. */
 export default function Share() {
@@ -83,7 +84,7 @@ export default function Share() {
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <a
                 className="btn btn-secondary justify-center"
-                href={`https://wa.me/?text=${encodeURIComponent(waText)}`}
+                href={whatsappLink(waText, '')}
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => track('share', { how: 'whatsapp' })}

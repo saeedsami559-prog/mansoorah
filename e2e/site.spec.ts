@@ -98,7 +98,7 @@ for (const lang of ['en', 'ar'] as const) {
     const id = (await page.getByTestId('booking-id').textContent())!.trim();
     expect(id).toMatch(/^MNS-\d{4}-\d{4}$/);
     const wa = page
-      .locator('a[href^="https://wa.me/"]')
+      .locator('a[href*="whatsapp.com/send"]')
       .filter({ hasText: lang === 'ar' ? 'واتساب' : 'WhatsApp' })
       .first();
     expect(decodeURIComponent((await wa.getAttribute('href'))!)).toContain(id);
