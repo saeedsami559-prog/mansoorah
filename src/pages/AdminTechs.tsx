@@ -3,7 +3,7 @@ import { Copy, Download, Mail, Wrench } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { Badge, EmptyState } from '../components/ui/primitives';
 import { useToast } from '../components/ui/Toast';
-import { getTechnician } from '../data/technicians';
+import { getTechnician, TECHNICIANS } from '../data/technicians';
 import { formatDate, formatOmaniPhone } from '../lib/format';
 
 interface Profile {
@@ -37,7 +37,18 @@ interface Row {
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
 /** Admin: every technician email in one place — technician accounts plus "Join as a technician" applicants. */
-export function AdminTechs({ profiles, requests, needle }: { profiles: Profile[]; requests: Req[]; needle: string }) {
+export function AdminTechs({
+  profiles,
+  requests,
+  needle,
+  onLink,
+}: {
+  profiles: Profile[];
+  requests: Req[];
+  needle: string;
+  /** Link a technician account to its public profile, right from this list. */
+  onLink: (id: string, techId: string) => void;
+}) {
   const { t, loc, lang } = useI18n();
   const toast = useToast();
   const byId = useMemo(() => new Map(profiles.map((p) => [p.id, p])), [profiles]);
@@ -141,7 +152,29 @@ export function AdminTechs({ profiles, requests, needle }: { profiles: Profile[]
               <tr key={r.key} className="border-t border-line">
                 <td className={`${td} font-semibold`}>
                   {r.name || '—'}
-                  {linked && <span className="block text-xs font-normal text-muted">{loc(linked.name)}</span>}
+                  {r.account && !linked && (
+                    <Badge tone="warning" className="ms-2">
+                      {t('adminTechs.pending')}
+                    </Badge>
+                  )}
+                  {r.account && (
+                    <label className="mt-2 block max-w-56 text-xs font-normal">
+                      <span className="sr-only">{t('adminCharts.linkTech')}</span>
+                      <select
+                        className="input !min-h-9 !py-1 text-xs"
+                        value={r.techId ?? ''}
+                        onChange={(e) => onLink(r.key, e.target.value)}
+                        data-link-tech
+                      >
+                        <option value="">{t('adminCharts.none')}</option>
+                        {TECHNICIANS.map((x) => (
+                          <option key={x.id} value={x.id}>
+                            {loc(x.name)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                 </td>
                 <td className={td} dir="ltr">
                   {r.email ? (

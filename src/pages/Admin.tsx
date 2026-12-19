@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   CalendarCheck2,
   CalendarX2,
@@ -545,7 +544,9 @@ export default function Admin() {
 
           {tab === 'files' && <AdminFiles />}
 
-          {tab === 'techs' && <AdminTechs profiles={profiles} requests={requests} needle={needle} />}
+          {tab === 'techs' && (
+            <AdminTechs profiles={profiles} requests={requests} needle={needle} onLink={(id, x) => void linkTech(id, x)} />
+          )}
 
           {tab === 'insights' && <AdminInsights bookings={bookings} />}
 
@@ -595,9 +596,6 @@ export default function Admin() {
               </table>
             ))}
         </div>
-        <p className="text-sm text-muted">
-          <Link to="/bookings">{t('nav.bookings')}</Link>
-        </p>
       </div>
     </>
   );

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -37,11 +37,19 @@ export default function Contact() {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { name: '', phone: '', email: '', topic: topics[0], message: '' },
   });
+  // A signed-in person does not type their own details again.
+  useEffect(() => {
+    if (!user) return;
+    if (user.name) setValue('name', user.name);
+    if (user.phone) setValue('phone', user.phone);
+    if (user.email) setValue('email', user.email);
+  }, [user, setValue]);
   const err = (k?: string) => (k ? t(k as TKey) : undefined);
 
   const onSubmit = async (v: Values) => {

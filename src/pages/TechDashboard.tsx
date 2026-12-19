@@ -80,11 +80,13 @@ function sampleJobs(techId: string, lang: 'en' | 'ar'): Booking[] {
 
 /** The technician's side of Mansoorah: accept a job, start the trip, mark it completed. */
 export default function TechDashboard() {
-  const { t, loc, lang, omr } = useI18n();
+  const { t, tl, loc, lang, omr } = useI18n();
   const toast = useToast();
   const { live, user } = useAuth();
   const linked = live && user?.role === 'technician' && user.techId ? user.techId : undefined;
   const [pick, setPick] = useState(TECHNICIANS[0].id);
+  // A new technician account the team has not linked yet: show how to get activated, never other technicians' boards.
+  const pending = live && user?.role === 'technician' && !user.techId;
   const techId = linked ?? pick;
   const tech = getTechnician(techId)!;
   const [jobs, setJobs] = useState<Booking[]>(() => sampleJobs(techId, lang));
@@ -131,9 +133,9 @@ export default function TechDashboard() {
       { icon: CalendarClock, label: t('techDash.today'), value: String(open.filter((j) => j.date === today).length) },
       { icon: Briefcase, label: t('techDash.upcoming'), value: String(open.length) },
       { icon: Wallet, label: linked ? t('techDash.earningsLive') : t('techDash.earnings'), value: omr(earned) },
-      { icon: Star, label: t('techDash.rating'), value: String(tech.rating) },
+      { icon: Star, label: t('techDash.rating'), value: pending ? '—' : String(tech.rating) },
     ];
-  }, [jobs, linked, omr, t, tech.rating]);
+  }, [jobs, linked, omr, t, tech.rating, pending]);
 
   const sorted = [...jobs].sort((a, b) =>
     a.status === b.status ? (a.date + a.slot < b.date + b.slot ? -1 : 1) : a.status === 'upcoming' ? -1 : 1,
@@ -144,11 +146,42 @@ export default function TechDashboard() {
       <Seo title={t('meta.tech.title')} description={t('meta.tech.description')} noindex />
       <PageHero title={t('techDash.title')} sub={t('techDash.sub')} crumbs={[{ label: t('techDash.title') }]} compact />
       <section className="container-x space-y-6 py-10" data-tech-dash>
-        {!linked && (
+        {pending && (
+          <div className="card border-gold/50 p-5" data-tech-pending>
+            <h2 className="text-lg font-extrabold">{t('techDash.pendingTitle')}</h2>
+            <ol className="mt-3 grid gap-2 p-0">
+              {tl('techDash.pendingSteps').map((step, i) => (
+                <li key={step} className="flex items-start gap-2 text-sm">
+                  <span
+                    className={`grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold ${i === 0 ? 'bg-success text-white' : 'bg-surface-2 text-muted'}`}
+                    aria-hidden="true"
+                  >
+                    {i === 0 ? <CheckCircle2 className="size-4" /> : i + 1}
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link to="/join" className="btn btn-primary btn-sm">
+                {t('techDash.pendingJoin')}
+              </Link>
+              <a
+                href={whatsappLink(t('techDash.pendingWaText', { name: user?.name ?? '' }))}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-whatsapp btn-sm"
+              >
+                <MessageCircle className="size-4" aria-hidden="true" />
+                {t('techDash.pendingWa')}
+              </a>
+            </div>
+            <p className="mt-4 text-sm text-muted">{t('techDash.pendingPreview')}</p>
+          </div>
+        )}
+        {!linked && !pending && (
           <div className="card flex flex-wrap items-center gap-4 p-4">
-            <p className="flex-1 text-sm text-muted">
-              {live && user?.role === 'technician' ? t('techDash.notLinked') : t('techDash.preview')}
-            </p>
+            <p className="flex-1 text-sm text-muted">{t('techDash.preview')}</p>
             <label className="flex items-center gap-2 text-sm font-semibold">
               {t('techDash.pick')}
               <select
@@ -173,13 +206,15 @@ export default function TechDashboard() {
         )}
 
         <div className="flex items-center gap-4">
-          <Avatar name={loc(tech.name)} tone={tech.tone} gender={tech.gender} size={56} />
+          <Avatar name={pending ? (user?.name ?? '') : loc(tech.name)} tone={tech.tone} gender={tech.gender} size={56} />
           <div>
             <p className="flex items-center gap-1.5 font-heading text-xl font-extrabold text-heading">
-              {loc(tech.name)}
-              <BadgeCheck className="size-5 text-success" aria-hidden="true" />
+              {pending ? user?.name : loc(tech.name)}
+              {!pending && <BadgeCheck className="size-5 text-success" aria-hidden="true" />}
             </p>
-            <p className="text-sm text-muted">{tech.wilayats.map((w) => loc(w)).join(lang === 'ar' ? '، ' : ', ')}</p>
+            {!pending && (
+              <p className="text-sm text-muted">{tech.wilayats.map((w) => loc(w)).join(lang === 'ar' ? '، ' : ', ')}</p>
+            )}
           </div>
         </div>
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -104,9 +104,26 @@ export default function BookConfirm() {
     if (user.name) setValue('name', user.name);
     if (user.phone) setValue('phone', user.phone);
   }, [user, setValue]);
+  const savedWilayat = useRef<string | null>(null);
+  // Like delivery apps: the address of the last visit is filled in, so a returning customer only checks it.
+  useEffect(() => {
+    if (!user) return;
+    const last = bookings.find((b) => !b.sample && b.customer?.governorate)?.customer;
+    if (!last) return;
+    setValue('governorate', last.governorate);
+    savedWilayat.current = last.wilayat; // set once that governorate's wilayat list is on screen (below)
+    for (const k of ['area', 'street', 'house', 'landmark'] as const) if (last[k]) setValue(k, last[k]);
+  }, [user, bookings.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const governorate = watch('governorate');
   const payment = watch('payment');
   const wilayats = useMemo(() => getRegion(governorate)?.wilayats ?? [], [governorate]);
+  useEffect(() => {
+    const w = savedWilayat.current;
+    if (w && wilayats.some((x) => x.id === w)) {
+      setValue('wilayat', w);
+      savedWilayat.current = null;
+    }
+  }, [wilayats, setValue]);
 
   if (!item) return <NotFound />;
   const title = loc(item.title);

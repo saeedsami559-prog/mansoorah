@@ -3,6 +3,16 @@ import { getSupabase } from './supabase';
 
 const FN = `${SUPABASE_URL}/functions/v1/push`;
 
+// Asked once per visit: is the push function deployed? (Until it is, nothing calls it, so the console stays clean.)
+let key: Promise<string | null> | null = null;
+const publicKey = () =>
+  (key ??= fetch(FN, { headers: { apikey: SUPABASE_ANON_KEY }, signal: AbortSignal.timeout(8000) })
+    .then(async (r) => (r.ok ? (((await r.json()) as { publicKey?: string }).publicKey ?? null) : null))
+    .catch(() => {
+      key = null; // offline: ask again next time
+      return null;
+    }));
+
 const b64 = (buf: ArrayBuffer | null) =>
   buf
     ? btoa(String.fromCharCode(...new Uint8Array(buf)))
@@ -26,14 +36,12 @@ export async function subscribePush(): Promise<boolean> {
     const sb = await getSupabase();
     const { data } = (await sb?.auth.getUser()) ?? { data: { user: null } };
     if (!sb || !data.user) return false;
-    const res = await fetch(FN, { headers: { apikey: SUPABASE_ANON_KEY }, signal: AbortSignal.timeout(8000) });
-    if (!res.ok) return false;
-    const { publicKey } = (await res.json()) as { publicKey?: string };
-    if (!publicKey) return false;
+    const vapid = await publicKey();
+    if (!vapid) return false;
     const reg = await navigator.serviceWorker.ready;
     const sub =
       (await reg.pushManager.getSubscription()) ??
-      (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64url(publicKey) as BufferSource }));
+      (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64url(vapid) as BufferSource }));
     const { error } = await sb.from('push_subscriptions').upsert({
       endpoint: sub.endpoint,
       user_id: data.user.id,
@@ -50,6 +58,7 @@ export async function subscribePush(): Promise<boolean> {
 export async function sendPush(bookingId: string, stage: string): Promise<void> {
   if (!BACKEND_ENABLED) return;
   try {
+    if (!(await publicKey())) return;
     const sb = await getSupabase();
     const token = (await sb?.auth.getSession())?.data.session?.access_token;
     if (!token) return;

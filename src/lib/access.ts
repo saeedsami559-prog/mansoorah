@@ -11,7 +11,9 @@ const OWNED: [RegExp, Viewer[]][] = [
   [/^\/shop(\/|$)/, ['shop', 'guest']],
   [/^\/admin(\/|$)/, ['admin', 'guest']],
   // Applying as a technician or partner is for people who are not one yet.
-  [/^\/(join|partners)(\/|$)/, ['guest', 'customer']],
+  // A technician account applies through /join; a shop account through /partners.
+  [/^\/join(\/|$)/, ['guest', 'customer', 'technician']],
+  [/^\/partners(\/|$)/, ['guest', 'customer', 'shop']],
 ];
 
 /** The current viewer. */

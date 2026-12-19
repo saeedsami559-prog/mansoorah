@@ -1709,7 +1709,17 @@
     "started": "Trip started – the customer can follow you on the map.",
     "completed": "Job completed – the customer can now rate it.",
     "map": "Route",
-    "loginHint": "Technician? Sign in to see your real jobs."
+    "loginHint": "Technician? Sign in to see your real jobs.",
+    "pendingTitle": "Activate your technician account",
+    "pendingSteps": [
+      "Account created",
+      "Send your ID and experience (the joining form)",
+      "The Mansoorah team verifies you and links your profile: your real jobs then appear here"
+    ],
+    "pendingJoin": "Complete the joining form",
+    "pendingWa": "Message us on WhatsApp",
+    "pendingWaText": "Hello Mansoorah, I created a technician account ({name}) and would like it activated.",
+    "pendingPreview": "Meanwhile, this is how your jobs will look (sample jobs, fictional):"
   },
   "reviewsLive": {
     "title": "From Mansoorah bookings",
@@ -2025,7 +2035,8 @@
     "account": "Technician account",
     "applied": "Join request",
     "noEmail": "No email (applied without an account)",
-    "empty": "No technicians yet. Technician accounts and join requests appear here."
+    "empty": "No technicians yet. Technician accounts and join requests appear here.",
+    "pending": "Waiting to be linked"
   },
   "roles": {
     "myJobs": "My jobs",
