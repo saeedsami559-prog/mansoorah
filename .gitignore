@@ -8,3 +8,4 @@ playwright-report
 scripts/routes.json
 *.bundle
 dist-live
+undefined/
